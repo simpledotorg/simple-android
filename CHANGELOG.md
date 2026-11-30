@@ -23,6 +23,7 @@
 - Add Bangladesh SHR identifier support to the edit patient and patient summary screens
 - Remove India National Health ID (NHID) support
 - Add the Health ID alongside the BP Passport on the patient entry screen in Bangladesh
+- Add SHR translations for `bn-BD`
 
 ## 2026.09.18
 

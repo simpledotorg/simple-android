@@ -1,33 +1,33 @@
 [versions]
-agp = "9.5.1"
+agp = "9.5.3"
 
-androidx-cameraView = "1.6.2"
-androidx-camera = "1.6.2"
-androidx-paging = "3.5.1"
+androidx-cameraView = "1.7.0"
+androidx-camera = "1.7.0"
+androidx-paging = "3.5.3"
 androidx-room = "2.8.5"
-androidx-work = "2.11.2"
+androidx-work = "2.12.0"
 androidx-security-crypto = "1.1.0"
-androidx-viewmodel = "2.11.0"
-androidx-lifecycle = "2.11.0"
+androidx-viewmodel = "2.11.1"
+androidx-lifecycle = "2.11.1"
 androidx-activity = "1.13.0"
 
-chucker = "4.3.0"
+chucker = "4.4.0"
 dagger = "2.60.1"
 
-kotlin = "2.4.20"
-kotlinx-serialization = "1.11.0"
+kotlin = "2.4.21"
+kotlinx-serialization = "1.13.0"
 
-ksp = "2.3.12"
+ksp = "2.3.14"
 
 ktlint = "0.36.0"
 
-lint = "32.5.1"
+lint = "32.5.3"
 
 mobius = "2.1.2"
 
 moshi = "1.15.2"
 
-okhttp = "5.5.0"
+okhttp = "5.5.1"
 
 retrofit = "3.0.0"
 
@@ -43,12 +43,12 @@ androidx-compose-bom = "2026.09.00"
 
 composeThemeAdapter = "0.36.0"
 
-sqlCipher = "4.19.0"
+sqlCipher = "4.20.0"
 
 [libraries]
 android-desugaring = "com.android.tools:desugar_jdk_libs:2.1.5"
 
-androidx-annotation-annotation = "androidx.annotation:annotation:1.10.0"
+androidx-annotation-annotation = "androidx.annotation:annotation:1.11.0"
 
 # When bumping this dependency verify whether `org.simple.clinic.feature.Feature.ChangeLanguage`
 # can be enabled again.
@@ -57,8 +57,8 @@ androidx-appcompat = "androidx.appcompat:appcompat:1.8.0"
 androidx-archCoreTesting = "androidx.arch.core:core-testing:2.2.0"
 androidx-cardview = "androidx.cardview:cardview:1.0.0"
 androidx-constraintlayout = "androidx.constraintlayout:constraintlayout:2.2.2"
-androidx-core-ktx = "androidx.core:core-ktx:1.19.0"
-androidx-fragment = "androidx.fragment:fragment-ktx:1.9.0"
+androidx-core-ktx = "androidx.core:core-ktx:1.19.1"
+androidx-fragment = "androidx.fragment:fragment-ktx:1.9.1"
 androidx-preference = "androidx.preference:preference:1.2.1"
 androidx-recyclerview = "androidx.recyclerview:recyclerview:1.4.0"
 androidx-viewpager2 = "androidx.viewpager2:viewpager2:1.1.0"
@@ -95,7 +95,7 @@ androidx-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmod
 
 androidx-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "androidx-lifecycle" }
 
-asm = "org.ow2.asm:asm:9.10.1"
+asm = "org.ow2.asm:asm:9.11.1"
 
 chucker = { module = "com.github.chuckerteam.chucker:library", version.ref = "chucker" }
 chucker-no-op = { module = "com.github.chuckerteam.chucker:library-no-op", version.ref = "chucker" }
@@ -110,13 +110,13 @@ faker = "com.github.blocoio:faker:2.0.4"
 firebase-config = "com.google.firebase:firebase-config:23.1.0"
 firebase-analytics = "com.google.firebase:firebase-analytics-ktx:22.5.0"
 
-gson = "com.google.code.gson:gson:2.14.0"
+gson = "com.google.code.gson:gson:2.15.0"
 
 itemanimators = "com.mikepenz:itemanimators:1.1.0"
 
 itext7 = "com.itextpdf:itext7-core:7.2.5"
 
-jackson-core = "com.fasterxml.jackson.core:jackson-core:2.22.2"
+jackson-core = "com.fasterxml.jackson.core:jackson-core:2.23.0"
 
 jbcrypt = "org.mindrot:jbcrypt:0.4"
 
@@ -143,7 +143,7 @@ lottie = "com.airbnb.android:lottie-compose:6.7.1"
 
 material = "com.google.android.material:material:1.14.0"
 
-mockito-kotlin = "org.mockito.kotlin:mockito-kotlin:6.3.0"
+mockito-kotlin = "org.mockito.kotlin:mockito-kotlin:6.4.0"
 
 mobius-android = { module = "com.spotify.mobius:mobius-android", version.ref = "mobius" }
 mobius-core = { module = "com.spotify.mobius:mobius-core", version.ref = "mobius" }
@@ -180,13 +180,13 @@ rx-java = "io.reactivex.rxjava2:rxjava:2.2.21"
 rx-kotlin = "io.reactivex.rxjava2:rxkotlin:2.4.0"
 rx-preferences = "com.f2prateek.rx.preferences2:rx-preferences:2.0.1"
 
-sentry-android = "io.sentry:sentry-android:8.57.0"
+sentry-android = "io.sentry:sentry-android:8.66.0"
 
 signaturepad = "com.github.gcacace:signature-pad:1.4.0"
 
 sqlite-android = "com.github.requery:sqlite-android:3.49.0"
 
-threeten-extra = "org.threeten:threeten-extra:1.10.0"
+threeten-extra = "org.threeten:threeten-extra:1.11.0"
 
 timber = "com.jakewharton.timber:timber:5.0.1"
 
@@ -229,8 +229,8 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-google-services = { id = "com.google.gms.google-services", version = "4.5.0" }
-sentry = { id = "io.sentry.android.gradle", version = "6.22.0" }
+google-services = { id = "com.google.gms.google-services", version = "4.6.0" }
+sentry = { id = "io.sentry.android.gradle", version = "6.28.0" }
 
 [bundles]
 androidx-camera = ["androidx-camera-core", "androidx-camera-camera2", "androidx-camera-view", "androidx-camera-lifecycle"]

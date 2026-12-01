@@ -4,18 +4,36 @@
 
 ### Internal
 
-- Bump Sentry to v8.57.0
-- Bump Sentry Android to v6.22.0
 - Bump AndroidX Room to v2.8.5
-- Bump KSP to v2.3.12
-- Bump Kotlin to v2.4.20
 - Bump AndroidX Benchmark to v1.5.0
 - Bump Compose BOM to v2026.09.00
-- Bump sqlCipher to v4.19.0
 - Bump necojackarc auto request review to v0.14.0
-- Bump Gradle to v9.9.2
+- Bump Gradle to v9.9.3
 - Enabled R8 obfuscation for production builds to improve application code protection.
 - Preserved generated Room DAO class names to maintain SQL performance monitoring functionality.
+- Bump AGP to v9.5.3
+- Bump Lint to v32.5.3
+- Bump Kotlin to v2.4.21
+- Bump KSP to v2.3.14
+- Bump Kotlinx Serialization to v1.13.0
+- Bump AndroidX Camera to v1.7.0
+- Bump AndroidX Paging to v3.5.3
+- Bump AndroidX Work to v2.12.0
+- Bump AndroidX Lifecycle to v2.11.1
+- Bump AndroidX Annotation to v1.11.0
+- Bump AndroidX Core KTX to v1.19.1
+- Bump AndroidX Fragment to v1.9.1
+- Bump Chucker to v4.4.0
+- Bump OkHttp to v5.5.1
+- Bump sqlCipher to v4.20.0
+- Bump Sentry to v8.66.0
+- Bump Sentry Android to v6.28.0
+- Bump Google Services to v4.6.0
+- Bump ASM to v9.11.1
+- Bump Gson to v2.15.0
+- Bump Jackson Core to v2.23.0
+- Bump Mockito Kotlin to v6.4.0
+- Bump ThreeTen Extra to v1.11.0
 
 ### Changes
 - Add Bangladesh SHR identifier support to patient scanning

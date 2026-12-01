@@ -8,7 +8,7 @@
 - Bump AndroidX Benchmark to v1.5.0
 - Bump Compose BOM to v2026.09.00
 - Bump necojackarc auto request review to v0.14.0
-- Bump Gradle to v9.9.2
+- Bump Gradle to v9.9.3
 - Enabled R8 obfuscation for production builds to improve application code protection.
 - Preserved generated Room DAO class names to maintain SQL performance monitoring functionality.
 - Bump AGP to v9.5.3

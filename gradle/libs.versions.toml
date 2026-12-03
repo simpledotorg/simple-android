@@ -12,7 +12,7 @@ androidx-lifecycle = "2.11.1"
 androidx-activity = "1.13.0"
 
 chucker = "4.4.0"
-dagger = "2.60.1"
+dagger = "2.61"
 
 kotlin = "2.4.21"
 kotlinx-serialization = "1.13.0"

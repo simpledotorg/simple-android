@@ -56,3 +56,7 @@ output.json
 
 # Kotlin files
 .kotlin
+
+# Personal Claude Code files (shared ones are CLAUDE.md and .claude/skills)
+CLAUDE.local.md
+.claude/settings.local.json

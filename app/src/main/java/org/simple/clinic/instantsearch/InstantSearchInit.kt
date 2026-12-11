@@ -20,8 +20,7 @@ class InstantSearchInit(
     }
 
     if (!modelToEmit.hasFacility) effects.add(LoadCurrentFacility)
-
-    if (modelToEmit.hasSearchQuery) effects.add(ValidateSearchQuery(model.searchQuery!!))
+    else if (modelToEmit.hasSearchQuery) effects.add(ValidateSearchQuery(model.searchQuery!!))
 
     return first(modelToEmit, effects)
   }

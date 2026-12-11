@@ -83,11 +83,28 @@ class InstantSearchInitTest {
   }
 
   @Test
-  fun `when screen is created with a prefilled search query, then search with with search query`() {
+  fun `when screen is created with a prefilled search query, then load current facility and do not validate the search query`() {
     val searchQuery = "Ramesh Prasad"
     val model = InstantSearchModel.create(
         additionalIdentifier = null,
         searchQuery = searchQuery)
+
+    initSpec
+        .whenInit(model)
+        .then(assertThatFirst(
+            hasModel(model),
+            hasEffects(LoadCurrentFacility),
+            hasEffects(doesNotContain(ValidateSearchQuery(searchQuery = searchQuery)))
+        ))
+  }
+
+  @Test
+  fun `when screen is restored with a prefilled search query and facility loaded, then search with search query`() {
+    val searchQuery = "Ramesh Prasad"
+    val model = InstantSearchModel.create(
+        additionalIdentifier = null,
+        searchQuery = searchQuery
+    ).facilityLoaded(TestData.facility())
 
     initSpec
         .whenInit(model)

@@ -87,13 +87,11 @@ class InstantSearchUpdate(
       event: CurrentFacilityLoaded
   ): Next<InstantSearchModel, InstantSearchEffect> {
     val facilityLoadedModel = model.facilityLoaded(event.facility)
-    val effect = if (model.hasSearchQuery) {
-      PrefillSearchQuery(model.searchQuery!!)
+    return if (model.hasSearchQuery) {
+      next(facilityLoadedModel, PrefillSearchQuery(model.searchQuery!!), ValidateSearchQuery(model.searchQuery))
     } else {
-      LoadAllPatients(event.facility)
+      next(facilityLoadedModel, LoadAllPatients(event.facility))
     }
-
-    return next(facilityLoadedModel, effect)
   }
 
   private fun searchResultClicked(
@@ -139,6 +137,8 @@ class InstantSearchUpdate(
       model: InstantSearchModel,
       event: SearchQueryValidated
   ): Next<InstantSearchModel, InstantSearchEffect> {
+    if (!model.hasFacility) return noChange()
+
     return when (val validationResult = event.result) {
       is Valid -> {
         val criteria = searchCriteriaFromInput(validationResult.searchQuery, model.additionalIdentifier)

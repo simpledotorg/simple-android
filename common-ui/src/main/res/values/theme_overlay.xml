@@ -88,11 +88,6 @@
     <item name="editTextStyle">@style/Widget.Simple.TextField.Large</item>
   </style>
 
-  <style name="ThemeOverlay.Simple.TextField.Large.MeasurementInput">
-    <item name="colorSurface">@android:color/transparent</item>
-    <item name="editTextStyle">@style/Widget.Simple.TextField.Large.MeasurementInput</item>
-  </style>
-
   <style name="ThemeOverlay.Simple.TextField" parent="">
     <item name="colorSecondary">@color/simple_light_blue_500</item>
     <item name="editTextStyle">@style/Widget.Simple.TextField</item>

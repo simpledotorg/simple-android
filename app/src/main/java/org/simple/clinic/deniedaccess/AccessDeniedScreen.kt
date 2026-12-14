@@ -6,10 +6,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenAccessDeniedBinding
+import org.simple.clinic.deniedaccess.compose.AccessDeniedScreenView
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.util.applyStatusBarPadding
 import javax.inject.Inject
 
 class AccessDeniedScreen : BaseScreen<
@@ -23,11 +25,8 @@ class AccessDeniedScreen : BaseScreen<
   @Inject
   lateinit var activity: AppCompatActivity
 
-  private val outerContainer
-    get() = binding.outerContainer
-
-  private val userFullNameText
-    get() = binding.userFullNameText
+  private val composeView
+    get() = binding.composeView
 
   override fun defaultModel() = AccessDeniedModel()
 
@@ -41,8 +40,15 @@ class AccessDeniedScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    outerContainer.applyStatusBarPadding()
+    val fullName = screenKey.fullName
 
-    userFullNameText.text = screenKey.fullName
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          AccessDeniedScreenView(fullName = fullName)
+        }
+      }
+    }
   }
 }

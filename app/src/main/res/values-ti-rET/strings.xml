@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">ናብ ናይ ስልኪ ቁፅሪ ስክሪን ተመለስ</string>
 
   <!-- App lock -->
-  <string name="applock_logout">ንስኻ/ኺ ኣይኮንካን/ኪን?</string>
   <string name="applock_reset_pin_alert_title">ናይ ውልቃዊ ቁፅሪ መንነት ከተዐርይ ደሊኻ/ኺ?</string>
   <string name="applock_reset_pin_alert_message">ውልቃዊ ቁፅሪ መንነት ንምዕራይ ርግጸኛ ዲኻ/ኺ?</string>
   <string name="applock_reset_pin_alert_confirm">ምዕራይ</string>

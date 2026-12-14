@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">Volver a la pantalla de número telefónico</string>
 
   <!-- App lock -->
-  <string name="applock_logout">¿No es usted?</string>
   <string name="applock_reset_pin_alert_title">¿Reestablecer NIP de seguridad?</string>
   <string name="applock_reset_pin_alert_message">¿Está seguro de querer reestablecer su NIP de seguridad?</string>
   <string name="applock_reset_pin_alert_confirm">Reestablecer</string>

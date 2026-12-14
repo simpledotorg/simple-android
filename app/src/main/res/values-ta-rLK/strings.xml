@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">தொலைபேசி இலக்கம் திரைக்குச் செல்லவும்</string>
 
   <!-- App lock -->
-  <string name="applock_logout">இது நீங்கள் இல்லையா?</string>
   <string name="applock_reset_pin_alert_title">பாதுகாப்பு PIN ஐ மீட்டமைக்கவா?</string>
   <string name="applock_reset_pin_alert_message">உங்கள் பாதுகாப்பு PIN ஐ நிச்சயமாக மீட்டமைக்க விரும்புகிறீர்களா?</string>
   <string name="applock_reset_pin_alert_confirm">மீட்டமை</string>

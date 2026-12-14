@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">ወደ ስልክ ቁጥር ማያ ገጽ ይመለሱ</string>
 
   <!-- App lock -->
-  <string name="applock_logout">አርስዎ አይደሉም?</string>
   <string name="applock_reset_pin_alert_title">የደህንነት PIN ዳግም ይጀመር?</string>
   <string name="applock_reset_pin_alert_message">እርግጠኛ ነዎት የደህንነት ፒንዎን ዳግም ማስጀመር ይፈልጋሉ?</string>
   <string name="applock_reset_pin_alert_confirm">ዳግም አስጀምር</string>

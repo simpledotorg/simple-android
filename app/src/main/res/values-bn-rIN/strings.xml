@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">আপনার ফোন নম্বর স্ক্রিনে ফিরুন</string>
 
   <!-- App lock -->
-  <string name="applock_logout">আপনি নন?</string>
   <string name="applock_reset_pin_alert_title">সুরক্ষা পিন রিসেট করবেন?</string>
   <string name="applock_reset_pin_alert_message">আপনি কি আপনার সুরক্ষা পিন রিসেট করতে চাওয়ার বিষয়ে নিশ্চিত?</string>
   <string name="applock_reset_pin_alert_confirm">রিসেট করুন</string>

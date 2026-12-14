@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">Badhera bilibbilu kirowa higi</string>
 
   <!-- App lock -->
-  <string name="applock_logout">Di’ateti?</string>
   <string name="applock_reset_pin_alert_title">Wiro  qoli PIN kiro?</string>
   <string name="applock_reset_pin_alert_message">Tene PIN kiro wiro qolate hasiratoni?</string>
   <string name="applock_reset_pin_alert_confirm">Wiro qolli</string>

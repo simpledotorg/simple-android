@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">Gara fuula lakkoofsa bilbilaatti duuba deebi’i</string>
 
   <!-- App lock -->
-  <string name="applock_logout">Sii mitii?</string>
   <string name="applock_reset_pin_alert_title">PIN Iccitii Sirreessi?</string>
   <string name="applock_reset_pin_alert_message">Shakkii malee PIN kee iccitii sirreessuu barbaaddaa?</string>
   <string name="applock_reset_pin_alert_confirm">Sirreessi</string>

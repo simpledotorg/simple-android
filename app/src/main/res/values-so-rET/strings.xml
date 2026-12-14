@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">Ku noqo shaashadda lambarka taleefanka</string>
 
   <!-- App lock -->
-  <string name="applock_logout">Adiga ma aha?</string>
   <string name="applock_reset_pin_alert_title">Dib u hagaaji lambarka sirta ah ee amniga?</string>
   <string name="applock_reset_pin_alert_message">Ma hubtaa inaad rabto inaad dib u samayso lambarkaaga sirta ah ee amniga?</string>
   <string name="applock_reset_pin_alert_confirm">Dib u samee</string>

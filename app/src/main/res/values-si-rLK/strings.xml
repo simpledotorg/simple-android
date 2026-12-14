@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">දුරකතන අංක තිරයට ආපසු යන්න</string>
 
   <!-- App lock -->
-  <string name="applock_logout">ඔබ නොවේද?</string>
   <string name="applock_reset_pin_alert_title">ඔබගේ පුද්ගලික හඳුනා ගැනීමේ අංකය (PIN) නැවත සැකසීම අවශ්‍යද?</string>
   <string name="applock_reset_pin_alert_message">ඔබට ඔබගේ පුද්ගලික හඳුනා ගැනීමේ අංකය (PIN) නැවත සැකසීමට අවශ්‍ය බවට විශ්වාස ද?</string>
   <string name="applock_reset_pin_alert_confirm">නැවත සකසන්න</string>

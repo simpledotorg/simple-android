@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">ਫ਼ੋਨ ਨੰਬਰ ਸਕ੍ਰੀਨ \'ਤੇ ਵਾਪਿਸ ਜਾਓ</string>
 
   <!-- App lock -->
-  <string name="applock_logout">ਕੀ ਤੁਸੀਂ ਨਹੀਂ ਹੋ?</string>
   <string name="applock_reset_pin_alert_title">ਸਕਿਓਰਟੀ PIN ਨੂੰ ਦੁਬਾਰਾ ਸੈੱਟ ਕਰਨਾ ਹੈ?</string>
   <string name="applock_reset_pin_alert_message">ਕੀ ਤੁਸੀਂ ਪੱਕਾ ਹੀ ਆਪਣੇ ਸਕਿਓਰਿਟੀ PIN ਨੂੰ ਦੁਬਾਰਾ ਸੈੱਟ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?</string>
   <string name="applock_reset_pin_alert_confirm">ਦੁਬਾਰਾ ਸੈੱਟ ਕਰੋ</string>

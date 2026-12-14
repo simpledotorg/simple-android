@@ -263,7 +263,6 @@
   <string name="loginpin_go_back">Go back to phone number screen</string>
 
   <!-- App lock -->
-  <string name="applock_logout">Not you?</string>
   <string name="applock_reset_pin_alert_title">Reset Security PIN?</string>
   <string name="applock_reset_pin_alert_message">Are you sure you want to reset your security PIN?</string>
   <string name="applock_reset_pin_alert_confirm">Reset</string>

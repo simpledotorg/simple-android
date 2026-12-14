@@ -55,10 +55,6 @@
     <item name="android:textAppearance">?attr/textAppearanceButton</item>
   </style>
 
-  <style name="Widget.Simple.Button.TextButton.Red1">
-    <item name="materialThemeOverlay">@style/ThemeOverlay.Simple.Red1Primary</item>
-  </style>
-
   <style name="Widget.Simple.Button.OutlinedButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
     <item name="android:insetTop">@dimen/spacing_0</item>
     <item name="android:insetBottom">@dimen/spacing_0</item>

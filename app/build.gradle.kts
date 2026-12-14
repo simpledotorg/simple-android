@@ -296,6 +296,7 @@ dependencies {
   implementation(libs.bundles.androidx.camera)
 
   implementation(libs.bundles.androidx.paging)
+  implementation(libs.androidx.paging.compose)
 
   implementation(libs.bundles.androidx.room)
   ksp(libs.androidx.room.compiler)

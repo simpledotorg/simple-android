@@ -70,6 +70,7 @@ androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
 
 androidx-paging-common = { module = "androidx.paging:paging-common", version.ref = "androidx-paging" }
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
 androidx-paging-runtime = { module = "androidx.paging:paging-runtime", version.ref = "androidx-paging" }
 androidx-paging-rx2 = { module = "androidx.paging:paging-rxjava2-ktx", version.ref = "androidx-paging" }
 androidx-paging-test = { module = "androidx.paging:paging-testing", version.ref = "androidx-paging" }

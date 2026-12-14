@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-  <style name="ThemeOverlay.Simple.Blue2Primary" parent="">
-    <item name="colorPrimary">@color/simple_light_blue_100</item>
-    <item name="colorOnPrimary">@color/simple_light_blue_500</item>
-  </style>
-
   <style name="ThemeOverlay.Simple.Green1Primary" parent="">
     <item name="colorPrimary">@color/simple_green_500</item>
   </style>

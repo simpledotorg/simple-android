@@ -5,22 +5,23 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View.NO_ID
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.checkedChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.os.BundleCompat
 import io.github.inflationx.viewpump.ViewPumpContextWrapper
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ClinicApp
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.SheetTeleconsultStatusBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.di.InjectorProviderContextWrapper
 import org.simple.clinic.feature.Features
 import org.simple.clinic.mobius.MobiusDelegate
-import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultStatus.No
-import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultStatus.StillWaiting
-import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultStatus.Yes
+import org.simple.clinic.summary.teleconsultation.status.compose.TeleconsultStatusSheetView
+import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultStatus
 import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.util.withLocale
 import org.simple.clinic.util.wrap
@@ -32,16 +33,9 @@ import javax.inject.Inject
 
 class TeleconsultStatusSheet : BottomSheetActivity(), TeleconsultStatusUi, TeleconsultStatusUiAction {
 
-  private lateinit var binding: SheetTeleconsultStatusBinding
-
-  private val teleconsultStatusDoneButton
-    get() = binding.teleconsultStatusDoneButton
-
-  private val teleconsultStatusRadioGroup
-    get() = binding.teleconsultStatusRadioGroup
-
   companion object {
     private const val EXTRA_TELECONSULT_RECORD_ID = "teleconsultRecordId"
+    private const val KEY_SELECTED_TELECONSULT_STATUS = "selectedTeleconsultStatus"
 
     fun intent(
         context: Context,
@@ -68,18 +62,14 @@ class TeleconsultStatusSheet : BottomSheetActivity(), TeleconsultStatusUi, Telec
     intent.getSerializableExtra(EXTRA_TELECONSULT_RECORD_ID) as UUID
   }
 
-  private val teleconsultRadioButtonIdsToTeleconsultStatus = mapOf(
-      R.id.teleconsultStatusYesRadioButton to Yes,
-      R.id.teleconsultStatusNoRadioButton to No,
-      R.id.teleconsultStatusWaitingRadioButton to StillWaiting
-  )
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+
+  private var selectedStatus by mutableStateOf<TeleconsultStatus?>(null)
+
+  private var doneButtonEnabled by mutableStateOf(false)
 
   private val events by unsafeLazy {
-    Observable
-        .merge(
-            doneClicks(),
-            teleconsultChanges()
-        )
+    composeUiEvents
         .compose(ReportAnalyticsEvents())
   }
 
@@ -109,13 +99,33 @@ class TeleconsultStatusSheet : BottomSheetActivity(), TeleconsultStatusUi, Telec
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    binding = SheetTeleconsultStatusBinding.inflate(layoutInflater)
-    setContentView(binding.root)
+    if (savedInstanceState != null) {
+      selectedStatus = BundleCompat.getParcelable(savedInstanceState, KEY_SELECTED_TELECONSULT_STATUS, TeleconsultStatus::class.java)
+    }
+
+    val composeView = ComposeView(this).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          TeleconsultStatusSheetView(
+              selectedStatus = selectedStatus,
+              doneButtonEnabled = doneButtonEnabled,
+              onStatusSelected = { status ->
+                selectedStatus = status
+                composeUiEvents.onNext(TeleconsultStatusChanged(status))
+              },
+              onDoneClick = { composeUiEvents.onNext(DoneClicked) }
+          )
+        }
+      }
+    }
+    setContentView(composeView)
     delegate.onRestoreInstanceState(savedInstanceState)
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
+    outState.putParcelable(KEY_SELECTED_TELECONSULT_STATUS, selectedStatus)
     delegate.onSaveInstanceState(outState)
   }
 
@@ -143,7 +153,7 @@ class TeleconsultStatusSheet : BottomSheetActivity(), TeleconsultStatusUi, Telec
   }
 
   override fun enableDoneButton() {
-    teleconsultStatusDoneButton.isEnabled = true
+    doneButtonEnabled = true
   }
 
   override fun dismissSheet() {
@@ -151,18 +161,5 @@ class TeleconsultStatusSheet : BottomSheetActivity(), TeleconsultStatusUi, Telec
     setResult(Activity.RESULT_OK, intent)
 
     finish()
-  }
-
-  private fun doneClicks(): Observable<UiEvent> {
-    return teleconsultStatusDoneButton
-        .clicks()
-        .map { DoneClicked }
-  }
-
-  private fun teleconsultChanges(): Observable<UiEvent> {
-    return teleconsultStatusRadioGroup
-        .checkedChanges()
-        .filter { it != NO_ID }
-        .map { id -> TeleconsultStatusChanged(teleconsultRadioButtonIdsToTeleconsultStatus.getValue(id)) }
   }
 }

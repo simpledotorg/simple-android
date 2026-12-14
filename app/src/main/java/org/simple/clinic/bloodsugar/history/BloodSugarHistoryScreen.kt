@@ -7,25 +7,31 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.paging.cachedIn
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.bloodsugar.BloodSugarMeasurement
 import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet
-import org.simple.clinic.bloodsugar.history.adapter.BloodSugarHistoryItemClicked
 import org.simple.clinic.bloodsugar.history.adapter.BloodSugarHistoryListItem
-import org.simple.clinic.bloodsugar.history.adapter.NewBloodSugarClicked
+import org.simple.clinic.bloodsugar.history.compose.BloodSugarHistoryScreenView
 import org.simple.clinic.bloodsugar.selection.type.BloodSugarTypePickerSheet
-import org.simple.clinic.databinding.ListBloodSugarHistoryItemBinding
-import org.simple.clinic.databinding.ListNewBloodSugarButtonBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenBloodSugarHistoryBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.ActivityResult
@@ -41,11 +47,8 @@ import org.simple.clinic.summary.TYPE_PICKER_SHEET
 import org.simple.clinic.summary.bloodsugar.BloodSugarSummaryConfig
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.UtcClock
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.extractSuccessful
-import org.simple.clinic.widgets.DividerItemDecorator
-import org.simple.clinic.widgets.PagingItemAdapter
-import org.simple.clinic.widgets.dp
+import org.simple.clinic.widgets.UiEvent
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import javax.inject.Inject
@@ -91,26 +94,20 @@ class BloodSugarHistoryScreen : BaseScreen<
   @Inject
   lateinit var screenKeyProvider: ScreenKeyProvider
 
-  private val appbar
-    get() = binding.appbar
+  private val composeView
+    get() = binding.composeView
 
-  private val toolbar
-    get() = binding.toolbar
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
-  private val bloodSugarHistoryList
-    get() = binding.bloodSugarHistoryList
+  private var title by mutableStateOf("")
 
-  private val bloodSugarHistoryAdapter = PagingItemAdapter(
-      diffCallback = BloodSugarHistoryListItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.list_new_blood_sugar_button to { layoutInflater, parent ->
-            ListNewBloodSugarButtonBinding.inflate(layoutInflater, parent, false)
-          },
-          R.layout.list_blood_sugar_history_item to { layoutInflater, parent ->
-            ListBloodSugarHistoryItemBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private val submittedBloodSugars = MutableStateFlow<PagingData<BloodSugarHistoryListItem>?>(null)
+  private val bloodSugars by lazy {
+    submittedBloodSugars
+        .filterNotNull()
+        .map(BloodSugarHistoryListItem::from)
+        .cachedIn(lifecycleScope)
+  }
 
   private val disposable = CompositeDisposable()
 
@@ -129,11 +126,7 @@ class BloodSugarHistoryScreen : BaseScreen<
 
   override fun uiRenderer() = BloodSugarHistoryScreenUiRenderer(this)
 
-  override fun events() = Observable
-      .merge(
-          addNewBloodSugarClicked(),
-          bloodPressureClicked()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<BloodSugarHistoryScreenEvent>()
 
@@ -149,11 +142,22 @@ class BloodSugarHistoryScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
-
     openEntrySheetAfterTypeIsSelected()
-    handleToolbarBackClick()
-    setupBloodSugarHistoryList()
+
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BloodSugarHistoryScreenView(
+              title = title,
+              bloodSugars = bloodSugars.collectAsLazyPagingItems(),
+              onBackClick = { router.pop() },
+              onNewBloodSugarClick = { composeUiEvents.onNext(AddNewBloodSugarClicked) },
+              onBloodSugarClick = { composeUiEvents.onNext(BloodSugarClicked(it)) }
+          )
+        }
+      }
+    }
   }
 
   override fun onDestroyView() {
@@ -168,7 +172,7 @@ class BloodSugarHistoryScreen : BaseScreen<
   }
 
   override fun showBloodSugars(bloodSugars: PagingData<BloodSugarHistoryListItem>) {
-    bloodSugarHistoryAdapter.submitData(lifecycle, BloodSugarHistoryListItem.from(bloodSugars))
+    submittedBloodSugars.value = bloodSugars
   }
 
   override fun openBloodSugarEntrySheet(patientUuid: UUID) {
@@ -185,25 +189,7 @@ class BloodSugarHistoryScreen : BaseScreen<
 
   private fun displayNameGenderAge(name: String, gender: Gender, age: Int) {
     val genderLetter = resources.getString(gender.displayLetterRes)
-    toolbar.title = resources.getString(R.string.bloodsugarhistory_toolbar_title, name, genderLetter, age.toString())
-  }
-
-  private fun handleToolbarBackClick() {
-    toolbar.setNavigationOnClickListener {
-      router.pop()
-    }
-  }
-
-  private fun setupBloodSugarHistoryList() {
-    val dividerMargin = 8.dp
-    val divider = DividerItemDecorator(context = requireContext(), marginStart = dividerMargin, marginEnd = dividerMargin)
-
-    bloodSugarHistoryList.apply {
-      setHasFixedSize(true)
-      layoutManager = LinearLayoutManager(requireContext())
-      addItemDecoration(divider)
-      adapter = bloodSugarHistoryAdapter
-    }
+    title = resources.getString(R.string.bloodsugarhistory_toolbar_title, name, genderLetter, age.toString())
   }
 
   private fun openEntrySheetAfterTypeIsSelected() {
@@ -221,21 +207,6 @@ class BloodSugarHistoryScreen : BaseScreen<
         patientUuid = patientUuid,
         measurementType = BloodSugarTypePickerSheet.selectedBloodSugarType(intent)
     ))
-  }
-
-  private fun addNewBloodSugarClicked(): Observable<BloodSugarHistoryScreenEvent> {
-    return bloodSugarHistoryAdapter
-        .itemEvents
-        .ofType<NewBloodSugarClicked>()
-        .map { AddNewBloodSugarClicked }
-  }
-
-  private fun bloodPressureClicked(): Observable<BloodSugarHistoryScreenEvent> {
-    return bloodSugarHistoryAdapter
-        .itemEvents
-        .ofType<BloodSugarHistoryItemClicked>()
-        .map { it.measurement }
-        .map(::BloodSugarClicked)
   }
 
   @Parcelize

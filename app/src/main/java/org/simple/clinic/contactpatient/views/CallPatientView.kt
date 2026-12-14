@@ -6,8 +6,12 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Toast
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.constraintlayout.widget.ConstraintLayout
 import org.simple.clinic.R
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.PatientDetails
 import org.simple.clinic.databinding.ContactpatientCallpatientBinding
 import org.simple.clinic.medicalhistory.Answer
@@ -15,6 +19,7 @@ import org.simple.clinic.patient.displayLetterRes
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.resolveColor
 import org.simple.clinic.util.toLocalDateAtZone
+import org.simple.clinic.widgets.compose.PatientStatusView
 import org.simple.clinic.widgets.visibleOrGone
 import java.time.format.DateTimeFormatter
 
@@ -193,6 +198,19 @@ class CallPatientView(
     removeFromOverdueListTextView.setOnClickListener { removeFromOverdueListClicked?.invoke() }
     normalCallButton.setOnClickListener { normalCallButtonClicked?.invoke() }
     secureCallButton.setOnClickListener { secureCallButtonClicked?.invoke() }
+
+    patientDiedStatusView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          PatientStatusView(
+              text = stringResource(R.string.patient_status_died),
+              icon = painterResource(R.drawable.ic_patient_dead_24dp),
+              textStyle = SimpleTheme.typography.body0Medium
+          )
+        }
+      }
+    }
   }
 
   fun renderPatientDetails(

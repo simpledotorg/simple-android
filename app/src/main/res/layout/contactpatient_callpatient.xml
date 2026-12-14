@@ -230,20 +230,14 @@
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toBottomOf="@id/lastVisitedLabel" />
 
-  <org.simple.clinic.widgets.PatientStatusView
+  <androidx.compose.ui.platform.ComposeView
     android:id="@+id/patientDiedStatusView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/spacing_24"
     android:layout_marginTop="@dimen/spacing_16"
     android:visibility="gone"
-    app:cardBackgroundColor="?attr/colorError"
-    app:layout_constraintTop_toBottomOf="@id/diagnosisSeparator"
-    app:statusIcon="@drawable/ic_patient_dead_24dp"
-    app:statusIconTint="?attr/colorOnError"
-    app:statusText="@string/patient_status_died"
-    app:statusTextAppearance="?attr/textAppearanceBody0Medium"
-    app:statusTextColor="?attr/colorOnError" />
+    app:layout_constraintTop_toBottomOf="@id/diagnosisSeparator" />
 
   <TextView
     android:id="@+id/resultOfCallLabel"

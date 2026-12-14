@@ -33,11 +33,4 @@
     </attr>
   </declare-styleable>
 
-  <declare-styleable name="PatientStatusView">
-    <attr name="statusIcon" format="reference" />
-    <attr name="statusText" format="string" />
-    <attr name="statusTextColor" format="color" />
-    <attr name="statusIconTint" format="color" />
-    <attr name="statusTextAppearance" format="reference" />
-  </declare-styleable>
 </resources>

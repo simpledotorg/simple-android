@@ -6,14 +6,20 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenRegistrationFacilitySelectionBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.facilitypicker.FacilityPicker
+import org.simple.clinic.facilitypicker.FacilityPickerLoop
+import org.simple.clinic.facilitypicker.PickFrom
 import org.simple.clinic.introvideoscreen.IntroVideoScreen
 import org.simple.clinic.navigation.v2.ActivityResult
 import org.simple.clinic.navigation.v2.Router
@@ -53,8 +59,13 @@ class RegistrationFacilitySelectionScreen : BaseScreen<
   @Inject
   lateinit var registrationConfig: RegistrationConfig
 
-  private val facilityPickerView
-    get() = binding.facilityPickerView
+  @Inject
+  lateinit var facilityPickerLoopFactory: FacilityPickerLoop.Factory
+
+  private val composeView
+    get() = binding.composeView
+
+  private val facilityClicks = PublishSubject.create<RegistrationFacilitySelectionEvent>()
 
   override fun bindView(layoutInflater: LayoutInflater, container: ViewGroup?) = ScreenRegistrationFacilitySelectionBinding
       .inflate(layoutInflater, container, false)
@@ -77,7 +88,7 @@ class RegistrationFacilitySelectionScreen : BaseScreen<
 
   override fun events() = Observable
       .mergeArray(
-          facilityClicks(),
+          facilityClicks,
           registrationFacilityConfirmations()
       )
       .compose(ReportAnalyticsEvents())
@@ -100,12 +111,18 @@ class RegistrationFacilitySelectionScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    facilityPickerView.backClicked = { router.pop() }
-  }
-
-  private fun facilityClicks(): Observable<RegistrationFacilitySelectionEvent> {
-    return Observable.create { emitter ->
-      facilityPickerView.facilitySelectedCallback = { emitter.onNext(RegistrationFacilityClicked(it)) }
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          FacilityPicker(
+              loopFactory = facilityPickerLoopFactory,
+              pickFrom = PickFrom.AllFacilities,
+              onFacilitySelected = { facilityClicks.onNext(RegistrationFacilityClicked(it)) },
+              onBackClick = { router.pop() }
+          )
+        }
+      }
     }
   }
 

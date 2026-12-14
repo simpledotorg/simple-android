@@ -6,16 +6,18 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetConfirmFacilityChangeBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.facility.Facility
+import org.simple.clinic.facility.change.confirm.compose.ConfirmFacilityChangeSheetContent
 import org.simple.clinic.feature.Features
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
@@ -75,14 +77,10 @@ class ConfirmFacilityChangeSheet :
 
   private val selectedFacility: Facility by unsafeLazy { screenKey.facility }
 
-  private val facilityName
-    get() = binding.facilityName
+  private val composeView
+    get() = binding.composeView
 
-  private val cancelButton
-    get() = binding.cancelButton
-
-  private val yesButton
-    get() = binding.yesButton
+  private val yesButtonClicks = PublishSubject.create<Unit>()
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -91,9 +89,17 @@ class ConfirmFacilityChangeSheet :
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    facilityName.text = getString(R.string.confirmfacilitychange_facility_name, selectedFacility.name)
-    cancelButton.setOnClickListener {
-      closeSheetAfterCancel()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ConfirmFacilityChangeSheetContent(
+              facilityName = selectedFacility.name,
+              onCancelClick = ::closeSheetAfterCancel,
+              onYesClick = { yesButtonClicks.onNext(Unit) }
+          )
+        }
+      }
     }
   }
 
@@ -102,7 +108,7 @@ class ConfirmFacilityChangeSheet :
   }
 
   private fun positiveButtonClicks(): Observable<UiEvent> =
-      yesButton.clicks().map { FacilityChangeConfirmed(selectedFacility) }
+      yesButtonClicks.map { FacilityChangeConfirmed(selectedFacility) }
 
   override fun closeSheet() {
     router.popWithResult(Succeeded(Confirmed))

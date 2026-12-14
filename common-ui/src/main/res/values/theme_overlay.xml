@@ -9,11 +9,6 @@
     <item name="colorPrimary">@color/simple_red_500</item>
   </style>
 
-  <style name="ThemeOverlay.Simple.Red2Primary" parent="">
-    <item name="colorPrimary">@color/simple_red_100</item>
-    <item name="colorOnPrimary">@color/simple_red_500</item>
-  </style>
-
   <style name="ThemeOverlay.Simple.OnSurface34Primary" parent="">
     <item name="colorPrimary">@color/color_on_surface_34</item>
   </style>

@@ -433,7 +433,7 @@
     android:layout_alignParentBottom="true">
 
     <org.simple.clinic.widgets.ProgressMaterialButton
-      android:id="@id/saveButton"
+      android:id="@+id/saveButton"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:text="@string/patiententry_save_patient"

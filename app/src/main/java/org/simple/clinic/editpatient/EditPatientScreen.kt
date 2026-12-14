@@ -5,20 +5,12 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import androidx.core.view.isGone
-import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import androidx.transition.ChangeBounds
-import androidx.transition.Fade
-import androidx.transition.TransitionManager
-import androidx.transition.TransitionSet
-import com.google.android.material.textfield.TextInputLayout
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -29,8 +21,8 @@ import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.activity.permissions.RequestPermissions
 import org.simple.clinic.activity.permissions.RuntimePermissions
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.confirmremoveid.ConfirmRemoveIdSheet
-import org.simple.clinic.databinding.PatientEditBpPassportViewBinding
 import org.simple.clinic.databinding.ScreenEditPatientBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.editpatient.EditPatientValidationError.AgeExceedsMaxLimit
@@ -46,6 +38,15 @@ import org.simple.clinic.editpatient.EditPatientValidationError.FullNameEmpty
 import org.simple.clinic.editpatient.EditPatientValidationError.PhoneNumberEmpty
 import org.simple.clinic.editpatient.EditPatientValidationError.PhoneNumberLengthTooShort
 import org.simple.clinic.editpatient.EditPatientValidationError.StateEmpty
+import org.simple.clinic.editpatient.compose.EditPatientBpPassport
+import org.simple.clinic.editpatient.compose.EditPatientFieldErrors
+import org.simple.clinic.editpatient.compose.EditPatientFieldLabels
+import org.simple.clinic.editpatient.compose.EditPatientFieldVisibility
+import org.simple.clinic.editpatient.compose.EditPatientScreenView
+import org.simple.clinic.editpatient.compose.EditPatientShrId
+import org.simple.clinic.editpatient.compose.EditPatientTextFields
+import org.simple.clinic.editpatient.compose.formatDateOfBirthText
+import org.simple.clinic.editpatient.compose.withText
 import org.simple.clinic.editpatient.deletepatient.DeletePatientScreen
 import org.simple.clinic.feature.Feature.SharedHealthRecord
 import org.simple.clinic.feature.Features
@@ -83,16 +84,9 @@ import org.simple.clinic.scanid.OpenedFrom
 import org.simple.clinic.scanid.ScanSimpleIdScreen
 import org.simple.clinic.scanid.ScanSimpleIdScreenKey
 import org.simple.clinic.util.UserClock
-import org.simple.clinic.util.afterTextChangedWatcher
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.exhaustive
 import org.simple.clinic.util.lightStatusBar
-import org.simple.clinic.util.resolveColor
 import org.simple.clinic.util.setFragmentResultListener
-import org.simple.clinic.util.unsafeLazy
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.Enabled
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.InProgress
 import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.ageanddateofbirth.DateOfBirthAndAgeVisibility
 import org.simple.clinic.widgets.ageanddateofbirth.DateOfBirthAndAgeVisibility.AGE_VISIBLE
@@ -100,10 +94,6 @@ import org.simple.clinic.widgets.ageanddateofbirth.DateOfBirthAndAgeVisibility.B
 import org.simple.clinic.widgets.ageanddateofbirth.DateOfBirthAndAgeVisibility.DATE_OF_BIRTH_VISIBLE
 import org.simple.clinic.widgets.ageanddateofbirth.UserInputAgeValidator
 import org.simple.clinic.widgets.ageanddateofbirth.UserInputDateValidator
-import org.simple.clinic.widgets.checkWithListener
-import org.simple.clinic.widgets.scrollToChild
-import org.simple.clinic.widgets.setTextWithWatcher
-import org.simple.clinic.widgets.visibleOrGone
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import javax.inject.Inject
@@ -148,191 +138,29 @@ class EditPatientScreen : BaseScreen<
   @Inject
   lateinit var screenResults: ScreenResultBus
 
-  private val rootView
-    get() = binding.root
-
-  private val zoneEditText
-    get() = binding.zoneEditText
-
-  private val streetAddressEditText
-    get() = binding.streetAddressEditText
-
-  private val deletePatient
-    get() = binding.deletePatient
-
-  private val fullNameInputLayout
-    get() = binding.fullNameInputLayout
-
-  private val ageInputLayout
-    get() = binding.ageInputLayout
-
-  private val dateOfBirthInputLayout
-    get() = binding.dateOfBirthInputLayout
-
-  private val phoneNumberInputLayout
-    get() = binding.phoneNumberInputLayout
-
-  private val genderRadioGroup
-    get() = binding.genderRadioGroup
-
-  private val alternativeIdInputLayout
-    get() = binding.alternativeIdInputLayout
-
-  private val streetAddressInputLayout
-    get() = binding.streetAddressInputLayout
-
-  private val colonyOrVillageInputLayout
-    get() = binding.colonyOrVillageInputLayout
-
-  private val zoneInputLayout
-    get() = binding.zoneInputLayout
-
-  private val districtInputLayout
-    get() = binding.districtInputLayout
-
-  private val stateInputLayout
-    get() = binding.stateInputLayout
-
-  private val maleRadioButton
-    get() = binding.maleRadioButton
-
-  private val femaleRadioButton
-    get() = binding.femaleRadioButton
-
-  private val transgenderRadioButton
-    get() = binding.transgenderRadioButton
-
-  private val fullNameEditText
-    get() = binding.fullNameEditText
-
-  private val phoneNumberEditText
-    get() = binding.phoneNumberEditText
-
-  private val districtEditText
-    get() = binding.districtEditText
-
-  private val stateEditText
-    get() = binding.stateEditText
-
-  private val alternativeIdInputEditText
-    get() = binding.alternativeIdInputEditText
-
-  private val colonyOrVillageEditText
-    get() = binding.colonyOrVillageEditText
-
-  private val backButton
-    get() = binding.backButton
-
-  private val dateOfBirthEditText
-    get() = binding.dateOfBirthEditText
-
-  private val ageEditText
-    get() = binding.ageEditText
-
-  private val bpPassportsContainer
-    get() = binding.bpPassportsContainer
-
-  private val formScrollView
-    get() = binding.formScrollView
-
-  private val dateOfBirthAndAgeSeparator
-    get() = binding.dateOfBirthAndAgeSeparator
-
-  private val saveButton
-    get() = binding.saveButton
-
-  private val addBpPassportButton
-    get() = binding.addBpPassportButton
-
-  private val shrIdLabel
-    get() = binding.shrIdLabel
-
-  private val shrIdContainer
-    get() = binding.shrIdContainer
-
-  private val shrIdText
-    get() = binding.shrIdText
-
-  private val removeShrIdButton
-    get() = binding.removeShrIdButton
-
-  private val addShrIdButton
-    get() = binding.addShrIdButton
-
-  private val saveButtonFrame
-    get() = binding.saveButtonFrame
+  private val composeView
+    get() = binding.composeView
 
   private val hardwareBackPressEvents = PublishSubject.create<BackClicked>()
   private val hotEvents = PublishSubject.create<UiEvent>()
+  private val saveClicks = PublishSubject.create<Unit>()
+  private val backButtonClicks = PublishSubject.create<Unit>()
+  private val addBpPassportClicks = PublishSubject.create<Unit>()
+  private val addShrIdClicks = PublishSubject.create<Unit>()
+  private val removeShrIdClicks = PublishSubject.create<Unit>()
+  private val dateOfBirthFocusChanges = PublishSubject.create<Boolean>()
 
-  private val villageTypeAheadAdapter by unsafeLazy {
-    ArrayAdapter<String>(
-        requireContext(),
-        R.layout.village_typeahead_list_item,
-        R.id.villageTypeAheadItemTextView,
-        mutableListOf()
-    )
-  }
-
-  private val fullNameEditTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(NameChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val phoneNumberTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(PhoneNumberChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val districtTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(DistrictChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val stateTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(StateChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val colonyOrVillageTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(ColonyOrVillageChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val alternateIdTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(AlternativeIdChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val dateOfBirthTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(DateOfBirthChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val ageTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(AgeChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val zoneTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(ZoneChanged(text?.toString().orEmpty()))
-    }
-  }
-
-  private val streetAddressTextChanges by unsafeLazy {
-    afterTextChangedWatcher { text ->
-      hotEvents.onNext(StreetAddressChanged(text?.toString().orEmpty()))
-    }
-  }
+  private var textFields by mutableStateOf(EditPatientTextFields())
+  private var errors by mutableStateOf(EditPatientFieldErrors())
+  private var inputFieldsVisibility by mutableStateOf(EditPatientFieldVisibility())
+  private var dateOfBirthAndAgeFieldsVisibility by mutableStateOf(BOTH_VISIBLE)
+  private var labels by mutableStateOf(EditPatientFieldLabels())
+  private var selectedGender by mutableStateOf<Gender?>(null)
+  private var bpPassports by mutableStateOf(emptyList<EditPatientBpPassport>())
+  private var shrId by mutableStateOf<EditPatientShrId>(EditPatientShrId.Hidden)
+  private var villageSuggestions by mutableStateOf(emptyList<String>())
+  private var isSaving by mutableStateOf(true)
+  private var scrollToFirstError by mutableStateOf(false)
 
   override fun defaultModel() = EditPatientModel.from(
       patient = screenKey.patient,
@@ -398,20 +226,89 @@ class EditPatientScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    setAdapterWhenVillageTypeAheadIsEnabled()
 
-    rootView.applyStatusBarPadding()
-    saveButtonFrame.applyInsetsBottomPadding()
-
-    deletePatient.setOnClickListener { router.push(DeletePatientScreen.Key(screenKey.patient.uuid)) }
-
-    shrIdContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-      marginStart = resources.getDimensionPixelSize(R.dimen.spacing_8).unaryMinus()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          EditPatientScreenView(
+              textFields = textFields,
+              errors = errors,
+              visibility = fieldVisibility(),
+              labels = labels,
+              gender = selectedGender,
+              bpPassports = bpPassports,
+              shrId = shrId,
+              villageSuggestions = villageSuggestions,
+              isSaving = isSaving,
+              scrollToFirstError = scrollToFirstError,
+              onScrollToFirstErrorHandled = { scrollToFirstError = false },
+              onBackClick = { backButtonClicks.onNext(Unit) },
+              onSaveClick = { saveClicks.onNext(Unit) },
+              onDeleteClick = { router.push(DeletePatientScreen.Key(screenKey.patient.uuid)) },
+              onFullNameChange = { newValue ->
+                onTextFieldChange(textFields.fullName, newValue, ::NameChanged) { textFields = textFields.copy(fullName = it) }
+              },
+              onPhoneNumberChange = { newValue ->
+                onTextFieldChange(textFields.phoneNumber, newValue, ::PhoneNumberChanged) { textFields = textFields.copy(phoneNumber = it) }
+              },
+              onAgeChange = { newValue ->
+                onTextFieldChange(textFields.age, newValue, ::AgeChanged) { textFields = textFields.copy(age = it) }
+              },
+              onDateOfBirthChange = { newValue ->
+                onTextFieldChange(textFields.dateOfBirth, newValue, ::DateOfBirthChanged) { textFields = textFields.copy(dateOfBirth = it) }
+              },
+              onDateOfBirthFocusChange = dateOfBirthFocusChanges::onNext,
+              onAlternativeIdChange = { newValue ->
+                onTextFieldChange(textFields.alternativeId, newValue, ::AlternativeIdChanged) { textFields = textFields.copy(alternativeId = it) }
+              },
+              onStreetAddressChange = { newValue ->
+                onTextFieldChange(textFields.streetAddress, newValue, ::StreetAddressChanged) { textFields = textFields.copy(streetAddress = it) }
+              },
+              onColonyOrVillageChange = { newValue ->
+                onTextFieldChange(textFields.colonyOrVillage, newValue, ::ColonyOrVillageChanged) { textFields = textFields.copy(colonyOrVillage = it) }
+              },
+              onZoneChange = { newValue ->
+                onTextFieldChange(textFields.zone, newValue, ::ZoneChanged) { textFields = textFields.copy(zone = it) }
+              },
+              onDistrictChange = { newValue ->
+                onTextFieldChange(textFields.district, newValue, ::DistrictChanged) { textFields = textFields.copy(district = it) }
+              },
+              onStateChange = { newValue ->
+                onTextFieldChange(textFields.state, newValue, ::StateChanged) { textFields = textFields.copy(state = it) }
+              },
+              onGenderChange = { hotEvents.onNext(GenderChanged(it)) },
+              onAddBpPassportClick = { addBpPassportClicks.onNext(Unit) },
+              onAddShrIdClick = { addShrIdClicks.onNext(Unit) },
+              onRemoveShrIdClick = { removeShrIdClicks.onNext(Unit) }
+          )
+        }
+      }
     }
   }
 
-  private fun setAdapterWhenVillageTypeAheadIsEnabled() {
-    colonyOrVillageEditText.setAdapter(villageTypeAheadAdapter)
+  private fun onTextFieldChange(
+      currentValue: TextFieldValue,
+      newValue: TextFieldValue,
+      event: (String) -> UiEvent,
+      update: (TextFieldValue) -> Unit
+  ) {
+    update(newValue)
+
+    if (newValue.text != currentValue.text) {
+      hotEvents.onNext(event(newValue.text))
+    }
+  }
+
+  private fun fieldVisibility(): EditPatientFieldVisibility {
+    val visibility = inputFieldsVisibility
+    val dateOfBirthAndAgeVisibility = dateOfBirthAndAgeFieldsVisibility
+
+    return visibility.copy(
+        age = visibility.age && (dateOfBirthAndAgeVisibility == AGE_VISIBLE || dateOfBirthAndAgeVisibility == BOTH_VISIBLE),
+        dateOfBirth = visibility.dateOfBirth && (dateOfBirthAndAgeVisibility == DATE_OF_BIRTH_VISIBLE || dateOfBirthAndAgeVisibility == BOTH_VISIBLE),
+        dateOfBirthAndAgeSeparator = dateOfBirthAndAgeVisibility == BOTH_VISIBLE
+    )
   }
 
   private fun handleScanIdentifierResult() {
@@ -441,8 +338,7 @@ class EditPatientScreen : BaseScreen<
   }
 
   override fun setColonyOrVillagesAutoComplete(colonyOrVillageList: List<String>) {
-    villageTypeAheadAdapter.clear()
-    villageTypeAheadAdapter.addAll(colonyOrVillageList)
+    villageSuggestions = colonyOrVillageList
   }
 
   override fun openSimpleScanIdScreen(openedFrom: OpenedFrom, patientUuidBeingEdited: UUID?) {
@@ -460,119 +356,79 @@ class EditPatientScreen : BaseScreen<
   }
 
   override fun displayShrId(shrId: Identifier, isHighlighted: Boolean) {
-    shrIdLabel.visibility = VISIBLE
-    shrIdLabel.text = shrId.displayType(resources)
-    shrIdContainer.visibility = VISIBLE
-    shrIdText.text = shrId.displayValue()
-    removeShrIdButton.visibility = VISIBLE
-    addShrIdButton.visibility = GONE
-
-    if (isHighlighted) {
-      shrIdText.setBackgroundColor(requireContext().resolveColor(R.color.simple_yellow_100))
-      val verticalPadding = resources.getDimensionPixelSize(R.dimen.spacing_4)
-      shrIdText.updatePadding(top = verticalPadding, bottom = verticalPadding)
-    } else {
-      shrIdText.background = null
-      shrIdText.updatePadding(top = 0, bottom = 0)
-    }
+    this.shrId = EditPatientShrId.Displayed(
+        label = shrId.displayType(resources),
+        identifier = shrId.displayValue(),
+        isHighlighted = isHighlighted
+    )
   }
 
   override fun showAddShrIdButton() {
-    shrIdLabel.visibility = VISIBLE
-    shrIdLabel.setText(R.string.identifiertype_health_id)
-    shrIdContainer.visibility = GONE
-    removeShrIdButton.visibility = GONE
-    addShrIdButton.visibility = VISIBLE
+    shrId = EditPatientShrId.AddButton
   }
 
   override fun hideShrId() {
-    shrIdLabel.visibility = GONE
-    shrIdContainer.visibility = GONE
-    removeShrIdButton.visibility = GONE
-    addShrIdButton.visibility = GONE
+    shrId = EditPatientShrId.Hidden
   }
 
   private fun showOrHideInputFields(inputFields: InputFields) {
-    val allTypesOfInputFields: Map<Class<*>, View> = mapOf(
-        PatientNameField::class.java to fullNameInputLayout,
-        AgeField::class.java to ageInputLayout,
-        DateOfBirthField::class.java to dateOfBirthInputLayout,
-        LandlineOrMobileField::class.java to phoneNumberInputLayout,
-        GenderField::class.java to genderRadioGroup,
-        AlternativeIdInputField::class.java to alternativeIdInputLayout,
-        StreetAddressField::class.java to streetAddressInputLayout,
-        VillageOrColonyField::class.java to colonyOrVillageInputLayout,
-        ZoneField::class.java to zoneInputLayout,
-        DistrictField::class.java to districtInputLayout,
-        StateField::class.java to stateInputLayout
-    )
-
     val receivedTypesOfInputFields = inputFields.fields.map { it::class.java }
 
-    allTypesOfInputFields.forEach { (clazz, view) ->
-      setInputFieldsVisibility(
-          clazz = clazz,
-          view = view,
-          isVisible = clazz in receivedTypesOfInputFields
-      )
-    }
-  }
+    fun isVisible(clazz: Class<*>) = clazz in receivedTypesOfInputFields
 
-  private fun setInputFieldsVisibility(
-      clazz: Class<*>,
-      view: View,
-      isVisible: Boolean
-  ) {
-    when {
-      clazz == AgeField::class.java && view.isGone -> {
-        return
-      }
+    val visibility = fieldVisibility()
 
-      clazz == DateOfBirthField::class.java && view.isGone -> {
-        return
-      }
-
-      else -> view.visibleOrGone(isVisible)
-    }
+    inputFieldsVisibility = inputFieldsVisibility.copy(
+        fullName = isVisible(PatientNameField::class.java),
+        age = if (visibility.age) isVisible(AgeField::class.java) else inputFieldsVisibility.age,
+        dateOfBirth = if (visibility.dateOfBirth) isVisible(DateOfBirthField::class.java) else inputFieldsVisibility.dateOfBirth,
+        phoneNumber = isVisible(LandlineOrMobileField::class.java),
+        gender = isVisible(GenderField::class.java),
+        alternativeId = isVisible(AlternativeIdInputField::class.java),
+        streetAddress = isVisible(StreetAddressField::class.java),
+        colonyOrVillage = isVisible(VillageOrColonyField::class.java),
+        zone = isVisible(ZoneField::class.java),
+        district = isVisible(DistrictField::class.java),
+        state = isVisible(StateField::class.java)
+    )
   }
 
   private fun setInputFieldsHint(inputFields: InputFields) {
-    val allTextInputFields: Map<Class<*>, TextInputLayout> = mapOf(
-        PatientNameField::class.java to fullNameInputLayout,
-        LandlineOrMobileField::class.java to phoneNumberInputLayout,
-        AlternativeIdInputField::class.java to alternativeIdInputLayout,
-        StreetAddressField::class.java to streetAddressInputLayout,
-        VillageOrColonyField::class.java to colonyOrVillageInputLayout,
-        ZoneField::class.java to zoneInputLayout,
-        DistrictField::class.java to districtInputLayout,
-        StateField::class.java to stateInputLayout
-    )
+    var labels = labels
 
     inputFields.fields.forEach {
-      allTextInputFields[it::class.java]?.hint = getString(it.labelResId)
+      labels = when (it) {
+        is PatientNameField -> labels.copy(fullName = it.labelResId)
+        is LandlineOrMobileField -> labels.copy(phoneNumber = it.labelResId)
+        is AlternativeIdInputField -> labels.copy(alternativeId = it.labelResId)
+        is StreetAddressField -> labels.copy(streetAddress = it.labelResId)
+        is VillageOrColonyField -> labels.copy(colonyOrVillage = it.labelResId)
+        is ZoneField -> labels.copy(zone = it.labelResId)
+        is DistrictField -> labels.copy(district = it.labelResId)
+        is StateField -> labels.copy(state = it.labelResId)
+        else -> labels
+      }
     }
+
+    this.labels = labels
   }
 
   private fun showOrHideGenderRadioButtons(inputFields: InputFields) {
-    val allGendersRadioButtons = mapOf(
-        Male to maleRadioButton,
-        Female to femaleRadioButton,
-        Transgender to transgenderRadioButton
-    )
     val genderField = inputFields.fields.find { it is GenderField } as GenderField
 
-    allGendersRadioButtons.forEach { (gender, radioButton) ->
-      radioButton.visibleOrGone(gender in genderField.allowedGenders)
-    }
+    inputFieldsVisibility = inputFieldsVisibility.copy(
+        male = Male in genderField.allowedGenders,
+        female = Female in genderField.allowedGenders,
+        transgender = Transgender in genderField.allowedGenders
+    )
   }
 
   private fun saveClicks(): Observable<EditPatientEvent> {
-    return saveButton.clicks().map { SaveClicked }
+    return saveClicks.map { SaveClicked }
   }
 
   private fun backClicks(): Observable<EditPatientEvent> {
-    val backButtonClicks = backButton
-        .clicks()
+    val backButtonClicks = backButtonClicks
         .map { BackClicked }
 
     return backButtonClicks
@@ -581,110 +437,75 @@ class EditPatientScreen : BaseScreen<
   }
 
   private fun addShrIdClicks(): Observable<EditPatientEvent> {
-    return addShrIdButton.clicks().map { AddShrIdButtonClicked() }
+    return addShrIdClicks.map { AddShrIdButtonClicked() }
   }
 
   private fun removeShrIdClicks(): Observable<EditPatientEvent> {
-    return removeShrIdButton.clicks().map { RemoveShrIdClicked }
+    return removeShrIdClicks.map { RemoveShrIdClicked }
   }
 
   private fun addBpPassportClicks(): Observable<EditPatientEvent> {
-    return addBpPassportButton.clicks().map { AddBpPassportButtonClicked() }
+    return addBpPassportClicks.map { AddBpPassportButtonClicked() }
   }
 
-  private fun dateOfBirthFocusChanges(): Observable<EditPatientEvent> = dateOfBirthEditText.focusChanges.map(::DateOfBirthFocusChanged)
+  private fun dateOfBirthFocusChanges(): Observable<EditPatientEvent> = Observable
+      .defer { dateOfBirthFocusChanges.startWith(false) }
+      .distinctUntilChanged()
+      .map(::DateOfBirthFocusChanged)
 
   override fun displayBpPassports(bpPassports: List<BPPassportListItem>) {
-    bpPassportsContainer.removeAllViews()
-
-    bpPassportsContainer.visibleOrGone(bpPassports.isNotEmpty())
-
-    bpPassports.forEach { identifier ->
-      inflateBpPassportView(identifier)
-    }
-  }
-
-  private fun highlightNewlyScannedBpPassports(bpPassportView: PatientEditBpPassportViewBinding) {
-    bpPassportView.bpPassportIdentifier.setBackgroundColor(requireContext().resolveColor(R.color.simple_yellow_100))
-
-    val verticalPadding = resources.getDimensionPixelSize(R.dimen.spacing_4)
-
-    bpPassportView.bpPassportIdentifier.updatePadding(top = verticalPadding, bottom = verticalPadding)
-  }
-
-  private fun inflateBpPassportView(identifier: BPPassportListItem) {
-    val layoutInflater = LayoutInflater.from(requireContext())
-    val bpPassportView = PatientEditBpPassportViewBinding.inflate(layoutInflater, rootView, false)
-
-    // Setting a negative margin, so that the highlighted BP passports can be rendered
-    // little bit outside of the parent view as per design requirements.
-    bpPassportView.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-      marginStart = resources.getDimensionPixelSize(R.dimen.spacing_8).unaryMinus()
-    }
-    bpPassportView.bpPassportIdentifier.text = identifier.identifierValue
-    bpPassportsContainer.addView(bpPassportView.root)
-
-    if (identifier.isHighlighted) {
-      highlightNewlyScannedBpPassports(bpPassportView)
+    this.bpPassports = bpPassports.map { identifier ->
+      EditPatientBpPassport(
+          identifier = identifier.identifierValue,
+          isHighlighted = identifier.isHighlighted
+      )
     }
   }
 
   override fun setPatientName(name: String) {
-    fullNameEditText.setTextWithWatcher(name, fullNameEditTextChanges)
+    textFields = textFields.copy(fullName = textFields.fullName.withText(name))
   }
 
   override fun setPatientPhoneNumber(number: String) {
-    phoneNumberEditText.setTextWithWatcher(number, phoneNumberTextChanges)
+    textFields = textFields.copy(phoneNumber = textFields.phoneNumber.withText(number))
   }
 
   override fun setColonyOrVillage(colonyOrVillage: String) {
-    colonyOrVillageEditText.setTextWithWatcher(colonyOrVillage, colonyOrVillageTextChanges)
+    textFields = textFields.copy(colonyOrVillage = textFields.colonyOrVillage.withText(colonyOrVillage))
   }
 
   override fun setDistrict(district: String) {
-    districtEditText.setTextWithWatcher(district, districtTextChanges)
+    textFields = textFields.copy(district = textFields.district.withText(district))
   }
 
   override fun setState(state: String) {
-    stateEditText.setTextWithWatcher(state, stateTextChanges)
+    textFields = textFields.copy(state = textFields.state.withText(state))
   }
 
   override fun setStreetAddress(streetAddress: String?) {
-    streetAddressEditText.setTextWithWatcher(streetAddress, streetAddressTextChanges)
+    textFields = textFields.copy(streetAddress = textFields.streetAddress.withText(streetAddress.orEmpty()))
   }
 
   override fun setZone(zone: String?) {
-    zoneEditText.setTextWithWatcher(zone, zoneTextChanges)
+    textFields = textFields.copy(zone = textFields.zone.withText(zone.orEmpty()))
   }
 
   override fun setGender(gender: Gender) {
-    val checkedId = when (gender) {
-      Male -> maleRadioButton.id
-      Female -> femaleRadioButton.id
-      Transgender -> transgenderRadioButton.id
+    selectedGender = when (gender) {
+      Male, Female, Transgender -> gender
       is Unknown -> {
         CrashReporter.report(IllegalStateException("Heads-up: unknown gender ${gender.actualValue} found in ${EditPatientScreen::class.java.name}"))
-        View.NO_ID
+        null
       }
-    }
-
-    val radioIdToGenders = mapOf(
-        R.id.femaleRadioButton to Female,
-        R.id.maleRadioButton to Male,
-        R.id.transgenderRadioButton to Transgender)
-
-    genderRadioGroup.checkWithListener(checkedId) { _, updatedCheckedId ->
-      val updatedGender = radioIdToGenders.getValue(updatedCheckedId)
-      hotEvents.onNext(GenderChanged(updatedGender))
     }
   }
 
   override fun setPatientAge(age: String) {
-    ageEditText.setTextWithWatcher(age, ageTextChanges)
+    textFields = textFields.copy(age = textFields.age.withText(age))
   }
 
   override fun setPatientDateOfBirth(dateOfBirth: String) {
-    dateOfBirthEditText.setTextWithWatcher(dateOfBirth, dateOfBirthTextChanges)
+    textFields = textFields.copy(dateOfBirth = textFields.dateOfBirth.withText(formatDateOfBirthText(dateOfBirth)))
   }
 
   override fun showValidationErrors(errors: Set<EditPatientValidationError>) {
@@ -748,95 +569,92 @@ class EditPatientScreen : BaseScreen<
   }
 
   private fun showEmptyColonyOrVillageError(showError: Boolean) {
-    colonyOrVillageInputLayout.error = when {
-      showError -> resources.getString(R.string.patientedit_error_empty_colony_or_village)
-      else -> null
-    }
+    errors = errors.copy(
+        colonyOrVillage = when {
+          showError -> resources.getString(R.string.patientedit_error_empty_colony_or_village)
+          else -> null
+        }
+    )
   }
 
   private fun showEmptyDistrictError(show: Boolean) {
-    districtInputLayout.error = when {
-      show -> resources.getString(R.string.patientedit_error_empty_district)
-      else -> null
-    }
+    errors = errors.copy(
+        district = when {
+          show -> resources.getString(R.string.patientedit_error_empty_district)
+          else -> null
+        }
+    )
   }
 
   private fun showEmptyStateError(show: Boolean) {
-    stateInputLayout.error = when {
-      show -> resources.getString(R.string.patientedit_error_state_empty)
-      else -> null
-    }
+    errors = errors.copy(
+        state = when {
+          show -> resources.getString(R.string.patientedit_error_state_empty)
+          else -> null
+        }
+    )
   }
 
   private fun showEmptyFullNameError(show: Boolean) {
-    fullNameInputLayout.error = when {
-      show -> resources.getString(R.string.patientedit_error_empty_fullname)
-      else -> null
-    }
+    errors = errors.copy(
+        fullName = when {
+          show -> resources.getString(R.string.patientedit_error_empty_fullname)
+          else -> null
+        }
+    )
   }
 
   private fun showAgeEmptyError(show: Boolean) {
-    ageInputLayout.error = when {
-      show -> resources.getString(R.string.patientedit_error_both_dateofbirth_and_age_empty)
-      else -> null
-    }
+    errors = errors.copy(
+        age = when {
+          show -> resources.getString(R.string.patientedit_error_both_dateofbirth_and_age_empty)
+          else -> null
+        }
+    )
   }
 
   private fun showPhoneNumberEmptyError() {
-    phoneNumberInputLayout.error = getString(R.string.patientedit_error_phonenumber_blank)
+    errors = errors.copy(phoneNumber = getString(R.string.patientedit_error_phonenumber_blank))
   }
 
   private fun showLengthTooShortPhoneNumberError(requiredNumberLength: Int) {
-    phoneNumberInputLayout.error = getString(R.string.patientedit_error_phonenumber_length_less, requiredNumberLength.toString())
+    errors = errors.copy(phoneNumber = getString(R.string.patientedit_error_phonenumber_length_less, requiredNumberLength.toString()))
   }
 
   private fun showInvalidaDateOfBithError() {
-    dateOfBirthInputLayout.error = getString(R.string.patientedit_error_invalid_dateofbirth)
+    errors = errors.copy(dateOfBirth = getString(R.string.patientedit_error_invalid_dateofbirth))
   }
 
   private fun showDateOfBirthIsInFutureError() {
-    dateOfBirthInputLayout.error = getString(R.string.patientedit_error_dateofbirth_is_in_future)
+    errors = errors.copy(dateOfBirth = getString(R.string.patientedit_error_dateofbirth_is_in_future))
   }
 
   private fun showAgeExceedsMaxLimitError() {
-    ageInputLayout.error = resources.getString(R.string.patiententry_age_exceeds_max_limit_error)
+    errors = errors.copy(age = resources.getString(R.string.patiententry_age_exceeds_max_limit_error))
   }
 
   private fun showDateOfBirthExceedsMaxLimitError() {
-    dateOfBirthInputLayout.error = resources.getString(R.string.patiententry_age_exceeds_max_limit_error)
+    errors = errors.copy(dateOfBirth = resources.getString(R.string.patiententry_age_exceeds_max_limit_error))
   }
 
   private fun showAgeExceedsMinLimitError() {
-    ageInputLayout.error = resources.getString(R.string.patiententry_age_exceeds_min_limit_error)
+    errors = errors.copy(age = resources.getString(R.string.patiententry_age_exceeds_min_limit_error))
   }
 
   private fun showDateOfBirthExceedsMinLimitError() {
-    dateOfBirthInputLayout.error = resources.getString(R.string.patiententry_age_exceeds_min_limit_error)
+    errors = errors.copy(dateOfBirth = resources.getString(R.string.patiententry_age_exceeds_min_limit_error))
   }
 
   private fun hideDateOfBirthError() {
-    dateOfBirthInputLayout.error = null
+    errors = errors.copy(dateOfBirth = null)
   }
 
   private fun hidePhoneNumberError() {
-    phoneNumberInputLayout.error = null
+    errors = errors.copy(phoneNumber = null)
   }
 
   override fun scrollToFirstFieldWithError() {
-    val views = arrayOf(
-        fullNameInputLayout,
-        phoneNumberInputLayout,
-        colonyOrVillageInputLayout,
-        districtInputLayout,
-        stateInputLayout,
-        ageInputLayout,
-        dateOfBirthInputLayout)
-
-    val firstFieldWithError = views.firstOrNull { it.error.isNullOrBlank().not() }
-
-    firstFieldWithError?.let {
-      formScrollView.scrollToChild(it, onScrollComplete = { it.requestFocus() })
-    }
+    scrollToFirstError = true
   }
 
   override fun goBack() {
@@ -844,36 +662,15 @@ class EditPatientScreen : BaseScreen<
   }
 
   override fun showDatePatternInDateOfBirthLabel() {
-    dateOfBirthInputLayout.hint = resources.getString(R.string.patientedit_date_of_birth_focused)
+    labels = labels.copy(dateOfBirth = R.string.patientedit_date_of_birth_focused)
   }
 
   override fun hideDatePatternInDateOfBirthLabel() {
-    dateOfBirthInputLayout.hint = resources.getString(R.string.patientedit_date_of_birth_unfocused)
+    labels = labels.copy(dateOfBirth = R.string.patientedit_date_of_birth_unfocused)
   }
 
   override fun setDateOfBirthAndAgeVisibility(visibility: DateOfBirthAndAgeVisibility) {
-    val transition = TransitionSet()
-        .addTransition(ChangeBounds())
-        .addTransition(Fade())
-        .setOrdering(TransitionSet.ORDERING_TOGETHER)
-        .setDuration(250)
-        .setInterpolator(FastOutSlowInInterpolator())
-    TransitionManager.beginDelayedTransition(rootView, transition)
-
-    dateOfBirthInputLayout.visibility = when (visibility) {
-      DATE_OF_BIRTH_VISIBLE, BOTH_VISIBLE -> VISIBLE
-      else -> GONE
-    }
-
-    dateOfBirthAndAgeSeparator.visibility = when (visibility) {
-      BOTH_VISIBLE -> VISIBLE
-      else -> GONE
-    }
-
-    ageInputLayout.visibility = when (visibility) {
-      AGE_VISIBLE, BOTH_VISIBLE -> VISIBLE
-      else -> GONE
-    }
+    dateOfBirthAndAgeFieldsVisibility = visibility
   }
 
   override fun showDiscardChangesAlert() {
@@ -881,15 +678,15 @@ class EditPatientScreen : BaseScreen<
   }
 
   override fun showProgress() {
-    saveButton.setButtonState(InProgress)
+    isSaving = true
   }
 
   override fun hideProgress() {
-    saveButton.setButtonState(Enabled)
+    isSaving = false
   }
 
   override fun setAlternateIdTextField(alternateId: String) {
-    alternativeIdInputEditText.setTextWithWatcher(alternateId, alternateIdTextChanges)
+    textFields = textFields.copy(alternativeId = textFields.alternativeId.withText(alternateId))
   }
 
   override fun onBackPressed(): Boolean {

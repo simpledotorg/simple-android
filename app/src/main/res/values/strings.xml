@@ -103,7 +103,6 @@
   <string name="patientedit_gender_female" translatable="false">@string/gender_female</string>
   <string name="patientedit_gender_male" translatable="false">@string/gender_male</string>
   <string name="patientedit_gender_transgender" translatable="false">@string/gender_transgender</string>
-  <string name="patientedit_error_empty_gender" translatable="false">@string/patiententry_error_empty_gender</string>
   <string name="patientedit_colony_or_village" translatable="false">@string/patiententry_village_colony_ward</string>
   <string name="patientedit_district" translatable="false">@string/patiententry_district</string>
   <string name="patientedit_state" translatable="false">@string/patiententry_state</string>

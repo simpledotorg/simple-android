@@ -1,21 +1,24 @@
 package org.simple.clinic.patientattribute.entry
 
 import android.content.Context
+import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
-import com.jakewharton.rxbinding3.widget.textChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.toObservable
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetBmiReadingBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.mobius.DeferredEventSource
@@ -24,6 +27,8 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.patientattribute.BMIReading
+import org.simple.clinic.patientattribute.entry.compose.BMIEntryField
+import org.simple.clinic.patientattribute.entry.compose.BMIEntrySheetView
 import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
@@ -44,20 +49,14 @@ class BMIEntrySheet : BaseBottomSheet<
 
   private val additionalEvents = DeferredEventSource<BMIEntryEvent>()
 
-  private val rootLayout
-    get() = binding.rootLayout
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+  private val heightTextChanges = PublishSubject.create<String>()
+  private val weightTextChanges = PublishSubject.create<String>()
 
-  private val backImageButton
-    get() = binding.backImageButton
-
-  private val heightEditText
-    get() = binding.heightEditText
-
-  private val weightEditText
-    get() = binding.weightEditText
-
-  private val bmiTextView
-    get() = binding.bmiTextView
+  private var heightValue by mutableStateOf(TextFieldValue(""))
+  private var weightValue by mutableStateOf(TextFieldValue(""))
+  private var bmi by mutableStateOf<String?>(null)
+  private var focusRequest by mutableStateOf<BMIEntryField?>(null)
 
   override fun defaultModel() = BMIEntryModel.default(
       bmiReading = screenKey.bmiReading,
@@ -81,10 +80,7 @@ class BMIEntrySheet : BaseBottomSheet<
       .mergeArray(
           heightChanges(),
           weightChanges(),
-          weightBackspaceClicks(),
-          imeDoneClicks(),
-          hardwareBackPresses(),
-          backButtonClicks(),
+          composeUiEvents,
       )
       .compose(ReportAnalyticsEvents())
       .cast<BMIEntryEvent>()
@@ -94,57 +90,62 @@ class BMIEntrySheet : BaseBottomSheet<
     context.injector<Injector>().inject(this)
   }
 
-  private fun backButtonClicks(): Observable<UiEvent> {
-    return backImageButton
-        .clicks()
-        .map { BackPressed }
-  }
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
 
-  private fun heightChanges() = heightEditText
-      .textChanges()
-      .skipInitialValue()
-      .map(CharSequence::toString)
-      .map(::HeightChanged)
-
-  private fun weightChanges() = weightEditText
-      .textChanges()
-      .skipInitialValue()
-      .map(CharSequence::toString)
-      .map(::WeightChanged)
-
-  private fun weightBackspaceClicks(): Observable<UiEvent> {
-    return weightEditText
-        .backspaceClicks
-        .map { WeightBackspaceClicked }
-  }
-
-  private fun imeDoneClicks(): Observable<SaveClicked> {
-    return listOf(heightEditText, weightEditText)
-        .map { it.editorActions { actionId -> actionId == EditorInfo.IME_ACTION_DONE } }
-        .toObservable()
-        .flatMap { it }
-        .map { SaveClicked }
-  }
-
-  private fun hardwareBackPresses(): Observable<UiEvent> {
-    return Observable.create { emitter ->
-      val interceptor = {
-        emitter.onNext(BackPressed)
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BMIEntrySheetView(
+              height = heightValue,
+              weight = weightValue,
+              bmi = bmi,
+              focusRequest = focusRequest,
+              onFocusRequestHandled = { focusRequest = null },
+              onHeightChange = ::onHeightChanged,
+              onWeightChange = ::onWeightChanged,
+              onWeightBackspace = { composeUiEvents.onNext(WeightBackspaceClicked) },
+              onSaveClick = { composeUiEvents.onNext(SaveClicked) },
+              onBackClick = { composeUiEvents.onNext(BackPressed) },
+              onHardwareBackPress = { composeUiEvents.onNext(BackPressed) }
+          )
+        }
       }
-      emitter.setCancellable { rootLayout.backKeyPressInterceptor = null }
-      rootLayout.backKeyPressInterceptor = interceptor
+    }
+  }
+
+  private fun heightChanges(): Observable<UiEvent> = heightTextChanges.map(::HeightChanged)
+
+  private fun weightChanges(): Observable<UiEvent> = weightTextChanges.map(::WeightChanged)
+
+  private fun onHeightChanged(newHeight: TextFieldValue) {
+    val hasTextChanged = newHeight.text != heightValue.text
+    heightValue = newHeight
+    if (hasTextChanged) {
+      heightTextChanges.onNext(newHeight.text)
+    }
+  }
+
+  private fun onWeightChanged(newWeight: TextFieldValue) {
+    val hasTextChanged = newWeight.text != weightValue.text
+    weightValue = newWeight
+    if (hasTextChanged) {
+      weightTextChanges.onNext(newWeight.text)
     }
   }
 
   override fun updateHeight(height: String) {
-    if (heightEditText.text.toString() != height) {
-      heightEditText.setText(height)
+    if (heightValue.text != height) {
+      heightValue = TextFieldValue(text = height, selection = TextRange.Zero)
+      heightTextChanges.onNext(height)
     }
   }
 
   override fun updateWeight(weight: String) {
-    if (weightEditText.text.toString() != weight) {
-      weightEditText.setText(weight)
+    if (weightValue.text != weight) {
+      weightValue = TextFieldValue(text = weight, selection = TextRange.Zero)
+      weightTextChanges.onNext(weight)
     }
   }
 
@@ -155,22 +156,21 @@ class BMIEntrySheet : BaseBottomSheet<
   }
 
   override fun changeFocusToHeight() {
-    heightEditText.requestFocus()
-    heightEditText.setSelection(heightEditText.text?.length ?: 0)
+    heightValue = heightValue.copy(selection = TextRange(heightValue.text.length))
+    focusRequest = BMIEntryField.HEIGHT
   }
 
   override fun changeFocusToWeight() {
-    weightEditText.requestFocus()
-    weightEditText.setSelection(weightEditText.text?.length ?: 0)
+    weightValue = weightValue.copy(selection = TextRange(weightValue.text.length))
+    focusRequest = BMIEntryField.WEIGHT
   }
 
   override fun showBMI(bmi: String) {
-    bmiTextView.text = getString(R.string.bmi_x, bmi)
-    bmiTextView.visibility = View.VISIBLE
+    this.bmi = bmi
   }
 
   override fun hideBMI() {
-    bmiTextView.visibility = View.GONE
+    bmi = null
   }
 
   @Parcelize

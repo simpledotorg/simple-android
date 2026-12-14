@@ -935,7 +935,6 @@
   <string name="purge_notification_desc">ডাটাবেস রক্ষণাবেক্ষণ প্রগতিতে রয়েছে। এটি সম্পন্ন হতে এক মিনিট সময় নেবে।</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">বিএমআই</string>
   <string name="bmi_entry_height_in_cm">উচ্চতা (সেমি)</string>
   <string name="bmi_entry_weight_in_kg">ওজন (কেজি)</string>
   <string name="bmi_x">বিএমআই: %s</string>

@@ -929,7 +929,6 @@
   <string name="purge_notification_desc">ዳታ ቤዝ ጥገና በሂደት ላይ ነው፤ ይህ አንድ ደቂቃ ብቻ ይወስዳል።</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">ቢ ምአ ይ</string>
   <string name="bmi_entry_height_in_cm">ቁመት (ሴሜ)</string>
   <string name="bmi_entry_weight_in_kg">ከብደት (ኪግ)</string>
   <string name="bmi_x">ቢ ምአ ይ: %s</string>

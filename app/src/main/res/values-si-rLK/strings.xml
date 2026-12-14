@@ -931,7 +931,6 @@
   <string name="purge_notification_desc">දත්ත සංචිතය නඩත්තුවකට ලක්වෙමින් පවතී. මේ සඳහා විනාඩි කිහිපයක් ගත වේ.</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">බීඑම්අයි (BMI)</string>
   <string name="bmi_entry_height_in_cm">උස (සෙ.මී.)</string>
   <string name="bmi_entry_weight_in_kg">බර (කි.ග්රෑ.)</string>
   <string name="bmi_x">බීඑම්අයි: %s</string>

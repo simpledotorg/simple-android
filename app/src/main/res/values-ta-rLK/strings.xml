@@ -930,7 +930,6 @@
   <string name="purge_notification_desc">தரவுத்தளப் பராமரிப்பு செயலிலுள்ளது. இதற்கு ஒரு நிமிடம் மட்டுமே ஆகும்.</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">உடற் திணிவு சுட்டி</string>
   <string name="bmi_entry_height_in_cm">உயரம்</string>
   <string name="bmi_entry_weight_in_kg">எடை / நிறை</string>
   <string name="bmi_x">உடற் திணிவு சுட்டி %s</string>

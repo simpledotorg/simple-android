@@ -5,7 +5,8 @@
   android:id="@+id/rootLayout"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
-  android:background="?attr/colorSurface">
+  android:background="?attr/colorSurface"
+  tools:ignore="Overdraw">
 
   <com.google.android.material.progressindicator.CircularProgressIndicator
     android:id="@+id/progressIndicator"

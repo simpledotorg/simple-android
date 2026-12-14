@@ -92,7 +92,6 @@ import org.simple.clinic.teleconsultlog.success.TeleConsultSuccessScreen
 import org.simple.clinic.teleconsultlog.teleconsultrecord.screen.TeleconsultNotRecordedDialog
 import org.simple.clinic.teleconsultlog.teleconsultrecord.screen.TeleconsultRecordScreen
 import org.simple.clinic.textInputdatepicker.TextInputDatePickerSheet
-import org.simple.clinic.widgets.PatientSearchResultItemView
 
 @Subcomponent(modules = [TheActivityModule::class])
 interface TheActivityComponent :
@@ -138,7 +137,6 @@ interface TheActivityComponent :
     SettingsScreen.Injector,
     ChangeLanguageScreen.Injector,
     TeleconsultSharePrescriptionScreen.Injector,
-    PatientSearchResultItemView.Injector,
     InstantSearchScreen.Injector,
     ScanSimpleIdScreen.Injector,
     ScannedQrCodeSheet.Injector,

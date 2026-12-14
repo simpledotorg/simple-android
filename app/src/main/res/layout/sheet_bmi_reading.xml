@@ -135,7 +135,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
-        android:labelFor="@id/diastolicEditText"
+        android:labelFor="@id/weightEditText"
         android:text="@string/bmi_entry_weight_in_kg"
         android:textAppearance="?attr/textAppearanceBody2"
         android:textColor="@color/color_on_surface_67"

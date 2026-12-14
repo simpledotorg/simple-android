@@ -1,22 +1,21 @@
 package org.simple.clinic.bp.entry
 
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View
-import android.view.animation.AnimationUtils
-import android.view.inputmethod.EditorInfo
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
-import com.jakewharton.rxbinding3.widget.textChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import io.github.inflationx.viewpump.ViewPumpContextWrapper
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.ofType
-import io.reactivex.rxkotlin.toObservable
+import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ClinicApp
 import org.simple.clinic.R
@@ -25,10 +24,13 @@ import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType.BP_ENTRY
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType.DATE_ENTRY
 import org.simple.clinic.bp.entry.OpenAs.New
 import org.simple.clinic.bp.entry.OpenAs.Update
+import org.simple.clinic.bp.entry.compose.BloodPressureEntryField
+import org.simple.clinic.bp.entry.compose.BloodPressureEntryFocusRequest
+import org.simple.clinic.bp.entry.compose.BloodPressureEntrySheetView
 import org.simple.clinic.bp.entry.confirmremovebloodpressure.ConfirmRemoveBloodPressureDialog
 import org.simple.clinic.bp.entry.confirmremovebloodpressure.ConfirmRemoveBloodPressureDialog.RemoveBloodPressureListener
 import org.simple.clinic.bp.entry.di.BloodPressureEntryComponent
-import org.simple.clinic.databinding.SheetBloodPressureEntryBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.di.DateFormatter
 import org.simple.clinic.di.DateFormatter.Type.Day
 import org.simple.clinic.di.DateFormatter.Type.FullYear
@@ -45,9 +47,6 @@ import org.simple.clinic.widgets.BottomSheetActivity
 import org.simple.clinic.widgets.ScreenDestroyed
 import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.ageanddateofbirth.UserInputDateValidator
-import org.simple.clinic.widgets.displayedChildResId
-import org.simple.clinic.widgets.setTextAndCursor
-import org.simple.clinic.widgets.visibleOrGone
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -78,6 +77,11 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
   companion object {
     private const val KEY_OPEN_AS = "openAs"
     private const val EXTRA_WAS_BP_SAVED = "wasBpSaved"
+    private const val KEY_SYSTOLIC = "systolic"
+    private const val KEY_DIASTOLIC = "diastolic"
+    private const val KEY_DAY = "day"
+    private const val KEY_MONTH = "month"
+    private const val KEY_YEAR = "year"
 
     fun intentForNewBp(context: Context, patientUuid: UUID): Intent {
       return Intent(context, BloodPressureEntrySheet::class.java)
@@ -139,83 +143,87 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
     )
   }
 
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+  private val systolicTextChanges = BehaviorSubject.createDefault("")
+  private val diastolicTextChanges = BehaviorSubject.createDefault("")
+  private val dayTextChanges = BehaviorSubject.createDefault("")
+  private val monthTextChanges = BehaviorSubject.createDefault("")
+  private val yearTextChanges = BehaviorSubject.createDefault("")
+  private val screenTypeChanges = BehaviorSubject.createDefault(BP_ENTRY)
+
   private val events: Observable<UiEvent> by unsafeLazy {
     Observable.mergeArray(
-        systolicTextChanges(),
-        diastolicTextChanges(),
-        imeDoneClicks(),
-        diastolicBackspaceClicks(),
-        removeClicks(),
-        changeDateButtonClicks(),
-        backClicks(),
-        hardwareBackPresses(),
-        screenTypeChanges(),
-        dayTextChanges(),
-        monthTextChanges(),
-        yearTextChanges()
+        systolicTextChanges.map(::SystolicChanged),
+        diastolicTextChanges.map(::DiastolicChanged),
+        composeUiEvents,
+        screenTypeChanges.map(::ScreenChanged),
+        dayTextChanges.map(::DayChanged),
+        monthTextChanges.map(::MonthChanged),
+        yearTextChanges.map(::YearChanged)
     )
         .compose(ReportAnalyticsEvents())
         .share()
   }
 
-  private lateinit var binding: SheetBloodPressureEntryBinding
+  private var screenType by mutableStateOf(BP_ENTRY)
+  private var systolic by mutableStateOf(TextFieldValue(""))
+  private var diastolic by mutableStateOf(TextFieldValue(""))
+  private var day by mutableStateOf(TextFieldValue(""))
+  private var month by mutableStateOf(TextFieldValue(""))
+  private var year by mutableStateOf(TextFieldValue(""))
+  private var showEnterBloodPressureTitle by mutableStateOf(false)
+  private var showEditBloodPressureTitle by mutableStateOf(false)
+  private var showRemoveButton by mutableStateOf(false)
+  private var isRemoveButtonEnabled by mutableStateOf(true)
+  private var showProgress by mutableStateOf(false)
+  private var bpError by mutableStateOf<String?>(null)
+  private var bpDate by mutableStateOf("")
+  private var dateError by mutableStateOf<String?>("")
+  private var focusRequest by mutableStateOf<BloodPressureEntryFocusRequest?>(null)
+  private var focusRequestCount = 0L
 
-  private val systolicEditText
-    get() = binding.systolicEditText
-
-  private val diastolicEditText
-    get() = binding.diastolicEditText
-
-  private val dayEditText
-    get() = binding.dayEditText
-
-  private val monthEditText
-    get() = binding.monthEditText
-
-  private val yearEditText
-    get() = binding.yearEditText
-
-  private val removeBloodPressureButton
-    get() = binding.removeBloodPressureButton
-
-  private val bpDateTextView
-    get() = binding.bpDateTextView
-
-  private val changeDateButton
-    get() = binding.changeDateButton
-
-  private val backImageButton
-    get() = binding.backImageButton
-
-  private val rootLayout
-    get() = binding.rootLayout
-
-  private val viewFlipper
-    get() = binding.viewFlipper
-
-  private val bpErrorTextView
-    get() = binding.bpErrorTextView
-
-  private val enterBloodPressureTitleTextView
-    get() = binding.enterBloodPressureTitleTextView
-
-  private val editBloodPressureTitleTextView
-    get() = binding.editBloodPressureTitleTextView
-
-  private val dateErrorTextView
-    get() = binding.dateErrorTextView
-
-  private val progressLoader
-    get() = binding.progressLoader
-
-  private val bloodPressureEntryLayout
-    get() = binding.bloodPressureEntryLayout
-
-  @SuppressLint("CheckResult")
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    binding = SheetBloodPressureEntryBinding.inflate(layoutInflater)
-    setContentView(binding.root)
+    restoreTextFields(savedInstanceState)
+    requestFocus(BloodPressureEntryField.SYSTOLIC)
+
+    val composeView = ComposeView(this).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BloodPressureEntrySheetView(
+              screenType = screenType,
+              systolic = systolic,
+              diastolic = diastolic,
+              day = day,
+              month = month,
+              year = year,
+              showEnterBloodPressureTitle = showEnterBloodPressureTitle,
+              showEditBloodPressureTitle = showEditBloodPressureTitle,
+              showRemoveButton = showRemoveButton,
+              isRemoveButtonEnabled = isRemoveButtonEnabled,
+              showProgress = showProgress,
+              bpError = bpError,
+              bpDate = bpDate,
+              dateError = dateError,
+              focusRequest = focusRequest,
+              onFocusRequestHandled = { focusRequest = null },
+              onSystolicChange = { systolic = updateTextField(systolic, it, systolicTextChanges) },
+              onDiastolicChange = { diastolic = updateTextField(diastolic, it, diastolicTextChanges) },
+              onDiastolicBackspace = { composeUiEvents.onNext(DiastolicBackspaceClicked) },
+              onDayChange = { day = updateTextField(day, it, dayTextChanges) },
+              onMonthChange = { month = updateTextField(month, it, monthTextChanges) },
+              onYearChange = { year = updateTextField(year, it, yearTextChanges) },
+              onDoneClick = { composeUiEvents.onNext(SaveClicked) },
+              onRemoveClick = { composeUiEvents.onNext(RemoveBloodPressureClicked) },
+              onChangeDateClick = { composeUiEvents.onNext(ChangeDateClicked) },
+              onBackClick = { composeUiEvents.onNext(ShowBpClicked) },
+              onHardwareBackPress = { composeUiEvents.onNext(BackPressed) }
+          )
+        }
+      }
+    }
+    setContentView(composeView)
 
     delegate.onRestoreInstanceState(savedInstanceState)
   }
@@ -255,6 +263,11 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
 
   override fun onSaveInstanceState(outState: Bundle) {
     delegate.onSaveInstanceState(outState)
+    outState.putString(KEY_SYSTOLIC, systolic.text)
+    outState.putString(KEY_DIASTOLIC, diastolic.text)
+    outState.putString(KEY_DAY, day.text)
+    outState.putString(KEY_MONTH, month.text)
+    outState.putString(KEY_YEAR, year.text)
     super.onSaveInstanceState(outState)
   }
 
@@ -264,95 +277,17 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
   }
 
   override fun onBackgroundClick() {
-    if (systolicEditText.text.isNullOrBlank() && diastolicEditText.text.isNullOrBlank()) {
+    if (systolic.text.isBlank() && diastolic.text.isBlank()) {
       super.onBackgroundClick()
     }
   }
 
-  private fun systolicTextChanges() = systolicEditText
-      .textChanges()
-      .map(CharSequence::toString)
-      .map(::SystolicChanged)
-
-  private fun diastolicTextChanges() = diastolicEditText
-      .textChanges()
-      .map(CharSequence::toString)
-      .map(::DiastolicChanged)
-
-  private fun imeDoneClicks(): Observable<SaveClicked> {
-    return listOf(systolicEditText, diastolicEditText, dayEditText, monthEditText, yearEditText)
-        .map { it.editorActions { actionId -> actionId == EditorInfo.IME_ACTION_DONE } }
-        .toObservable()
-        .flatMap { it }
-        .map { SaveClicked }
-  }
-
-  private fun diastolicBackspaceClicks(): Observable<UiEvent> {
-    return diastolicEditText
-        .backspaceClicks
-        .map { DiastolicBackspaceClicked }
-  }
-
-  private fun removeClicks(): Observable<UiEvent> =
-      removeBloodPressureButton
-          .clicks()
-          .map { RemoveBloodPressureClicked }
-
-  private fun changeDateButtonClicks(): Observable<UiEvent> =
-      changeDateButton
-          .clicks()
-          .map { ChangeDateClicked }
-
-  private fun backClicks(): Observable<UiEvent> =
-      backImageButton
-          .clicks()
-          .map { ShowBpClicked }
-
-  private fun hardwareBackPresses(): Observable<UiEvent> {
-    return Observable.create { emitter ->
-      val interceptor = {
-        emitter.onNext(BackPressed)
-      }
-      emitter.setCancellable { rootLayout.backKeyPressInterceptor = null }
-      rootLayout.backKeyPressInterceptor = interceptor
-    }
-  }
-
-  private fun screenTypeChanges(): Observable<UiEvent> =
-      viewFlipper
-          .displayedChildChanges
-          .map {
-            ScreenChanged(when (viewFlipper.displayedChildResId) {
-              R.id.bloodpressureentry_flipper_bp_entry -> BP_ENTRY
-              R.id.bloodpressureentry_flipper_date_entry -> DATE_ENTRY
-              else -> throw AssertionError()
-            })
-          }
-
-  private fun dayTextChanges() =
-      dayEditText
-          .textChanges()
-          .map(CharSequence::toString)
-          .map(::DayChanged)
-
-  private fun monthTextChanges() =
-      monthEditText
-          .textChanges()
-          .map(CharSequence::toString)
-          .map(::MonthChanged)
-
-  private fun yearTextChanges() =
-      yearEditText
-          .textChanges()
-          .map(CharSequence::toString)
-          .map(::YearChanged)
-
   override fun changeFocusToDiastolic() {
-    diastolicEditText.requestFocus()
+    requestFocus(BloodPressureEntryField.DIASTOLIC)
   }
 
   override fun changeFocusToSystolic() {
-    systolicEditText.requestFocus()
+    requestFocus(BloodPressureEntryField.SYSTOLIC)
   }
 
   override fun setBpSavedResultAndFinish() {
@@ -360,7 +295,7 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
   }
 
   override fun hideBpErrorMessage() {
-    bpErrorTextView.visibility = View.GONE
+    bpError = null
   }
 
   override fun showSystolicLessThanDiastolicError() {
@@ -392,29 +327,29 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
   }
 
   override fun setSystolic(systolic: String) {
-    systolicEditText.setTextAndCursor(systolic)
+    this.systolic = setTextField(systolic, systolicTextChanges)
   }
 
   override fun setDiastolic(diastolic: String) {
-    diastolicEditText.setTextAndCursor(diastolic)
+    this.diastolic = setTextField(diastolic, diastolicTextChanges)
   }
 
   override fun showRemoveBpButton() {
-    removeBloodPressureButton.visibility = View.VISIBLE
-    removeBloodPressureButton.isEnabled = true
+    showRemoveButton = true
+    isRemoveButtonEnabled = true
   }
 
   override fun hideRemoveBpButton() {
-    removeBloodPressureButton.visibility = View.GONE
-    removeBloodPressureButton.isEnabled = false
+    showRemoveButton = false
+    isRemoveButtonEnabled = false
   }
 
   override fun showEnterNewBloodPressureTitle() {
-    enterBloodPressureTitleTextView.visibility = View.VISIBLE
+    showEnterBloodPressureTitle = true
   }
 
   override fun showEditBloodPressureTitle() {
-    editBloodPressureTitleTextView.visibility = View.VISIBLE
+    showEditBloodPressureTitle = true
   }
 
   override fun showConfirmRemoveBloodPressureDialog(uuid: UUID) {
@@ -422,52 +357,35 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
   }
 
   override fun showBpEntryScreen() {
-    viewFlipper.inAnimation = AnimationUtils
-        .loadAnimation(this, R.anim.measurementinput_reading_entry_from_left)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.outAnimation = AnimationUtils
-        .loadAnimation(this, R.anim.measurementinput_date_exit_to_right)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.displayedChildResId = R.id.bloodpressureentry_flipper_bp_entry
+    showScreen(BP_ENTRY)
+    requestFocus(BloodPressureEntryField.SYSTOLIC)
   }
 
   override fun showDateEntryScreen() {
-    viewFlipper.inAnimation = AnimationUtils
-        .loadAnimation(this, R.anim.measurementinput_date_entry_from_right)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.outAnimation = AnimationUtils
-        .loadAnimation(this, R.anim.measurementinput_reading_exit_to_left)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.displayedChildResId = R.id.bloodpressureentry_flipper_date_entry
-    yearEditText.requestFocus()
+    showScreen(DATE_ENTRY)
+    requestFocus(BloodPressureEntryField.YEAR)
   }
 
   override fun showInvalidDateError() {
-    dateErrorTextView.setText(R.string.bloodpressureentry_error_date_invalid_pattern)
-    dateErrorTextView.visibility = View.VISIBLE
+    dateError = getString(R.string.bloodpressureentry_error_date_invalid_pattern)
   }
 
   override fun showDateIsInFutureError() {
-    dateErrorTextView.setText(R.string.bloodpressureentry_error_date_is_in_future)
-    dateErrorTextView.visibility = View.VISIBLE
+    dateError = getString(R.string.bloodpressureentry_error_date_is_in_future)
   }
 
   override fun hideDateErrorMessage() {
-    dateErrorTextView.visibility = View.GONE
+    dateError = null
   }
 
   override fun setDateOnInputFields(date: LocalDate) {
-    dayEditText.setTextAndCursor(dayDateFormatter.format(date))
-    monthEditText.setTextAndCursor(monthDateFormatter.format(date))
-    yearEditText.setTextAndCursor(fullYearDateFormatter.format(date))
+    day = setTextField(dayDateFormatter.format(date), dayTextChanges)
+    month = setTextField(monthDateFormatter.format(date), monthTextChanges)
+    year = setTextField(fullYearDateFormatter.format(date), yearTextChanges)
   }
 
   override fun showBpDate(date: LocalDate) {
-    bpDateTextView.text = dateFormatter.format(date)
+    bpDate = dateFormatter.format(date)
   }
 
   override fun dismiss() {
@@ -475,18 +393,14 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
   }
 
   override fun showProgress() {
-    progressLoader.visibleOrGone(isVisible = true)
-    bloodPressureEntryLayout.visibleOrGone(isVisible = false)
-    changeDateButton.visibleOrGone(isVisible = false)
-    removeBloodPressureButton.visibleOrGone(isVisible = false)
+    showProgress = true
+    showRemoveButton = false
   }
 
   override fun hideProgress() {
-    progressLoader.visibleOrGone(isVisible = false)
-    bloodPressureEntryLayout.visibleOrGone(isVisible = true)
-    changeDateButton.visibleOrGone(isVisible = true)
-    if (removeBloodPressureButton.isEnabled)
-      removeBloodPressureButton.visibleOrGone(isVisible = true)
+    showProgress = false
+    if (isRemoveButtonEnabled)
+      showRemoveButton = true
   }
 
   override fun onBloodPressureRemoved() {
@@ -501,12 +415,44 @@ class BloodPressureEntrySheet : BottomSheetActivity(), BloodPressureEntryUi, Rem
   }
 
   private fun showBpErrorMessage(message: String) {
-    with(bpErrorTextView) {
-      text = message
-      visibility = View.VISIBLE
-    }
+    bpError = message
   }
 
-  private fun getPaddedString(value: String): String =
-      value.padStart(length = 2, padChar = userInputDatePaddingCharacter.value)
+  private fun showScreen(screenType: ScreenType) {
+    this.screenType = screenType
+    screenTypeChanges.onNext(screenType)
+  }
+
+  private fun requestFocus(field: BloodPressureEntryField) {
+    focusRequest = BloodPressureEntryFocusRequest(field = field, id = focusRequestCount++)
+  }
+
+  private fun updateTextField(
+      current: TextFieldValue,
+      updated: TextFieldValue,
+      textChanges: BehaviorSubject<String>
+  ): TextFieldValue {
+    if (updated.text != current.text) {
+      textChanges.onNext(updated.text)
+    }
+    return updated
+  }
+
+  private fun setTextField(
+      text: String,
+      textChanges: BehaviorSubject<String>
+  ): TextFieldValue {
+    textChanges.onNext(text)
+    return TextFieldValue(text = text, selection = TextRange(text.length))
+  }
+
+  private fun restoreTextFields(savedInstanceState: Bundle?) {
+    if (savedInstanceState == null) return
+
+    systolic = setTextField(savedInstanceState.getString(KEY_SYSTOLIC).orEmpty(), systolicTextChanges)
+    diastolic = setTextField(savedInstanceState.getString(KEY_DIASTOLIC).orEmpty(), diastolicTextChanges)
+    day = setTextField(savedInstanceState.getString(KEY_DAY).orEmpty(), dayTextChanges)
+    month = setTextField(savedInstanceState.getString(KEY_MONTH).orEmpty(), monthTextChanges)
+    year = setTextField(savedInstanceState.getString(KEY_YEAR).orEmpty(), yearTextChanges)
+  }
 }

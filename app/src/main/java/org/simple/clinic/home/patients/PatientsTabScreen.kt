@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.animation.AnimationUtils
 import androidx.annotation.IdRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.net.toUri
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -30,6 +31,7 @@ import org.simple.clinic.appconfig.Country
 import org.simple.clinic.appupdate.AppUpdateNudgePriority
 import org.simple.clinic.appupdate.criticalupdatedialog.CriticalAppUpdateDialog
 import org.simple.clinic.appupdate.dialog.AppUpdateDialog
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenPatientsBinding
 import org.simple.clinic.di.DateFormatter
 import org.simple.clinic.di.DateFormatter.Type.MonthAndYear
@@ -53,6 +55,13 @@ import org.simple.clinic.scanid.OpenedFrom
 import org.simple.clinic.scanid.ScanSimpleIdScreenKey
 import org.simple.clinic.summary.OpenIntention
 import org.simple.clinic.summary.PatientSummaryScreenKey
+import org.simple.clinic.sync.SyncConfig
+import org.simple.clinic.sync.SyncConfigType
+import org.simple.clinic.sync.SyncConfigType.Type.Frequent
+import org.simple.clinic.sync.indicator.SyncIndicatorEffectHandler
+import org.simple.clinic.sync.indicator.compose.SyncIndicator
+import org.simple.clinic.sync.indicator.dialog.SyncIndicatorFailureDialog
+import org.simple.clinic.util.ResolvedError
 import org.simple.clinic.util.RuntimeNetworkStatus
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.UtcClock
@@ -112,6 +121,13 @@ class PatientsTabScreen : BaseScreen<
 
   @Inject
   lateinit var runtimeNetworkStatus: RuntimeNetworkStatus<UiEvent>
+
+  @Inject
+  lateinit var syncIndicatorEffectHandlerFactory: SyncIndicatorEffectHandler.Factory
+
+  @Inject
+  @SyncConfigType(Frequent)
+  lateinit var frequentSyncConfig: SyncConfig
 
   private val deferredEvents = DeferredEventSource<PatientsTabEvent>()
 
@@ -219,10 +235,33 @@ class PatientsTabScreen : BaseScreen<
 
     homeIllustration.setImageResource(illustrationResourceId())
 
+    syncIndicator.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          SyncIndicator(
+              effectHandlerFactory = syncIndicatorEffectHandlerFactory,
+              syncInterval = frequentSyncConfig.syncInterval,
+              onShowErrorDialog = ::showSyncErrorDialog
+          )
+        }
+      }
+    }
+
     val isMonthlyDrugStockReminderEnabledInIndia = country.isoCountryCode == Country.INDIA
     if (isMonthlyDrugStockReminderEnabledInIndia) {
       drugStockNotificationScheduler.schedule()
     }
+  }
+
+  private fun showSyncErrorDialog(errorType: ResolvedError) {
+    val message = when (errorType) {
+      is ResolvedError.NetworkRelated -> getString(R.string.syncindicator_dialog_error_network)
+      is ResolvedError.Unexpected,
+      is ResolvedError.Unauthenticated,
+      is ResolvedError.ServerError -> getString(R.string.syncindicator_dialog_error_server)
+    }
+    SyncIndicatorFailureDialog.show(fragmentManager = activity.supportFragmentManager, message = message)
   }
 
   private fun illustrationResourceId(): Int =

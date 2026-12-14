@@ -80,7 +80,6 @@ import org.simple.clinic.summary.medicalhistory.MedicalHistorySummaryViewInjecto
 import org.simple.clinic.summary.nextappointment.NextAppointmentCardView
 import org.simple.clinic.summary.prescribeddrugs.DrugSummaryViewInjector
 import org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog
-import org.simple.clinic.sync.indicator.SyncIndicatorView
 import org.simple.clinic.teleconsultlog.prescription.TeleconsultPrescriptionScreen
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDoctorInfoView
 import org.simple.clinic.teleconsultlog.prescription.medicines.TeleconsultMedicinesView
@@ -147,7 +146,6 @@ interface TheActivityComponent :
     TextInputDatePickerSheet.Injector,
     RemoveOverdueAppointmentScreen.Injector,
     DrugsSearchScreen.Injector,
-    SyncIndicatorView.Injector,
     CustomDrugEntrySheet.Injector,
     SelectDrugFrequencyDialog.Injector,
     FacilitySelectionScreen.Injector,

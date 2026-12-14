@@ -79,12 +79,11 @@
         android:paddingStart="@dimen/spacing_8"
         android:paddingEnd="@dimen/spacing_8">
 
-        <org.simple.clinic.sync.indicator.SyncIndicatorView
+        <androidx.compose.ui.platform.ComposeView
           android:id="@+id/syncIndicator"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
-          android:layout_gravity="center_horizontal"
-          android:background="?attr/selectableItemBackground" />
+          android:layout_gravity="center_horizontal" />
 
         <org.simple.clinic.home.patients.links.PatientsTabLinkView
           android:layout_width="match_parent"

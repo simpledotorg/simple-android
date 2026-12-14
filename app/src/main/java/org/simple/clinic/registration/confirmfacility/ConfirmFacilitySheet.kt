@@ -4,7 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import org.simple.clinic.databinding.SheetRegistrationConfirmFacilityBinding
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.registration.confirmfacility.compose.ConfirmFacilitySheetView
 import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.widgets.BottomSheetActivity
 import java.util.UUID
@@ -39,32 +42,22 @@ class ConfirmFacilitySheet : BottomSheetActivity() {
     intent.getSerializableExtra(EXTRA_FACILITY_UUID) as UUID
   }
 
-  private lateinit var binding: SheetRegistrationConfirmFacilityBinding
-
-  private val facilityNameTextView
-    get() = binding.facilityNameTextView
-
-  private val yesButton
-    get() = binding.yesButton
-
-  private val cancelButton
-    get() = binding.cancelButton
-
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    binding = SheetRegistrationConfirmFacilityBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-
-    facilityNameTextView.text = facilityName
-
-    yesButton.setOnClickListener {
-      confirmFacilitySelection()
+    val composeView = ComposeView(this).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ConfirmFacilitySheetView(
+              facilityName = facilityName,
+              onYesClick = ::confirmFacilitySelection,
+              onCancelClick = ::finish
+          )
+        }
+      }
     }
-
-    cancelButton.setOnClickListener {
-      finish()
-    }
+    setContentView(composeView)
   }
 
   private fun confirmFacilitySelection() {

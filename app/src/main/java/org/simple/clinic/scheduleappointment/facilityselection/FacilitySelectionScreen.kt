@@ -6,14 +6,20 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenSelectFacilityBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.facility.Facility
+import org.simple.clinic.facilitypicker.FacilityPicker
+import org.simple.clinic.facilitypicker.FacilityPickerLoop
+import org.simple.clinic.facilitypicker.PickFrom
 import org.simple.clinic.feature.Features
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
@@ -47,8 +53,13 @@ class FacilitySelectionScreen :
   @Inject
   lateinit var router: Router
 
-  private val facilityPickerView
-    get() = binding.facilityPickerView
+  @Inject
+  lateinit var facilityPickerLoopFactory: FacilityPickerLoop.Factory
+
+  private val composeView
+    get() = binding.composeView
+
+  private val facilityClicks = PublishSubject.create<UiEvent>()
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -67,12 +78,18 @@ class FacilitySelectionScreen :
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    facilityPickerView.backClicked = { router.pop() }
-  }
-
-  private fun facilityClicks(): Observable<UiEvent> {
-    return Observable.create { emitter ->
-      facilityPickerView.facilitySelectedCallback = { emitter.onNext(FacilitySelected(it)) }
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          FacilityPicker(
+              loopFactory = facilityPickerLoopFactory,
+              pickFrom = PickFrom.AllFacilities,
+              onFacilitySelected = { facilityClicks.onNext(FacilitySelected(it)) },
+              onBackClick = { router.pop() }
+          )
+        }
+      }
     }
   }
 
@@ -85,7 +102,7 @@ class FacilitySelectionScreen :
   override fun uiRenderer() = FacilitySelectionUiRenderer(this)
 
   override fun events(): Observable<FacilitySelectionEvent> {
-    return facilityClicks()
+    return facilityClicks
         .compose(ReportAnalyticsEvents())
         .cast()
   }

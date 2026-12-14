@@ -10,7 +10,7 @@ The rules live in `doc/compose-migration.md`. Read it in full before starting; t
 ## 1. Scope it
 
 - Identify the target and list its files: `XScreen`, `XUi`, `XUiRenderer`, `XUiActions`, the layout XML (and any `include`d layouts), the item layouts and adapters, and the custom views it uses.
-- Check whether those layouts and custom views are used anywhere else (`grep` the layout name, the binding class and the view class). Shared ones are either migrated to `common-ui` first, in a separate PR, or kept and wrapped temporarily.
+- Check whether those layouts and custom views are used anywhere else (`grep` the layout name, the binding class and the view class). Shared ones are either migrated to `common-ui` first, in their own commit, or kept and wrapped temporarily.
 - Stop and tell the user if the screen uses Paging (`PagingItemAdapter`) or the camera. These have open prerequisites in the guide.
 - Note which views call the inset helpers from `util/WindowInsetsExt.kt`.
 
@@ -18,7 +18,8 @@ The rules live in `doc/compose-migration.md`. Read it in full before starting; t
 
 - Run the screen's existing tests and confirm they pass before changing anything:
   `./gradlew testQaDebugUnitTest --tests "org.simple.clinic.<feature>.*"`
-- Ask the user for baseline screenshots (small + regular device, English + Bangla), or take them yourself if an emulator is available (`adb exec-out screencap -p`).
+- Make sure you are on the migration branch (`SIMPLE-504-compose-migration`, see the guide's "How the work is organised") with a clean working tree.
+- Take baseline screenshots (small + regular device, English + Bangla) if an emulator is available (`adb exec-out screencap -p`), otherwise ask the user for them. Name them as in guide section 5.
 
 ## 3. Implement
 
@@ -47,9 +48,10 @@ Delete the old layout(s), adapters, item layouts and custom views that are no lo
 
 Add a Compose UI test in `app/src/androidTest` for the main interactions (see `SettingsScreenTest`).
 
-## 6. Hand off
+## 6. Commit and hand off
 
-- Add a `CHANGELOG.md` entry under "Next Release" → `Internal`, e.g. "Migrate `XScreen` to Jetpack Compose".
+- Take the after screenshots and upload both sets to the Drive folder if you have a Google Drive connector; otherwise leave them in a local folder and say where.
+- Commit only this screen's changes as one commit, `Migrate XScreen to Jetpack Compose`, with any differences from the XML version in the body. Don't add a `CHANGELOG.md` entry per screen. Don't push unless asked.
 - Report back with:
   - the files changed and deleted
   - the test results

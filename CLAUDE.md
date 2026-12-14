@@ -67,7 +67,7 @@ Single-activity app with Fragment-based screens managed by a custom `Router` (`o
 
 ### UI
 
-- XML layouts with ViewBinding are being migrated to Jetpack Compose screen by screen — see `doc/compose-migration.md`.
+- XML layouts with ViewBinding are being migrated to Jetpack Compose on one branch, one commit per screen — see `doc/compose-migration.md`.
 - Shared Compose theme (`SimpleTheme`) and components live in the `common-ui` module.
 - The app is edge-to-edge: every screen handles status bar and navigation bar insets itself.
 

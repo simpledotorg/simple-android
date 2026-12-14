@@ -6,10 +6,10 @@ This guide is for people and AI agents migrating a screen from XML layouts + Vie
 
 ## Principles
 
-- **Only the view layer changes.** `XModel`, `XEvent`, `XEffect`, `XInit`, `XUpdate`, `XEffectHandler` and their tests stay as they are. If a migration seems to need a change there, make it in a separate PR first.
+- **Only the view layer changes.** `XModel`, `XEvent`, `XEffect`, `XInit`, `XUpdate`, `XEffectHandler` and their tests stay as they are. If a migration seems to need a change there, make it in its own commit first.
 - **The screen looks and behaves the same, with no redesign.** Spacing, colours, text, strings and keyboard behaviour should match the XML version. Visual changes are separate work.
-- **One screen (or one shared component) per PR**, so each change is small to review and easy to revert.
-- **Reuse before you create.** Use `SimpleTheme` and the components in `common-ui` (`components/`) and existing string, dimension and drawable resources. If a component is needed by more than one screen, add it to `common-ui` in its own PR first.
+- **One migration branch, one commit per screen.** The whole migration is done on a single branch and merged as one PR. Each screen (or shared component) is its own commit, so it can be reviewed commit by commit and reverted on its own. Don't mix two screens in one commit.
+- **Reuse before you create.** Use `SimpleTheme` and the components in `common-ui` (`components/`) and existing string, dimension and drawable resources. If a component is needed by more than one screen, add it to `common-ui` in its own commit first.
 - **Delete the XML.** A migration is done when the old layout, its binding usages and any custom view used only by that screen are removed.
 
 ## Reference screens
@@ -21,6 +21,14 @@ This guide is for people and AI agents migrating a screen from XML layouts + Vie
 | A part of a screen migrated on its own | `summary/` cards (`AssignedFacilityView`, `NextAppointmentCardView`, …) |
 
 `medicalhistory/newentry/NewMedicalHistoryScreen.kt` uses a different setup: a plain `Fragment` with its own `ViewModel` that observes the model directly. Don't copy that pattern for new migrations.
+
+## How the work is organised
+
+- **Branch:** `SIMPLE-504-compose-migration` (from `master`). Rebase it on `master` regularly so it doesn't drift.
+- **Order of commits:** shared setup first (theme, `common-ui` components, new dependencies such as `paging-compose`), then screens from simplest to most complex, with Paging and camera screens last.
+- **Commit message:** `Migrate XScreen to Jetpack Compose`, or `Add X component to common-ui`. Put anything that differs from the XML version in the commit body.
+- **Each commit builds and passes tests on its own** (`testQaDebugUnitTest`, `assembleAndroidTest`, `lintQaDebug`), so the branch can be bisected and any screen reverted.
+- **`CHANGELOG.md`:** one entry for the whole migration under "Next Release" → `Internal`, not one per screen.
 
 ## 1. Hosting Compose in a screen
 
@@ -102,7 +110,19 @@ Capture the current XML screen so the result can be compared:
 - languages: English and Bangla (`bn-BD`)
 - states: empty, loading, with data, error and keyboard open, where these apply
 
-Take the same screenshots after the migration and put both sets in the PR description.
+Take the same screenshots after the migration.
+
+Upload both sets to the migration's shared Google Drive folder (linked in the PR description) so they can all be reviewed in one place. Use one folder per screen and name each file `<before|after>_<device>_<language>_<state>.png`, for example:
+
+```
+InstantSearchScreen/
+  before_small_en_with-data.png
+  after_small_en_with-data.png
+  before_regular_bn_keyboard-open.png
+  after_regular_bn_keyboard-open.png
+```
+
+An agent with a Google Drive connector can upload them itself. Otherwise it saves them locally with these names and asks a person to upload them.
 
 ## 6. Tests
 
@@ -110,18 +130,19 @@ Take the same screenshots after the migration and put both sets in the PR descri
 - Delete tests that only cover the deleted XML views.
 - Add a Compose UI test in `androidTest` for the main interactions (see `SettingsScreenTest`). Compile it with `./gradlew assembleAndroidTest`.
 
-## 7. PR checklist
+## 7. Checklist for each screen commit
 
 - [ ] Only the view layer changed; Mobius logic and its tests are untouched
 - [ ] Screen hosted as `BaseScreen` + single `ComposeView`
 - [ ] Uses `SimpleTheme`, `common-ui` components and existing strings/dimens
 - [ ] Insets applied once, matching the XML version
-- [ ] Before/after screenshots: small + regular device, English + Bangla
+- [ ] Before/after screenshots in Drive: small + regular device, English + Bangla
 - [ ] Keyboard behaviour checked on a small device (if the screen has input)
 - [ ] Old layout, binding code and now-unused custom views/resources deleted
 - [ ] `./gradlew testQaDebugUnitTest`, `assembleAndroidTest` and `lintQaDebug` pass
-- [ ] `CHANGELOG.md` updated under "Next Release" → `Internal`
-- [ ] Jira key in the branch name, title or description
+- [ ] The commit builds and passes tests on its own, and touches only this screen
+
+Before opening the migration PR, also check that `CHANGELOG.md` has the migration entry and the Drive folder is linked in the PR description.
 
 ## Open decisions (SIMPLE-505)
 

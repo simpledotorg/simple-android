@@ -6,13 +6,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import com.jakewharton.rxbinding3.appcompat.navigationClicks
-import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
@@ -36,6 +38,7 @@ import org.simple.clinic.teleconsultlog.drugduration.DrugDurationSheet
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequencySheet
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequencySheetExtra
+import org.simple.clinic.teleconsultlog.prescription.compose.TeleconsultPrescriptionScreenView
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDoctorInfoEffectHandler
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.compose.TeleconsultDoctorInfo
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.compose.TeleconsultDoctorInfoState
@@ -50,8 +53,6 @@ import org.simple.clinic.teleconsultlog.prescription.patientinfo.TeleconsultPati
 import org.simple.clinic.teleconsultlog.prescription.patientinfo.compose.TeleconsultPatientInfo
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionScreenKey
 import org.simple.clinic.util.UserClock
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.extractSuccessful
 import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.widgets.UiEvent
@@ -68,26 +69,8 @@ class TeleconsultPrescriptionScreen : BaseScreen<
     TeleconsultPrescriptionEffect,
     Unit>(), TeleconsultPrescriptionUi, TeleconsultPrescriptionUiActions {
 
-  private val appbar
-    get() = binding.appbar
-
-  private val toolbar
-    get() = binding.toolbar
-
-  private val teleconsultPrescriptionPatientInfoComposeView
-    get() = binding.teleconsultPrescriptionPatientInfoComposeView
-
-  private val teleconsultPrescriptionDoctorInfoComposeView
-    get() = binding.teleconsultPrescriptionDoctorInfoComposeView
-
-  private val teleconsultPrescriptionMedicinesComposeView
-    get() = binding.teleconsultPrescriptionMedicinesComposeView
-
-  private val buttonFrame
-    get() = binding.buttonFrame
-
-  private val nextButton
-    get() = binding.nextButton
+  private val composeView
+    get() = binding.composeView
 
   @Inject
   lateinit var router: Router
@@ -125,6 +108,10 @@ class TeleconsultPrescriptionScreen : BaseScreen<
 
   @Inject
   lateinit var activity: AppCompatActivity
+
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+
+  private var title by mutableStateOf("")
 
   private var doctorInfoState = TeleconsultDoctorInfoState()
 
@@ -184,11 +171,7 @@ class TeleconsultPrescriptionScreen : BaseScreen<
       screenKey.patientUuid
   )
 
-  override fun events() = Observable
-      .merge(
-          backClicks(),
-          nextClicks()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<TeleconsultPrescriptionEvent>()
 
@@ -214,48 +197,45 @@ class TeleconsultPrescriptionScreen : BaseScreen<
       )
     }
 
-    appbar.applyStatusBarPadding()
-    buttonFrame.applyInsetsBottomPadding()
-
-    teleconsultPrescriptionPatientInfoComposeView.apply {
+    composeView.apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          TeleconsultPatientInfo(
-              patientUuid = screenKey.patientUuid,
-              effectHandler = patientInfoEffectHandler,
-              userClock = userClock,
-              dateFormatter = fullDateFormatter
-          )
-        }
-      }
-    }
-
-    teleconsultPrescriptionMedicinesComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          TeleconsultMedicines(
-              patientUuid = screenKey.patientUuid,
-              state = medicinesState,
-              effectHandlerFactory = medicinesEffectHandlerFactory,
-              config = teleconsultMedicinesConfig,
-              medicineFrequencyToLabelMap = medicineFrequencyToLabelMap,
-              sheetResults = medicinesSheetResults,
-              uiActions = medicinesUiActions
-          )
-        }
-      }
-    }
-
-    teleconsultPrescriptionDoctorInfoComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          TeleconsultDoctorInfo(
-              state = doctorInfoState,
-              effectHandlerFactory = doctorInfoEffectHandlerFactory,
-              activityLifecycle = activityLifecycle
+          TeleconsultPrescriptionScreenView(
+              title = title,
+              onBackClick = { composeUiEvents.onNext(BackClicked) },
+              onNextClick = {
+                composeUiEvents.onNext(NextButtonClicked(
+                    medicalInstructions = doctorInfoState.medicalInstructions,
+                    medicalRegistrationId = doctorInfoState.medicalRegistrationId
+                ))
+              },
+              patientInfo = {
+                TeleconsultPatientInfo(
+                    patientUuid = screenKey.patientUuid,
+                    effectHandler = patientInfoEffectHandler,
+                    userClock = userClock,
+                    dateFormatter = fullDateFormatter
+                )
+              },
+              medicines = {
+                TeleconsultMedicines(
+                    patientUuid = screenKey.patientUuid,
+                    state = medicinesState,
+                    effectHandlerFactory = medicinesEffectHandlerFactory,
+                    config = teleconsultMedicinesConfig,
+                    medicineFrequencyToLabelMap = medicineFrequencyToLabelMap,
+                    sheetResults = medicinesSheetResults,
+                    uiActions = medicinesUiActions
+                )
+              },
+              doctorInfo = {
+                TeleconsultDoctorInfo(
+                    state = doctorInfoState,
+                    effectHandlerFactory = doctorInfoEffectHandlerFactory,
+                    activityLifecycle = activityLifecycle
+                )
+              }
           )
         }
       }
@@ -271,7 +251,7 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   override fun renderPatientDetails(patient: Patient) {
     val ageValue = patient.ageDetails.estimateAge(userClock)
     val patientGender = patient.gender
-    toolbar.title = getString(
+    title = getString(
         R.string.screen_teleconsult_prescription_patient_details,
         patient.fullName,
         getString(patientGender.displayLetterRes),
@@ -313,26 +293,6 @@ class TeleconsultPrescriptionScreen : BaseScreen<
           MedicineFrequencySheet.readSavedDrugFrequency(intent)
         }
         .map { (uuid, frequency) -> DrugFrequencyChanged(uuid, frequency) }
-  }
-
-  private fun backClicks(): Observable<UiEvent> {
-    return toolbar
-        .navigationClicks()
-        .map { BackClicked }
-  }
-
-  private fun nextClicks(): Observable<UiEvent> {
-    return nextButton
-        .clicks()
-        .map {
-          val medicalInstructions = doctorInfoState.medicalInstructions
-          val medicalRegistrationId = doctorInfoState.medicalRegistrationId
-
-          NextButtonClicked(
-              medicalInstructions = medicalInstructions,
-              medicalRegistrationId = medicalRegistrationId
-          )
-        }
   }
 
   companion object {

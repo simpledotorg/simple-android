@@ -69,7 +69,7 @@
 
   </LinearLayout>
 
-  <org.simple.clinic.security.pin.PinEntryCardView
+  <androidx.compose.ui.platform.ComposeView
     android:id="@+id/pinEntryCardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -77,7 +77,6 @@
     android:layout_marginEnd="@dimen/spacing_16"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toBottomOf="@id/applock_logo_container"
-    app:verificationMethod="local" />
+    app:layout_constraintTop_toBottomOf="@id/applock_logo_container" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

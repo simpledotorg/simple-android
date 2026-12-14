@@ -68,7 +68,6 @@ import org.simple.clinic.scanid.ScanSimpleIdScreen
 import org.simple.clinic.scanid.scannedqrcode.ScannedQrCodeSheet
 import org.simple.clinic.scheduleappointment.ScheduleAppointmentSheet
 import org.simple.clinic.scheduleappointment.facilityselection.FacilitySelectionScreen
-import org.simple.clinic.security.pin.PinEntryCardView
 import org.simple.clinic.settings.SettingsScreen
 import org.simple.clinic.settings.changelanguage.ChangeLanguageScreen
 import org.simple.clinic.summary.PatientSummaryScreen
@@ -103,7 +102,6 @@ interface TheActivityComponent :
     BloodPressureSummaryViewInjector,
     BloodSugarHistoryScreen.Injector,
     AccessDeniedScreenInjector,
-    PinEntryCardView.Injector,
     EnterOtpScreen.Injector,
     PatientsTabScreen.Injector,
     HelpScreen.Injector,

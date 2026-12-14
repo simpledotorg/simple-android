@@ -48,7 +48,7 @@
 
   </androidx.constraintlayout.widget.ConstraintLayout>
 
-  <org.simple.clinic.security.pin.PinEntryCardView
+  <androidx.compose.ui.platform.ComposeView
     android:id="@+id/pinEntryCardView"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -57,7 +57,6 @@
     android:layout_marginEnd="@dimen/spacing_24"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toBottomOf="@id/phoneNumberContainer"
-    app:verificationMethod="serverLogin" />
+    app:layout_constraintTop_toBottomOf="@id/phoneNumberContainer" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

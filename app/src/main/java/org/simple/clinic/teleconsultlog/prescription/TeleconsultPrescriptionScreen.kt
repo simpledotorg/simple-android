@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.jakewharton.rxbinding3.appcompat.navigationClicks
 import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
@@ -13,6 +14,7 @@ import io.reactivex.rxkotlin.cast
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenTeleconsultPrescriptionBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -20,13 +22,17 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.Patient
 import org.simple.clinic.patient.displayLetterRes
+import org.simple.clinic.teleconsultlog.prescription.patientinfo.TeleconsultPatientInfoEffectHandler
+import org.simple.clinic.teleconsultlog.prescription.patientinfo.compose.TeleconsultPatientInfo
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionScreenKey
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.applyInsetsBottomPadding
 import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.widgets.UiEvent
+import java.time.format.DateTimeFormatter
 import java.util.UUID
 import javax.inject.Inject
+import javax.inject.Named
 
 class TeleconsultPrescriptionScreen : BaseScreen<
     TeleconsultPrescriptionScreen.Key,
@@ -41,6 +47,9 @@ class TeleconsultPrescriptionScreen : BaseScreen<
 
   private val toolbar
     get() = binding.toolbar
+
+  private val teleconsultPrescriptionPatientInfoComposeView
+    get() = binding.teleconsultPrescriptionPatientInfoComposeView
 
   private val teleconsultPrescriptionDoctorInfoView
     get() = binding.teleconsultPrescriptionDoctorInfoView
@@ -62,6 +71,13 @@ class TeleconsultPrescriptionScreen : BaseScreen<
 
   @Inject
   lateinit var userClock: UserClock
+
+  @Inject
+  lateinit var patientInfoEffectHandler: TeleconsultPatientInfoEffectHandler
+
+  @Inject
+  @Named("full_date")
+  lateinit var fullDateFormatter: DateTimeFormatter
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -98,6 +114,20 @@ class TeleconsultPrescriptionScreen : BaseScreen<
     super.onViewCreated(view, savedInstanceState)
     appbar.applyStatusBarPadding()
     buttonFrame.applyInsetsBottomPadding()
+
+    teleconsultPrescriptionPatientInfoComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          TeleconsultPatientInfo(
+              patientUuid = screenKey.patientUuid,
+              effectHandler = patientInfoEffectHandler,
+              userClock = userClock,
+              dateFormatter = fullDateFormatter
+          )
+        }
+      }
+    }
   }
 
   override fun renderPatientDetails(patient: Patient) {

@@ -37,8 +37,8 @@
       android:clipToPadding="false"
       android:orientation="vertical">
 
-      <org.simple.clinic.teleconsultlog.prescription.patientinfo.TeleconsultPatientInfoView
-        android:id="@+id/teleconsultPrescriptionPatientInfoView"
+      <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/teleconsultPrescriptionPatientInfoComposeView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 

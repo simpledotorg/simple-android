@@ -179,19 +179,6 @@
     <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Simple.MaterialCardView</item>
   </style>
 
-  <!-- Simple App Views -->
-  <style name="Widget.Simple.PatientContactCallResultItem" parent="">
-    <item name="android:textAppearance">?attr/textAppearanceBody2</item>
-    <item name="android:textColor">?attr/colorPrimary</item>
-    <item name="android:paddingStart">@dimen/spacing_24</item>
-    <item name="android:paddingEnd">@dimen/spacing_24</item>
-    <item name="android:paddingTop">@dimen/spacing_8</item>
-    <item name="android:paddingBottom">@dimen/spacing_8</item>
-    <item name="android:background">?attr/selectableItemBackground</item>
-    <item name="android:drawablePadding">@dimen/spacing_8</item>
-    <item name="android:gravity">center_vertical</item>
-  </style>
-
   <style name="Widget.Simple.TextField.Layout.PatientEntry">
     <item name="endIconTint">@color/color_on_surface_67</item>
     <item name="startIconTint">@color/color_on_surface_67</item>

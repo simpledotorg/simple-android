@@ -17,7 +17,6 @@ import org.simple.clinic.bloodsugar.unitselection.BloodSugarUnitSelectionDialog.
 import org.simple.clinic.bp.history.BloodPressureHistoryScreen
 import org.simple.clinic.confirmremoveid.ConfirmRemoveIdSheet
 import org.simple.clinic.contactpatient.ContactPatientBottomSheet
-import org.simple.clinic.contactpatient.views.SetAppointmentReminderView
 import org.simple.clinic.datepicker.calendar.CalendarDatePicker
 import org.simple.clinic.deniedaccess.AccessDeniedScreenInjector
 import org.simple.clinic.di.PagingModule
@@ -137,7 +136,6 @@ interface TheActivityComponent :
     ConfirmFacilityChangeSheet.Injector,
     ConfirmRemoveIdSheet.Injector,
     ContactPatientBottomSheet.Injector,
-    SetAppointmentReminderView.Injector,
     ScheduleAppointmentSheet.Injector,
     CalendarDatePicker.Injector,
     TextInputDatePickerSheet.Injector,

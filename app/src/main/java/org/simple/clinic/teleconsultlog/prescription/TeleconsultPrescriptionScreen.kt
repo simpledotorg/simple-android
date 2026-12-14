@@ -5,12 +5,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.jakewharton.rxbinding3.appcompat.navigationClicks
 import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.rxkotlin.ofType
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
@@ -18,20 +20,40 @@ import org.simple.clinic.activity.ActivityLifecycle
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenTeleconsultPrescriptionBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.drugs.PrescribedDrug
+import org.simple.clinic.drugs.search.DrugFrequency
+import org.simple.clinic.drugs.selection.PrescribedDrugsScreenKey
+import org.simple.clinic.drugs.selection.custom.drugfrequency.country.DrugFrequencyLabel
+import org.simple.clinic.navigation.v2.ActivityResult
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
+import org.simple.clinic.navigation.v2.ScreenResultBus
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.Patient
 import org.simple.clinic.patient.displayLetterRes
+import org.simple.clinic.teleconsultlog.drugduration.DrugDuration
+import org.simple.clinic.teleconsultlog.drugduration.DrugDurationSheet
+import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency
+import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequencySheet
+import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequencySheetExtra
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDoctorInfoEffectHandler
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.compose.TeleconsultDoctorInfo
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.compose.TeleconsultDoctorInfoState
+import org.simple.clinic.teleconsultlog.prescription.medicines.DrugDurationChanged
+import org.simple.clinic.teleconsultlog.prescription.medicines.DrugFrequencyChanged
+import org.simple.clinic.teleconsultlog.prescription.medicines.TeleconsultMedicinesConfig
+import org.simple.clinic.teleconsultlog.prescription.medicines.TeleconsultMedicinesEffectHandler
+import org.simple.clinic.teleconsultlog.prescription.medicines.TeleconsultMedicinesUiActions
+import org.simple.clinic.teleconsultlog.prescription.medicines.compose.TeleconsultMedicines
+import org.simple.clinic.teleconsultlog.prescription.medicines.compose.TeleconsultMedicinesState
 import org.simple.clinic.teleconsultlog.prescription.patientinfo.TeleconsultPatientInfoEffectHandler
 import org.simple.clinic.teleconsultlog.prescription.patientinfo.compose.TeleconsultPatientInfo
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionScreenKey
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.applyInsetsBottomPadding
 import org.simple.clinic.util.applyStatusBarPadding
+import org.simple.clinic.util.extractSuccessful
+import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.widgets.UiEvent
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -58,8 +80,8 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   private val teleconsultPrescriptionDoctorInfoComposeView
     get() = binding.teleconsultPrescriptionDoctorInfoComposeView
 
-  private val teleconsultPrescriptionMedicinesView
-    get() = binding.teleconsultPrescriptionMedicinesView
+  private val teleconsultPrescriptionMedicinesComposeView
+    get() = binding.teleconsultPrescriptionMedicinesComposeView
 
   private val buttonFrame
     get() = binding.buttonFrame
@@ -89,7 +111,68 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   @Inject
   lateinit var activityLifecycle: Observable<ActivityLifecycle>
 
+  @Inject
+  lateinit var medicinesEffectHandlerFactory: TeleconsultMedicinesEffectHandler.Factory
+
+  @Inject
+  lateinit var teleconsultMedicinesConfig: TeleconsultMedicinesConfig
+
+  @Inject
+  lateinit var drugFrequencyToLabelMap: Map<DrugFrequency?, DrugFrequencyLabel>
+
+  @Inject
+  lateinit var screenResults: ScreenResultBus
+
+  @Inject
+  lateinit var activity: AppCompatActivity
+
   private var doctorInfoState = TeleconsultDoctorInfoState()
+
+  private val medicinesState = TeleconsultMedicinesState()
+
+  private val medicineFrequencyToLabelMap by unsafeLazy {
+    drugFrequencyToLabelMap
+        .mapKeys { (drugFrequency, _) -> MedicineFrequency.fromDrugFrequency(drugFrequency) }
+  }
+
+  private val medicinesSheetResults by unsafeLazy {
+    Observable.merge(drugDurationChanges(), drugFrequencyChanges())
+  }
+
+  private val medicinesUiActions = object : TeleconsultMedicinesUiActions {
+    override fun openEditMedicines(patientUuid: UUID) {
+      router.push(PrescribedDrugsScreenKey(patientUuid))
+    }
+
+    override fun openDrugDurationSheet(prescription: PrescribedDrug) {
+      val durationInDays = prescription.durationInDays?.toString()
+          ?: teleconsultMedicinesConfig.defaultDuration.toDays().toString()
+      val intent = DrugDurationSheet.intent(
+          context = requireContext(),
+          drugDuration = DrugDuration(
+              uuid = prescription.uuid,
+              name = prescription.name,
+              dosage = prescription.dosage,
+              duration = durationInDays
+          )
+      )
+      activity.startActivityForResult(intent, DRUG_DURATION_SHEET)
+    }
+
+    override fun openDrugFrequencySheet(prescription: PrescribedDrug) {
+      val frequency = prescription.frequency ?: teleconsultMedicinesConfig.defaultFrequency
+      val intent = MedicineFrequencySheet.intent(
+          context = requireContext(),
+          medicineFrequencySheetExtra = MedicineFrequencySheetExtra(
+              uuid = prescription.uuid,
+              name = prescription.name,
+              dosage = prescription.dosage,
+              medicineFrequency = frequency
+          )
+      )
+      activity.startActivityForResult(intent, DRUG_FREQUENCY_SHEET)
+    }
+  }
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -148,6 +231,23 @@ class TeleconsultPrescriptionScreen : BaseScreen<
       }
     }
 
+    teleconsultPrescriptionMedicinesComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          TeleconsultMedicines(
+              patientUuid = screenKey.patientUuid,
+              state = medicinesState,
+              effectHandlerFactory = medicinesEffectHandlerFactory,
+              config = teleconsultMedicinesConfig,
+              medicineFrequencyToLabelMap = medicineFrequencyToLabelMap,
+              sheetResults = medicinesSheetResults,
+              uiActions = medicinesUiActions
+          )
+        }
+      }
+    }
+
     teleconsultPrescriptionDoctorInfoComposeView.apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
@@ -188,11 +288,31 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   }
 
   override fun showMedicinesRequiredError() {
-    teleconsultPrescriptionMedicinesView.showMedicinesRequiredError()
+    medicinesState.showMedicinesRequiredError()
   }
 
   override fun openSharePrescriptionScreen(patientUuid: UUID, medicalInstructions: String) {
     router.push(TeleconsultSharePrescriptionScreenKey(patientUuid, medicalInstructions))
+  }
+
+  private fun drugDurationChanges(): Observable<UiEvent> {
+    return screenResults
+        .streamResults()
+        .ofType<ActivityResult>()
+        .extractSuccessful(DRUG_DURATION_SHEET) { intent ->
+          DrugDurationSheet.readSavedDrugDuration(intent)
+        }
+        .map { (uuid, duration) -> DrugDurationChanged(uuid, duration) }
+  }
+
+  private fun drugFrequencyChanges(): Observable<UiEvent> {
+    return screenResults
+        .streamResults()
+        .ofType<ActivityResult>()
+        .extractSuccessful(DRUG_FREQUENCY_SHEET) { intent ->
+          MedicineFrequencySheet.readSavedDrugFrequency(intent)
+        }
+        .map { (uuid, frequency) -> DrugFrequencyChanged(uuid, frequency) }
   }
 
   private fun backClicks(): Observable<UiEvent> {
@@ -216,6 +336,8 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   }
 
   companion object {
+    private const val DRUG_FREQUENCY_SHEET = 1
+    private const val DRUG_DURATION_SHEET = 2
     private const val KEY_DOCTOR_INFO_INSTRUCTIONS = "doctorInfoInstructions"
     private const val KEY_DOCTOR_INFO_MEDICAL_REGISTRATION_ID = "doctorInfoMedicalRegistrationId"
   }

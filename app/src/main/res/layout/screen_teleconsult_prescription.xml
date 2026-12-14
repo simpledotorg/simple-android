@@ -42,8 +42,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-      <org.simple.clinic.teleconsultlog.prescription.medicines.TeleconsultMedicinesView
-        android:id="@+id/teleconsultPrescriptionMedicinesView"
+      <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/teleconsultPrescriptionMedicinesComposeView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_8" />

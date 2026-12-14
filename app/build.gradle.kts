@@ -319,8 +319,6 @@ dependencies {
   implementation(libs.firebase.config)
   implementation(libs.firebase.analytics)
 
-  implementation(libs.itemanimators)
-
   implementation(libs.itext7)
 
   implementation(libs.jbcrypt)

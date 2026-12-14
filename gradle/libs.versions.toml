@@ -113,8 +113,6 @@ firebase-analytics = "com.google.firebase:firebase-analytics-ktx:22.5.0"
 
 gson = "com.google.code.gson:gson:2.15.0"
 
-itemanimators = "com.mikepenz:itemanimators:1.1.0"
-
 itext7 = "com.itextpdf:itext7-core:7.2.5"
 
 jackson-core = "com.fasterxml.jackson.core:jackson-core:2.23.0"

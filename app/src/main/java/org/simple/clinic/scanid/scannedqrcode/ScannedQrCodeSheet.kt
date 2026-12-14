@@ -1,15 +1,22 @@
 package org.simple.clinic.scanid.scannedqrcode
 
 import android.content.Context
+import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetScannedQrCodeBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -17,6 +24,7 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.patient.businessid.Identifier
+import org.simple.clinic.scanid.scannedqrcode.compose.ScannedQrCodeSheetContent
 import javax.inject.Inject
 
 class ScannedQrCodeSheet : BaseBottomSheet<
@@ -40,14 +48,9 @@ class ScannedQrCodeSheet : BaseBottomSheet<
   @Inject
   lateinit var effectHandlerFactory: ScannedQrCodeEffectHandler.Factory
 
-  private val registerNewPatientButton
-    get() = binding.registerNewPatientButton
+  private val composeUiEvents = PublishSubject.create<ScannedQrCodeEvent>()
 
-  private val addToExistingPatientButton
-    get() = binding.addToExistingPatientButton
-
-  private val patientIdentifierNumberTextView
-    get() = binding.patientIdentifierNumberTextView
+  private var identifierText by mutableStateOf("")
 
   private val identifier: Identifier by lazy {
     screenKey.identifier
@@ -66,11 +69,7 @@ class ScannedQrCodeSheet : BaseBottomSheet<
     return SheetScannedQrCodeBinding.inflate(layoutInflater, container, false)
   }
 
-  override fun events(): Observable<ScannedQrCodeEvent> = Observable
-      .merge(
-          registerNewPatientClicks(),
-          addToExistingPatientClicks()
-      )
+  override fun events(): Observable<ScannedQrCodeEvent> = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast()
 
@@ -88,28 +87,33 @@ class ScannedQrCodeSheet : BaseBottomSheet<
     context.injector<Injector>().inject(this)
   }
 
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ScannedQrCodeSheetContent(
+              identifierText = identifierText,
+              onRegisterNewPatientClick = { composeUiEvents.onNext(RegisterNewPatientClicked) },
+              onAddToExistingPatientClick = { composeUiEvents.onNext(AddToExistingPatientClicked) }
+          )
+        }
+      }
+    }
+  }
+
   override fun showBpPassportValue() {
-    patientIdentifierNumberTextView.text = getString(R.string.sheet_bp_passport_number, identifier.displayValue())
+    identifierText = getString(R.string.sheet_bp_passport_number, identifier.displayValue())
   }
 
   override fun showBangladeshSharedHealthRecordId() {
-    patientIdentifierNumberTextView.text = getString(R.string.sheet_shared_health_record_id, identifier.displayValue())
+    identifierText = getString(R.string.sheet_shared_health_record_id, identifier.displayValue())
   }
 
   override fun sendScannedQrCodeResult(blankScannedQRCodeResult: BlankScannedQRCodeResult) {
     router.popWithResult(Succeeded(blankScannedQRCodeResult))
-  }
-
-  private fun addToExistingPatientClicks(): Observable<ScannedQrCodeEvent> {
-    return addToExistingPatientButton
-        .clicks()
-        .map { AddToExistingPatientClicked }
-  }
-
-  private fun registerNewPatientClicks(): Observable<ScannedQrCodeEvent> {
-    return registerNewPatientButton
-        .clicks()
-        .map { RegisterNewPatientClicked }
   }
 
   @Parcelize

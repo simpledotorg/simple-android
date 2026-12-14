@@ -14,6 +14,7 @@ import io.reactivex.rxkotlin.cast
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.activity.ActivityLifecycle
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenTeleconsultPrescriptionBinding
 import org.simple.clinic.di.injector
@@ -22,6 +23,9 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.Patient
 import org.simple.clinic.patient.displayLetterRes
+import org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDoctorInfoEffectHandler
+import org.simple.clinic.teleconsultlog.prescription.doctorinfo.compose.TeleconsultDoctorInfo
+import org.simple.clinic.teleconsultlog.prescription.doctorinfo.compose.TeleconsultDoctorInfoState
 import org.simple.clinic.teleconsultlog.prescription.patientinfo.TeleconsultPatientInfoEffectHandler
 import org.simple.clinic.teleconsultlog.prescription.patientinfo.compose.TeleconsultPatientInfo
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionScreenKey
@@ -51,8 +55,8 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   private val teleconsultPrescriptionPatientInfoComposeView
     get() = binding.teleconsultPrescriptionPatientInfoComposeView
 
-  private val teleconsultPrescriptionDoctorInfoView
-    get() = binding.teleconsultPrescriptionDoctorInfoView
+  private val teleconsultPrescriptionDoctorInfoComposeView
+    get() = binding.teleconsultPrescriptionDoctorInfoComposeView
 
   private val teleconsultPrescriptionMedicinesView
     get() = binding.teleconsultPrescriptionMedicinesView
@@ -78,6 +82,14 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   @Inject
   @Named("full_date")
   lateinit var fullDateFormatter: DateTimeFormatter
+
+  @Inject
+  lateinit var doctorInfoEffectHandlerFactory: TeleconsultDoctorInfoEffectHandler.Factory
+
+  @Inject
+  lateinit var activityLifecycle: Observable<ActivityLifecycle>
+
+  private var doctorInfoState = TeleconsultDoctorInfoState()
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -112,6 +124,13 @@ class TeleconsultPrescriptionScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
+    if (savedInstanceState != null) {
+      doctorInfoState = TeleconsultDoctorInfoState(
+          initialInstructions = savedInstanceState.getString(KEY_DOCTOR_INFO_INSTRUCTIONS).orEmpty(),
+          initialMedicalRegistrationId = savedInstanceState.getString(KEY_DOCTOR_INFO_MEDICAL_REGISTRATION_ID).orEmpty()
+      )
+    }
+
     appbar.applyStatusBarPadding()
     buttonFrame.applyInsetsBottomPadding()
 
@@ -128,6 +147,25 @@ class TeleconsultPrescriptionScreen : BaseScreen<
         }
       }
     }
+
+    teleconsultPrescriptionDoctorInfoComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          TeleconsultDoctorInfo(
+              state = doctorInfoState,
+              effectHandlerFactory = doctorInfoEffectHandlerFactory,
+              activityLifecycle = activityLifecycle
+          )
+        }
+      }
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_DOCTOR_INFO_INSTRUCTIONS, doctorInfoState.instructions.text)
+    outState.putString(KEY_DOCTOR_INFO_MEDICAL_REGISTRATION_ID, doctorInfoState.medicalRegistrationIdText.text)
   }
 
   override fun renderPatientDetails(patient: Patient) {
@@ -146,7 +184,7 @@ class TeleconsultPrescriptionScreen : BaseScreen<
   }
 
   override fun showSignatureRequiredError() {
-    teleconsultPrescriptionDoctorInfoView.showSignatureError()
+    doctorInfoState.showSignatureError()
   }
 
   override fun showMedicinesRequiredError() {
@@ -167,14 +205,19 @@ class TeleconsultPrescriptionScreen : BaseScreen<
     return nextButton
         .clicks()
         .map {
-          val medicalInstructions = teleconsultPrescriptionDoctorInfoView.medicalInstructions
-          val medicalRegistrationId = teleconsultPrescriptionDoctorInfoView.medicalRegistrationId
+          val medicalInstructions = doctorInfoState.medicalInstructions
+          val medicalRegistrationId = doctorInfoState.medicalRegistrationId
 
           NextButtonClicked(
               medicalInstructions = medicalInstructions,
               medicalRegistrationId = medicalRegistrationId
           )
         }
+  }
+
+  companion object {
+    private const val KEY_DOCTOR_INFO_INSTRUCTIONS = "doctorInfoInstructions"
+    private const val KEY_DOCTOR_INFO_MEDICAL_REGISTRATION_ID = "doctorInfoMedicalRegistrationId"
   }
 
   @Parcelize

@@ -78,7 +78,6 @@ import org.simple.clinic.summary.nextappointment.NextAppointmentCardView
 import org.simple.clinic.summary.prescribeddrugs.DrugSummaryViewInjector
 import org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog
 import org.simple.clinic.teleconsultlog.prescription.TeleconsultPrescriptionScreen
-import org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDoctorInfoView
 import org.simple.clinic.teleconsultlog.prescription.medicines.TeleconsultMedicinesView
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionScreen
 import org.simple.clinic.teleconsultlog.success.TeleConsultSuccessScreen
@@ -117,7 +116,6 @@ interface TheActivityComponent :
     TeleconsultNotRecordedDialog.Injector,
     TeleconsultPrescriptionScreen.Injector,
     TeleconsultMedicinesView.Injector,
-    TeleconsultDoctorInfoView.Injector,
     PatientSummaryScreen.Injector,
     ConfirmResetPinDialog.Injector,
     NewMedicalHistoryScreen.Injector,

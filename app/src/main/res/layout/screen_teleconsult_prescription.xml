@@ -48,8 +48,8 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_8" />
 
-      <org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDoctorInfoView
-        android:id="@+id/teleconsultPrescriptionDoctorInfoView"
+      <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/teleconsultPrescriptionDoctorInfoComposeView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/spacing_8" />

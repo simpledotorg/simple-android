@@ -60,7 +60,6 @@ import org.simple.clinic.patient.download.formatdialog.SelectLineListFormatDialo
 import org.simple.clinic.patientattribute.entry.BMIEntrySheet
 import org.simple.clinic.reassignpatient.ReassignPatientSheet
 import org.simple.clinic.recentpatient.RecentPatientsScreen
-import org.simple.clinic.recentpatientsview.RecentPatientsView
 import org.simple.clinic.removeoverdueappointment.RemoveOverdueAppointmentScreen
 import org.simple.clinic.scanid.ScanSimpleIdScreen
 import org.simple.clinic.scanid.scannedqrcode.ScannedQrCodeSheet
@@ -104,7 +103,6 @@ interface TheActivityComponent :
     HelpScreen.Injector,
     ReportsScreen.Injector,
     AddPhoneNumberDialog.Injector,
-    RecentPatientsView.Injector,
     AssignedFacilityView.Injector,
     RecentPatientsScreen.Injector,
     ForgotPinCreateNewPinScreen.Injector,

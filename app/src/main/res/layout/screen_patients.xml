@@ -104,7 +104,7 @@
 
       </LinearLayout>
 
-      <org.simple.clinic.recentpatientsview.RecentPatientsView
+      <androidx.compose.ui.platform.ComposeView
         android:id="@+id/recentPatients"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

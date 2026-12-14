@@ -40,6 +40,7 @@ import org.simple.clinic.drugstockreminders.DrugStockNotificationScheduler
 import org.simple.clinic.drugstockreminders.enterdrugstock.EnterDrugStockScreen
 import org.simple.clinic.enterotp.EnterOtpScreen
 import org.simple.clinic.feature.Feature.NotifyAppUpdateAvailableV2
+import org.simple.clinic.feature.Feature.PatientReassignment
 import org.simple.clinic.feature.Features
 import org.simple.clinic.home.patients.links.PatientsTabLinkEffectHandler
 import org.simple.clinic.home.patients.links.PatientsTabLinkUiActions
@@ -52,12 +53,18 @@ import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.ScreenResultBus
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
+import org.simple.clinic.patient.PatientConfig
 import org.simple.clinic.patient.businessid.Identifier
 import org.simple.clinic.patient.download.formatdialog.SelectLineListFormatDialog
 import org.simple.clinic.platform.crash.CrashReporter
 import org.simple.clinic.questionnaire.DrugStockReports
 import org.simple.clinic.questionnaire.MonthlyScreeningReports
 import org.simple.clinic.questionnaire.MonthlySuppliesReports
+import org.simple.clinic.recentpatient.RecentPatientsScreen
+import org.simple.clinic.recentpatientsview.LatestRecentPatientsEffectHandler
+import org.simple.clinic.recentpatientsview.LatestRecentPatientsUiActions
+import org.simple.clinic.recentpatientsview.LatestRecentPatientsUiRenderer
+import org.simple.clinic.recentpatientsview.compose.RecentPatients
 import org.simple.clinic.scanid.OpenedFrom
 import org.simple.clinic.scanid.ScanSimpleIdScreenKey
 import org.simple.clinic.summary.OpenIntention
@@ -160,6 +167,31 @@ class PatientsTabScreen : BaseScreen<
     }
   }
 
+  @Inject
+  lateinit var latestRecentPatientsEffectHandlerFactory: LatestRecentPatientsEffectHandler.Factory
+
+  @Inject
+  lateinit var latestRecentPatientsUiRendererFactory: LatestRecentPatientsUiRenderer.Factory
+
+  @Inject
+  lateinit var patientConfig: PatientConfig
+
+  private val latestRecentPatientsUiActions = object : LatestRecentPatientsUiActions {
+    override fun openPatientSummary(patientUuid: UUID) {
+      router.push(
+          PatientSummaryScreenKey(
+              patientUuid = patientUuid,
+              intention = OpenIntention.ViewExistingPatient,
+              screenCreatedTimestamp = Instant.now(utcClock)
+          )
+      )
+    }
+
+    override fun openRecentPatientsScreen() {
+      router.push(RecentPatientsScreen.Key())
+    }
+  }
+
   private val deferredEvents = DeferredEventSource<PatientsTabEvent>()
 
   @IdRes
@@ -194,6 +226,9 @@ class PatientsTabScreen : BaseScreen<
 
   private val patientsTabLinks
     get() = binding.patientsTabLinks
+
+  private val recentPatients
+    get() = binding.recentPatients
 
   private val illustrationLayout
     get() = binding.illustrationLayout
@@ -291,6 +326,21 @@ class PatientsTabScreen : BaseScreen<
               uiRendererFactory = patientsTabLinkUiRendererFactory,
               isPatientLineListEnabled = country.isoCountryCode == Country.INDIA,
               uiActions = patientsTabLinkUiActions
+          )
+        }
+      }
+    }
+
+    recentPatients.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RecentPatients(
+              effectHandlerFactory = latestRecentPatientsEffectHandlerFactory,
+              uiRendererFactory = latestRecentPatientsUiRendererFactory,
+              patientConfig = patientConfig,
+              isPatientReassignmentFeatureEnabled = features.isEnabled(PatientReassignment),
+              uiActions = latestRecentPatientsUiActions
           )
         }
       }

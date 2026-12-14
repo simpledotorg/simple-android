@@ -112,7 +112,7 @@ Capture the current XML screen so the result can be compared:
 
 Take the same screenshots after the migration.
 
-Upload both sets to the migration's shared Google Drive folder (linked in the PR description) so they can all be reviewed in one place. Use one folder per screen and name each file `<before|after>_<device>_<language>_<state>.png`, for example:
+Upload both sets to the migration's [shared Google Drive folder](https://drive.google.com/drive/folders/1MacEkhlI68VOQrqy1OB2Uy9iwIIfVUlI) so they can all be reviewed in one place. Use one folder per screen and name each file `<before|after>_<device>_<language>_<state>.png`, for example:
 
 ```
 InstantSearchScreen/
@@ -142,7 +142,7 @@ An agent with a Google Drive connector can upload them itself. Otherwise it save
 - [ ] `./gradlew testQaDebugUnitTest`, `assembleAndroidTest` and `lintQaDebug` pass
 - [ ] The commit builds and passes tests on its own, and touches only this screen
 
-Before opening the migration PR, also check that `CHANGELOG.md` has the migration entry and the Drive folder is linked in the PR description.
+Before opening the migration PR, also check that `CHANGELOG.md` has the migration entry, and link the Drive folder in the PR description.
 
 ## Open decisions (SIMPLE-505)
 

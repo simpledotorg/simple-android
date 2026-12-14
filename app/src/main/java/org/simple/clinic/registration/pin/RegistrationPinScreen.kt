@@ -5,21 +5,25 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import com.jakewharton.rxbinding3.widget.editorActions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.SECURITY_PIN_LENGTH
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenRegistrationPinBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.registration.confirmpin.RegistrationConfirmPinScreenKey
+import org.simple.clinic.registration.pin.compose.RegistrationPinScreenView
 import org.simple.clinic.user.OngoingRegistrationEntry
-import org.simple.clinic.util.applyStatusBarPadding
 import javax.inject.Inject
 
 class RegistrationPinScreen :
@@ -33,26 +37,20 @@ class RegistrationPinScreen :
     RegistrationPinUi,
     RegistrationPinUiActions {
 
-      private val registrationPinLogoContainer
-        get() = binding.registrationpinLogoContainer
-
-  private val pinEditText
-    get() = binding.pinEditText
-
-  private val backButton
-    get() = binding.backButton
-
-  private val pinHintTextView
-    get() = binding.pinHintTextView
-
-  private val errorTextView
-    get() = binding.errorTextView
+  private val composeView
+    get() = binding.composeView
 
   @Inject
   lateinit var router: Router
 
   @Inject
   lateinit var effectHandlerFactory: RegistrationPinEffectHandler.Factory
+
+  private val pinTextChanges = PublishSubject.create<String>()
+  private val imeDoneClicks = PublishSubject.create<RegistrationPinDoneClicked>()
+
+  private var pin by mutableStateOf("")
+  private var errorMessage by mutableStateOf<String?>(null)
 
   override fun events() = Observable
       .merge(
@@ -88,32 +86,36 @@ class RegistrationPinScreen :
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    registrationPinLogoContainer.applyStatusBarPadding()
+    pin = ""
 
-    pinEditText.isSaveEnabled = false
-
-    backButton.setOnClickListener {
-      router.pop()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RegistrationPinScreenView(
+              pin = pin,
+              pinLength = SECURITY_PIN_LENGTH,
+              errorMessage = errorMessage,
+              onPinChange = ::updatePin,
+              onBackClick = { router.pop() },
+              onDoneClick = { imeDoneClicks.onNext(RegistrationPinDoneClicked()) }
+          )
+        }
+      }
     }
+  }
 
-    pinEditText.post { pinEditText.requestFocus() }
+  private fun updatePin(newPin: String) {
+    pin = newPin
+    pinTextChanges.onNext(newPin)
   }
 
   private fun pinTextChanges() =
-      pinEditText
-          .textChanges()
-          .skip(1)
-          .map(CharSequence::toString)
+      pinTextChanges
           .map(::RegistrationPinTextChanged)
 
-  private fun doneClicks(): Observable<RegistrationPinDoneClicked>? {
-    val imeDoneClicks = pinEditText
-        .editorActions() { it == EditorInfo.IME_ACTION_DONE }
-        .map { RegistrationPinDoneClicked() }
-
-    val pinAutoSubmits = pinEditText
-        .textChanges()
-        .skip(1)
+  private fun doneClicks(): Observable<RegistrationPinDoneClicked> {
+    val pinAutoSubmits = pinTextChanges
         .filter { it.length == SECURITY_PIN_LENGTH }
         .map { RegistrationPinDoneClicked() }
 
@@ -121,14 +123,11 @@ class RegistrationPinScreen :
   }
 
   override fun showIncompletePinError() {
-    pinHintTextView.visibility = View.GONE
-    errorTextView.visibility = View.VISIBLE
-    errorTextView.text = resources.getString(R.string.registrationpin_error_incomplete_pin)
+    errorMessage = getString(R.string.registrationpin_error_incomplete_pin)
   }
 
   override fun hideIncompletePinError() {
-    pinHintTextView.visibility = View.VISIBLE
-    errorTextView.visibility = View.GONE
+    errorMessage = null
   }
 
   override fun openRegistrationConfirmPinScreen(registrationEntry: OngoingRegistrationEntry) {

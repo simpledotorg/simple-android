@@ -6,28 +6,28 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
 import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.ListDeleteReasonBinding
 import org.simple.clinic.databinding.ScreenDeletePatientBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.di.injector
+import org.simple.clinic.editpatient.deletepatient.compose.DeletePatientScreenView
 import org.simple.clinic.home.HomeScreenKey
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.DeletedReason
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.unsafeLazy
-import org.simple.clinic.widgets.DividerItemDecorator
-import org.simple.clinic.widgets.ItemAdapter
-import org.simple.clinic.widgets.dp
 import java.util.UUID
 import javax.inject.Inject
 
@@ -45,23 +45,13 @@ class DeletePatientScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: DeletePatientEffectHandler.Factory
 
-  private val appbar
-    get() = binding.appbar
+  private val composeView
+    get() = binding.composeView
 
-  private val toolbar
-    get() = binding.toolbar
+  private val deleteReasonClicks = PublishSubject.create<PatientDeleteReason>()
 
-  private val deleteReasonsRecyclerView
-    get() = binding.deleteReasonsRecyclerView
+  private var deleteReasons by mutableStateOf(emptyList<DeleteReasonItem>())
 
-  private val deleteReasonsAdapter = ItemAdapter(
-      diffCallback = DeleteReasonItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.list_delete_reason to { layoutInflater, parent ->
-            ListDeleteReasonBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
   private val dialogEvents = PublishSubject.create<DeletePatientEvent>()
 
   private val deleteConfirmationDialog by unsafeLazy {
@@ -78,12 +68,18 @@ class DeletePatientScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
-    toolbar.setNavigationOnClickListener { router.pop() }
 
-    with(deleteReasonsRecyclerView) {
-      adapter = deleteReasonsAdapter
-      addItemDecoration(DividerItemDecorator(requireContext(), marginStart = 56.dp, marginEnd = 16.dp))
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          DeletePatientScreenView(
+              reasons = deleteReasons,
+              onBackClick = { router.pop() },
+              onReasonClick = deleteReasonClicks::onNext
+          )
+        }
+      }
     }
   }
 
@@ -95,7 +91,7 @@ class DeletePatientScreen : BaseScreen<
   override fun events() = Observable
       .mergeArray(
           dialogEvents,
-          adapterEvents()
+          deleteReasonClicks()
       )
       .compose(ReportAnalyticsEvents())
       .cast<DeletePatientEvent>()
@@ -116,7 +112,7 @@ class DeletePatientScreen : BaseScreen<
       patientDeleteReasons: List<PatientDeleteReason>,
       selectedReason: PatientDeleteReason?
   ) {
-    deleteReasonsAdapter.submitList(DeleteReasonItem.from(patientDeleteReasons, selectedReason))
+    deleteReasons = DeleteReasonItem.from(patientDeleteReasons, selectedReason)
   }
 
   override fun showConfirmDeleteDialog(patientName: String, deletedReason: DeletedReason) {
@@ -147,11 +143,9 @@ class DeletePatientScreen : BaseScreen<
     router.clearHistoryAndPush(HomeScreenKey)
   }
 
-  private fun adapterEvents(): Observable<DeletePatientEvent> {
-    return deleteReasonsAdapter
-        .itemEvents
-        .ofType<DeleteReasonItem.Event.Clicked>()
-        .map { PatientDeleteReasonClicked(it.reason) }
+  private fun deleteReasonClicks(): Observable<DeletePatientEvent> {
+    return deleteReasonClicks
+        .map(::PatientDeleteReasonClicked)
   }
 
   @Parcelize

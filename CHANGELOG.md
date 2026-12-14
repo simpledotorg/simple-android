@@ -45,6 +45,10 @@
 - Add SHR translations for `bn-BD`
 - Show the BP Passport and Health ID on separate lines in the patient summary when they don't fit on one line
 
+### Fixes
+
+- Fix the search screen sometimes not searching for an ID entered on the scan screen
+
 ## 2026.09.18
 
 ### Internal

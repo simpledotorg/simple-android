@@ -3,18 +3,18 @@ package org.simple.clinic.teleconsultlog.shareprescription
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.core.graphics.createBitmap
-import com.jakewharton.rxbinding3.appcompat.navigationClicks
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -24,7 +24,7 @@ import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.activity.permissions.RequestPermissions
 import org.simple.clinic.activity.permissions.RuntimePermissions
-import org.simple.clinic.databinding.ListItemTeleconsultSharePrescriptionMedicineBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenTeleconsultSharePrescriptionBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.drugs.PrescribedDrug
@@ -36,12 +36,8 @@ import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.PatientProfile
 import org.simple.clinic.patient.displayLetterRes
 import org.simple.clinic.teleconsultlog.prescription.medicines.TeleconsultMedicinesConfig
+import org.simple.clinic.teleconsultlog.shareprescription.compose.TeleconsultSharePrescriptionScreenView
 import org.simple.clinic.util.UserClock
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.ItemAdapter
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.Enabled
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.InProgress
 import org.simple.clinic.widgets.UiEvent
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -59,47 +55,8 @@ class TeleconsultSharePrescriptionScreen :
         Unit>(),
     TeleconsultSharePrescriptionUi, TeleconsultSharePrescriptionUiActions {
 
-  private val medicinesRecyclerView
-    get() = binding.medicinesRecyclerView
-
-  private val instructionsTextView
-    get() = binding.instructionsTextView
-
-  private val shareButton
-    get() = binding.shareButton
-
-  private val layoutSharePrescription
-    get() = binding.layoutSharePrescription
-
-  private val buttonFrame
-    get() = binding.buttonFrame
-
-  private val downloadButton
-    get() = binding.downloadButton
-
-  private val doneButton
-    get() = binding.doneButton
-
-  private val appbar
-    get() = binding.appbar
-
-  private val toolbar
-    get() = binding.toolbar
-
-  private val signatureImageView
-    get() = binding.signatureImageView
-
-  private val prescriptionDateTextView
-    get() = binding.prescriptionDateTextView
-
-  private val medicalRegistrationIdTextView
-    get() = binding.medicalRegistrationIdTextView
-
-  private val patientAddressTextView
-    get() = binding.patientAddressTextView
-
-  private val patientNameTextView
-    get() = binding.patientNameTextView
+  private val composeView
+    get() = binding.composeView
 
   @Inject
   lateinit var router: Router
@@ -125,14 +82,23 @@ class TeleconsultSharePrescriptionScreen :
 
   private val imageSavedMessageEvents = PublishSubject.create<UiEvent>()
 
-  private val teleconsultSharePrescriptionMedicinesAdapter = ItemAdapter(
-      diffCallback = TeleconsultSharePrescriptionDiffCallback(),
-      bindings = mapOf(
-          R.layout.list_item_teleconsult_share_prescription_medicine to { layoutInflater, parent ->
-            ListItemTeleconsultSharePrescriptionMedicineBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+
+  private var patientNameGenderAge by mutableStateOf<String?>(null)
+
+  private var patientAddress by mutableStateOf<String?>(null)
+
+  private var prescriptionDate by mutableStateOf<String?>(null)
+
+  private var medicines by mutableStateOf<List<TeleconsultSharePrescriptionItem>>(emptyList())
+
+  private var signature by mutableStateOf<Bitmap?>(null)
+
+  private var registrationId by mutableStateOf<String?>(null)
+
+  private var isDownloadInProgress by mutableStateOf(true)
+
+  private var isShareInProgress by mutableStateOf(true)
 
   override fun defaultModel(): TeleconsultSharePrescriptionModel {
     return TeleconsultSharePrescriptionModel.create(screenKey.patientUuid, LocalDate.now(userClock))
@@ -151,11 +117,8 @@ class TeleconsultSharePrescriptionScreen :
 
   override fun events(): Observable<TeleconsultSharePrescriptionEvent> {
     return Observable
-        .mergeArray(
-            downloadClicks(),
-            shareClicks(),
-            doneClicks(),
-            backClicks(),
+        .merge(
+            composeUiEvents,
             imageSavedMessageEvents
         )
         .compose(RequestPermissions(runtimePermissions, screenResults.streamResults().ofType()))
@@ -177,54 +140,51 @@ class TeleconsultSharePrescriptionScreen :
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    appbar.applyStatusBarPadding()
-    buttonFrame.applyInsetsBottomPadding()
+    val instructions = medicalInstructions()
 
-    showMedicalInstructions()
-    medicinesRecyclerView.adapter = teleconsultSharePrescriptionMedicinesAdapter
-  }
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          val currentSignature = signature
+          val signatureImage = remember(currentSignature) { currentSignature?.asImageBitmap() }
 
-  private fun showMedicalInstructions() {
-    val medicalInstructions = screenKey.medicalInstructions
-
-    if (medicalInstructions.isNullOrBlank()) {
-      instructionsTextView.text = requireContext().getString(R.string.screen_teleconsult_share_prescription_instructions_empty)
-    } else {
-      instructionsTextView.text = medicalInstructions
+          TeleconsultSharePrescriptionScreenView(
+              patientNameGenderAge = patientNameGenderAge,
+              patientAddress = patientAddress,
+              prescriptionDate = prescriptionDate,
+              medicines = medicines,
+              instructions = instructions,
+              signature = signatureImage,
+              medicalRegistrationId = registrationId,
+              isDownloadInProgress = isDownloadInProgress,
+              isShareInProgress = isShareInProgress,
+              onBackClick = { composeUiEvents.onNext(BackClicked) },
+              onDownloadClick = { bitmap -> composeUiEvents.onNext(DownloadClicked(bitmap)) },
+              onShareClick = { bitmap -> composeUiEvents.onNext(ShareClicked(bitmap)) },
+              onDoneClick = { composeUiEvents.onNext(DoneClicked) }
+          )
+        }
+      }
     }
   }
 
-  private fun shareClicks(): Observable<UiEvent> = shareButton
-      .clicks()
-      .map {
-        val bitmap = getScaledBitmap(layoutSharePrescription.width, layoutSharePrescription.height, layoutSharePrescription)
-        ShareClicked(bitmap)
-      }
+  private fun medicalInstructions(): String {
+    val medicalInstructions = screenKey.medicalInstructions
 
-  private fun downloadClicks() = downloadButton
-      .clicks()
-      .map {
-        val bitmap = getScaledBitmap(layoutSharePrescription.width, layoutSharePrescription.height, layoutSharePrescription)
-        DownloadClicked(bitmap)
-      }
-
-  private fun doneClicks() = doneButton
-      .clicks()
-      .map { DoneClicked }
-
-  private fun backClicks() = toolbar
-      .navigationClicks()
-      .map { BackClicked }
+    return if (medicalInstructions.isNullOrBlank()) {
+      requireContext().getString(R.string.screen_teleconsult_share_prescription_instructions_empty)
+    } else {
+      medicalInstructions
+    }
+  }
 
   override fun setSignatureBitmap(bitmap: Bitmap) {
-    signatureImageView.setImageBitmap(bitmap)
+    signature = bitmap
   }
 
   override fun setMedicalRegistrationId(medicalRegistrationId: String) {
-    medicalRegistrationIdTextView.text = requireContext().getString(
-        R.string.screen_teleconsult_share_prescription_medical_registration_id,
-        medicalRegistrationId
-    )
+    registrationId = medicalRegistrationId
   }
 
   override fun openHomeScreen() {
@@ -252,14 +212,14 @@ class TeleconsultSharePrescriptionScreen :
 
   override fun renderPrescriptionDate(prescriptionDate: LocalDate) {
     // Since we need the date shown in prescription image to be english, we are using english locale here
-    prescriptionDateTextView.text = dateFormatter.withLocale(Locale.ENGLISH).format(prescriptionDate)
+    this.prescriptionDate = dateFormatter.withLocale(Locale.ENGLISH).format(prescriptionDate)
   }
 
   override fun renderPatientInformation(patientProfile: PatientProfile) {
-    patientAddressTextView.text = patientProfile.address.completeAddress
+    patientAddress = patientProfile.address.completeAddress
     val ageValue = patientProfile.patient.ageDetails.estimateAge(userClock)
     val patientGender = patientProfile.patient.gender
-    patientNameTextView.text = requireContext().getString(
+    patientNameGenderAge = requireContext().getString(
         R.string.screen_teleconsult_share_prescription_patient_details,
         patientProfile.patient.fullName,
         requireContext().getString(patientGender.displayLetterRes),
@@ -268,12 +228,11 @@ class TeleconsultSharePrescriptionScreen :
   }
 
   override fun renderPatientMedicines(medicines: List<PrescribedDrug>) {
-    teleconsultSharePrescriptionMedicinesAdapter.submitList(
-        TeleconsultSharePrescriptionItem.from(
-            medicines = medicines,
-            defaultDuration = teleconsultMedicinesConfig.defaultDuration,
-            defaultFrequency = teleconsultMedicinesConfig.defaultFrequency
-        ))
+    this.medicines = TeleconsultSharePrescriptionItem.from(
+        medicines = medicines,
+        defaultDuration = teleconsultMedicinesConfig.defaultDuration,
+        defaultFrequency = teleconsultMedicinesConfig.defaultFrequency
+    )
   }
 
   override fun showImageSavedToast() {
@@ -284,41 +243,19 @@ class TeleconsultSharePrescriptionScreen :
   }
 
   override fun showDownloadProgress() {
-    downloadButton.setButtonState(InProgress)
+    isDownloadInProgress = true
   }
 
   override fun hideDownloadProgress() {
-    downloadButton.setButtonState(Enabled)
+    isDownloadInProgress = false
   }
 
   override fun showShareProgress() {
-    shareButton.setButtonState(InProgress)
+    isShareInProgress = true
   }
 
   override fun hideShareProgress() {
-    shareButton.setButtonState(Enabled)
-  }
-
-  private fun getScaledBitmap(width: Int, height: Int, view: View): Bitmap {
-    val targetWidth = 1500f
-    val sourceWidth = width.toFloat()
-    val scaleFactor = targetWidth / sourceWidth
-    val sourceHeight = height.toFloat()
-
-    val bitmapWidth = (sourceWidth * scaleFactor).toInt()
-    val bitmapHeight = (sourceHeight * scaleFactor).toInt()
-    val bitmap = createBitmap(bitmapWidth, bitmapHeight)
-    val canvas = Canvas(bitmap).apply {
-      drawColor(Color.WHITE)
-    }
-
-    val matrix = Matrix().apply {
-      postScale(scaleFactor, scaleFactor)
-    }
-
-    canvas.concat(matrix)
-    view.draw(canvas)
-    return bitmap
+    isShareInProgress = false
   }
 
   interface Injector {

@@ -85,7 +85,8 @@
           android:layout_height="wrap_content"
           android:layout_gravity="center_horizontal" />
 
-        <org.simple.clinic.home.patients.links.PatientsTabLinkView
+        <androidx.compose.ui.platform.ComposeView
+          android:id="@+id/patientsTabLinks"
           android:layout_width="match_parent"
           android:layout_height="wrap_content" />
 

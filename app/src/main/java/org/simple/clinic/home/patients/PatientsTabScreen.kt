@@ -41,6 +41,10 @@ import org.simple.clinic.drugstockreminders.enterdrugstock.EnterDrugStockScreen
 import org.simple.clinic.enterotp.EnterOtpScreen
 import org.simple.clinic.feature.Feature.NotifyAppUpdateAvailableV2
 import org.simple.clinic.feature.Features
+import org.simple.clinic.home.patients.links.PatientsTabLinkEffectHandler
+import org.simple.clinic.home.patients.links.PatientsTabLinkUiActions
+import org.simple.clinic.home.patients.links.PatientsTabLinkUiRenderer
+import org.simple.clinic.home.patients.links.compose.PatientsTabLinks
 import org.simple.clinic.instantsearch.InstantSearchScreenKey
 import org.simple.clinic.mobius.DeferredEventSource
 import org.simple.clinic.monthlyreports.list.MonthlyReportsScreen
@@ -49,8 +53,11 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.ScreenResultBus
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.businessid.Identifier
+import org.simple.clinic.patient.download.formatdialog.SelectLineListFormatDialog
 import org.simple.clinic.platform.crash.CrashReporter
 import org.simple.clinic.questionnaire.DrugStockReports
+import org.simple.clinic.questionnaire.MonthlyScreeningReports
+import org.simple.clinic.questionnaire.MonthlySuppliesReports
 import org.simple.clinic.scanid.OpenedFrom
 import org.simple.clinic.scanid.ScanSimpleIdScreenKey
 import org.simple.clinic.summary.OpenIntention
@@ -129,6 +136,30 @@ class PatientsTabScreen : BaseScreen<
   @SyncConfigType(Frequent)
   lateinit var frequentSyncConfig: SyncConfig
 
+  @Inject
+  lateinit var patientsTabLinkEffectHandlerFactory: PatientsTabLinkEffectHandler.Factory
+
+  @Inject
+  lateinit var patientsTabLinkUiRendererFactory: PatientsTabLinkUiRenderer.Factory
+
+  private val patientsTabLinkUiActions = object : PatientsTabLinkUiActions {
+    override fun openMonthlyScreeningReports() {
+      router.push(MonthlyReportsScreen.Key(MonthlyScreeningReports))
+    }
+
+    override fun openMonthlySuppliesReports() {
+      router.push(MonthlyReportsScreen.Key(MonthlySuppliesReports))
+    }
+
+    override fun openPatientLineListDownloadDialog() {
+      router.push(SelectLineListFormatDialog.Key())
+    }
+
+    override fun openDrugStockReports() {
+      router.push(MonthlyReportsScreen.Key(DrugStockReports))
+    }
+  }
+
   private val deferredEvents = DeferredEventSource<PatientsTabEvent>()
 
   @IdRes
@@ -160,6 +191,9 @@ class PatientsTabScreen : BaseScreen<
 
   private val syncIndicator
     get() = binding.syncIndicator
+
+  private val patientsTabLinks
+    get() = binding.patientsTabLinks
 
   private val illustrationLayout
     get() = binding.illustrationLayout
@@ -243,6 +277,20 @@ class PatientsTabScreen : BaseScreen<
               effectHandlerFactory = syncIndicatorEffectHandlerFactory,
               syncInterval = frequentSyncConfig.syncInterval,
               onShowErrorDialog = ::showSyncErrorDialog
+          )
+        }
+      }
+    }
+
+    patientsTabLinks.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          PatientsTabLinks(
+              effectHandlerFactory = patientsTabLinkEffectHandlerFactory,
+              uiRendererFactory = patientsTabLinkUiRendererFactory,
+              isPatientLineListEnabled = country.isoCountryCode == Country.INDIA,
+              uiActions = patientsTabLinkUiActions
           )
         }
       }

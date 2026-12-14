@@ -8,6 +8,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
@@ -16,6 +20,8 @@ import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.bloodsugar.BloodSugarUnitPreference
+import org.simple.clinic.bloodsugar.unitselection.compose.BloodSugarUnitSelectionView
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.DialogBloodsugarSelectionunitBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -31,8 +37,11 @@ class BloodSugarUnitSelectionDialog : BaseDialog<
     BloodSugarUnitSelectionEffect,
     BloodSugarUnitSelectionViewEffect>(), BloodSugarUnitSelectionUiActions {
 
-  private val bloodSugarUnitGroup
-    get() = binding.bloodSugarUnitGroup
+  companion object {
+    private const val KEY_SELECTED_UNIT = "org.simple.clinic.bloodsugar.unitselection.BloodSugarUnitSelectionDialog.KEY_SELECTED_UNIT"
+  }
+
+  private var selectedUnit by mutableStateOf<BloodSugarUnitPreference?>(null)
 
   private val hotEvents: PublishSubject<BloodSugarUnitSelectionEvent> = PublishSubject.create()
 
@@ -66,6 +75,18 @@ class BloodSugarUnitSelectionDialog : BaseDialog<
     context.injector<BloodSugarUnitSelectionDialogInjector>().inject(this)
   }
 
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    selectedUnit = savedInstanceState
+        ?.getString(KEY_SELECTED_UNIT)
+        ?.let(BloodSugarUnitPreference::valueOf)
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    selectedUnit?.let { outState.putString(KEY_SELECTED_UNIT, it.name) }
+  }
+
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
     return MaterialAlertDialogBuilder(requireContext())
         .setTitle(R.string.blood_sugar_unit_selection_choose)
@@ -76,14 +97,9 @@ class BloodSugarUnitSelectionDialog : BaseDialog<
   override fun onResume() {
     super.onResume()
     if (dialog != null) {
-      val radioIdToBloodSugarUnits = mapOf(
-          R.id.bloodSugarUnitMg to BloodSugarUnitPreference.Mg,
-          R.id.bloodSugarUnitMmol to BloodSugarUnitPreference.Mmol
-      )
       val alertDialog = (dialog as AlertDialog)
       alertDialog.getButton(BUTTON_POSITIVE).setOnClickListener {
-        val bloodSugarUnitSelectionValue = radioIdToBloodSugarUnits.getValue(bloodSugarUnitGroup.checkedRadioButtonId)
-        hotEvents.onNext(DoneClicked(bloodSugarUnitSelectionValue))
+        selectedUnit?.let { hotEvents.onNext(DoneClicked(it)) }
       }
     }
   }
@@ -94,15 +110,28 @@ class BloodSugarUnitSelectionDialog : BaseDialog<
     return view
   }
 
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BloodSugarUnitSelectionView(
+              selectedUnit = selectedUnit,
+              onUnitSelected = { selectedUnit = it }
+          )
+        }
+      }
+    }
+  }
+
   override fun closeDialog() {
     router.pop()
   }
 
   override fun prefillBloodSugarUnitSelection(blodSugarUnitPreference: BloodSugarUnitPreference) {
-    when (blodSugarUnitPreference) {
-      BloodSugarUnitPreference.Mg -> bloodSugarUnitGroup.check(R.id.bloodSugarUnitMg)
-      BloodSugarUnitPreference.Mmol -> bloodSugarUnitGroup.check(R.id.bloodSugarUnitMmol)
-    }
+    selectedUnit = blodSugarUnitPreference
   }
 
   interface BloodSugarUnitSelectionDialogInjector {

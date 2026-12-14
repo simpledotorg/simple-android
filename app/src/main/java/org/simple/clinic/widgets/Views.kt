@@ -120,12 +120,6 @@ fun View.setHorizontalPadding(@DimenRes paddingRes: Int) {
   setPaddingRelative(padding, paddingTop, padding, paddingBottom)
 }
 
-fun View.setTopMarginRes(@DimenRes topMarginRes: Int) {
-  val marginLayoutParams = layoutParams as ViewGroup.MarginLayoutParams
-  marginLayoutParams.topMargin = resources.getDimensionPixelSize(topMarginRes)
-  layoutParams = marginLayoutParams
-}
-
 fun View.setBottomMarginRes(@DimenRes bottomMarginRes: Int) {
   val marginLayoutParams = layoutParams as ViewGroup.MarginLayoutParams
   marginLayoutParams.bottomMargin = resources.getDimensionPixelSize(bottomMarginRes)

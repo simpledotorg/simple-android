@@ -5,15 +5,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.checkedChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.github.inflationx.viewpump.ViewPumpContextWrapper
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ClinicApp
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.SheetMedicineFrequencyBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.di.InjectorProviderContextWrapper
 import org.simple.clinic.drugs.search.DrugFrequency
 import org.simple.clinic.drugs.selection.custom.drugfrequency.country.DrugFrequencyLabel
@@ -23,6 +26,8 @@ import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency.BD
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency.OD
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency.QDS
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency.TDS
+import org.simple.clinic.teleconsultlog.medicinefrequency.compose.MedicineFrequencyOption
+import org.simple.clinic.teleconsultlog.medicinefrequency.compose.MedicineFrequencySheetView
 import org.simple.clinic.teleconsultlog.medicinefrequency.di.MedicineFrequencyComponent
 import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.util.withLocale
@@ -33,29 +38,6 @@ import java.util.UUID
 import javax.inject.Inject
 
 class MedicineFrequencySheet : BottomSheetActivity(), MedicineFrequencySheetUiActions {
-
-  private lateinit var binding: SheetMedicineFrequencyBinding
-
-  private val medicineFrequencyRadioGroup
-    get() = binding.medicineFrequencyRadioGroup
-
-  private val medicineFrequencyTitleTextView
-    get() = binding.medicineFrequencyTitleTextView
-
-  private val saveMedicineFrequencyButton
-    get() = binding.saveMedicineFrequencyButton
-
-  private val medicineFrequencyOdRadioButton
-    get() = binding.medicineFrequencyOdRadioButton
-
-  private val medicineFrequencyBdRadioButton
-    get() = binding.medicineFrequencyBdRadioButton
-
-  private val medicineFrequencyTdsRadioButton
-    get() = binding.medicineFrequencyTdsRadioButton
-
-  private val medicineFrequencyQdsRadioButton
-    get() = binding.medicineFrequencyQdsRadioButton
 
   @Inject
   lateinit var locale: Locale
@@ -71,12 +53,9 @@ class MedicineFrequencySheet : BottomSheetActivity(), MedicineFrequencySheetUiAc
 
   private lateinit var component: MedicineFrequencyComponent
 
-  private val radioIdToMedicineFrequency = mapOf(
-      R.id.medicineFrequencyOdRadioButton to OD,
-      R.id.medicineFrequencyBdRadioButton to BD,
-      R.id.medicineFrequencyTdsRadioButton to TDS,
-      R.id.medicineFrequencyQdsRadioButton to QDS
-  )
+  private val composeUiEvents = PublishSubject.create<MedicineFrequencyEvent>()
+
+  private var selectedFrequency by mutableStateOf<MedicineFrequency?>(null)
 
   companion object {
     private const val MEDICINE_FREQUENCY = "medicineFrequency"
@@ -108,11 +87,7 @@ class MedicineFrequencySheet : BottomSheetActivity(), MedicineFrequencySheetUiAc
   }
 
   private val events by unsafeLazy {
-    Observable
-        .merge(
-            saveClicks(),
-            medicineFrequencyChanges()
-        )
+    composeUiEvents
         .compose(ReportAnalyticsEvents())
   }
 
@@ -128,50 +103,55 @@ class MedicineFrequencySheet : BottomSheetActivity(), MedicineFrequencySheetUiAc
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    binding = SheetMedicineFrequencyBinding.inflate(layoutInflater)
-    setContentView(binding.root)
-    medicineFrequencyTitleTextView.text = getString(R.string.drug_duration_title, medicineFrequencyExtra.name, medicineFrequencyExtra.dosage)
-    setDrugFrequencyLabels()
+    val title = getString(R.string.drug_duration_title, medicineFrequencyExtra.name, medicineFrequencyExtra.dosage)
+    val options = drugFrequencyOptions()
 
+    val composeView = ComposeView(this).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          MedicineFrequencySheetView(
+              title = title,
+              options = options,
+              selectedFrequency = selectedFrequency,
+              onFrequencySelected = ::checkMedicineFrequency,
+              onSaveClick = { composeUiEvents.onNext(SaveMedicineFrequencyClicked) }
+          )
+        }
+      }
+    }
+    setContentView(composeView)
   }
 
-  private fun setDrugFrequencyLabels() {
+  private fun drugFrequencyOptions(): List<MedicineFrequencyOption> {
     val medicineFrequencyToLabelMap = drugFrequencyToLabelMap
         .mapKeys { (drugFrequency, _) ->
           MedicineFrequency.fromDrugFrequency(drugFrequency)
         }
 
-    medicineFrequencyOdRadioButton.text = medicineFrequencyToLabelMap[OD]!!.label
-    medicineFrequencyBdRadioButton.text = medicineFrequencyToLabelMap[BD]!!.label
-    medicineFrequencyTdsRadioButton.text = medicineFrequencyToLabelMap[TDS]!!.label
-    medicineFrequencyQdsRadioButton.text = medicineFrequencyToLabelMap[QDS]!!.label
+    return listOf(OD, BD, TDS, QDS).map { medicineFrequency ->
+      MedicineFrequencyOption(
+          medicineFrequency = medicineFrequency,
+          label = medicineFrequencyToLabelMap[medicineFrequency]!!.label
+      )
+    }
   }
 
-  private fun medicineFrequencyChanges(): Observable<MedicineFrequencyChanged> {
-    return medicineFrequencyRadioGroup
-        .checkedChanges()
-        .filter { it != -1 }
-        .map { checkedId ->
-          val medicineFrequency = radioIdToMedicineFrequency.getValue(checkedId)
-          MedicineFrequencyChanged(medicineFrequency)
-        }
-  }
+  private fun checkMedicineFrequency(medicineFrequency: MedicineFrequency?) {
+    if (medicineFrequency == selectedFrequency) return
 
-  private fun saveClicks(): Observable<MedicineFrequencyEvent> {
-    return saveMedicineFrequencyButton
-        .clicks()
-        .map { SaveMedicineFrequencyClicked }
+    selectedFrequency = medicineFrequency
+    if (medicineFrequency != null) {
+      composeUiEvents.onNext(MedicineFrequencyChanged(medicineFrequency))
+    }
   }
 
   override fun setMedicineFrequency(medicineFrequency: MedicineFrequency) {
-    val id = when (medicineFrequency) {
-      OD -> R.id.medicineFrequencyOdRadioButton
-      BD -> R.id.medicineFrequencyBdRadioButton
-      TDS -> R.id.medicineFrequencyTdsRadioButton
-      QDS -> R.id.medicineFrequencyQdsRadioButton
-      is MedicineFrequency.Unknown -> -1 // Don't check any radio button
+    val frequencyToCheck = when (medicineFrequency) {
+      OD, BD, TDS, QDS -> medicineFrequency
+      is MedicineFrequency.Unknown -> null
     }
-    medicineFrequencyRadioGroup.check(id)
+    checkMedicineFrequency(frequencyToCheck)
   }
 
   override fun saveMedicineFrequency(medicineFrequency: MedicineFrequency) {

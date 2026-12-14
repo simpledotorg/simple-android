@@ -613,10 +613,6 @@
   <string name="screen_teleconsult_success_no">இல்லை</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">தொலைத்தொடர்பு ஆலோசனை பதிவு செய்யப்பட்டது</string>
   <string name="screen_teleconsult_success_patient_information">%1$s, %2$s, %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">சேமி</string>
 
   <!-- Teleconsult Record Screen -->

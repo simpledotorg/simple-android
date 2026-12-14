@@ -209,35 +209,12 @@
     </item>
   </style>
 
-  <style name="Widget.Simple.TextField.Large.MeasurementInput.Date">
-    <item name="android:minWidth">64dp</item>
-    <item name="android:minEms">1</item>
-  </style>
-
-  <style name="Widget.Simple.TextField.Layout.Large.MeasurementInput.Date">
-    <item name="materialThemeOverlay">
-      @style/ThemeOverlay.Simple.TextField.Large.MeasurementInput.Date
-    </item>
-  </style>
-
   <style name="Widget.Simple.MeasurementInputSeparator" parent="android:Widget">
     <item name="android:layout_marginStart">@dimen/spacing_8</item>
     <item name="android:layout_marginEnd">@dimen/spacing_8</item>
     <item name="android:textAppearance">?attr/textAppearanceHeadline3</item>
     <item name="android:textColor">@color/color_on_surface_34</item>
     <item name="android:text">/</item>
-  </style>
-
-  <style name="Widget.Simple.Button.UnitPreference">
-    <item name="iconGravity">textEnd</item>
-    <item name="iconSize">@dimen/spacing_16</item>
-    <item name="iconPadding">@dimen/spacing_4</item>
-    <item name="android:textAppearance">?attr/textAppearanceBody2</item>
-    <item name="android:textColor">?attr/colorOnPrimary</item>
-    <item name="android:minHeight">@dimen/spacing_32</item>
-    <item name="cornerRadius">@null</item>
-    <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Simple.UnitPreferenceButton
-    </item>
   </style>
 
   <style name="Widget.Simple.TextField.Large.DateInput">

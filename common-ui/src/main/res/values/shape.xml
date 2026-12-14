@@ -9,11 +9,6 @@
     <item name="cornerSizeBottomRight">@dimen/spacing_0</item>
   </style>
 
-  <style name="ShapeAppearanceOverlay.Simple.UnitPreferenceButton" parent="">
-    <item name="cornerFamily">rounded</item>
-    <item name="cornerSize">50%</item>
-  </style>
-
   <style name="ShapeAppearanceOverlay.Simple.BottomSheet" parent="">
     <item name="cornerFamily">rounded</item>
     <item name="cornerSizeTopLeft">@dimen/spacing_4</item>

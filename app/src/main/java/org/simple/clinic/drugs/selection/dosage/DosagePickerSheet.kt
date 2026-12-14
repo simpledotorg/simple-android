@@ -4,16 +4,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.github.inflationx.viewpump.ViewPumpContextWrapper
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ClinicApp
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.PrescribedDrugWithDosageListItemBinding
-import org.simple.clinic.databinding.SheetDosagePickerBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.di.InjectorProviderContextWrapper
+import org.simple.clinic.drugs.selection.dosage.compose.DosagePickerSheetView
 import org.simple.clinic.drugs.selection.dosage.di.DosagePickerSheetComponent
 import org.simple.clinic.feature.Features
 import org.simple.clinic.mobius.MobiusDelegate
@@ -21,11 +25,8 @@ import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.util.withLocale
 import org.simple.clinic.util.wrap
 import org.simple.clinic.widgets.BottomSheetActivity
-import org.simple.clinic.widgets.DividerItemDecorator
-import org.simple.clinic.widgets.ItemAdapter
 import org.simple.clinic.widgets.ScreenCreated
 import org.simple.clinic.widgets.UiEvent
-import org.simple.clinic.widgets.dp
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -43,21 +44,15 @@ class DosagePickerSheet : BottomSheetActivity(), DosagePickerUi, DosagePickerUiA
 
   private lateinit var component: DosagePickerSheetComponent
 
-  private val dosageAdapter = ItemAdapter(
-      diffCallback = DosageDiffer(),
-      bindings = mapOf(
-          R.layout.prescribed_drug_with_dosage_list_item to { layoutInflater, parent ->
-            PrescribedDrugWithDosageListItemBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private val composeUiEvents = PublishSubject.create<DosagePickerEvent>()
+
+  private var dosages by mutableStateOf<List<DosageListItem>>(emptyList())
 
   private val events by unsafeLazy {
     Observable
         .merge(
             sheetCreates(),
-            dosageClicks(),
-            noneClicks()
+            composeUiEvents
         )
         .compose(ReportAnalyticsEvents())
   }
@@ -83,27 +78,26 @@ class DosagePickerSheet : BottomSheetActivity(), DosagePickerUi, DosagePickerUiA
     )
   }
 
-  private lateinit var binding: SheetDosagePickerBinding
-
-  private val recyclerView
-    get() = binding.recyclerView
-
-  private val drugNameTextView
-    get() = binding.drugNameTextView
-
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     delegate.onRestoreInstanceState(savedInstanceState)
 
-    binding = SheetDosagePickerBinding.inflate(layoutInflater)
-    setContentView(binding.root)
+    val drugName = intent.getStringExtra(KEY_DRUG_NAME)
 
-    recyclerView.apply {
-      adapter = dosageAdapter
-      layoutManager = LinearLayoutManager(this@DosagePickerSheet)
-      addItemDecoration(DividerItemDecorator(this@DosagePickerSheet, 24.dp, 24.dp))
+    val composeView = ComposeView(this).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          DosagePickerSheetView(
+              drugName = drugName.toString(),
+              dosages = dosages,
+              onDosageClick = { composeUiEvents.onNext(DosageSelected(it)) },
+              onNoneClick = { composeUiEvents.onNext(NoneSelected) }
+          )
+        }
+      }
     }
-    displayDrugName()
+    setContentView(composeView)
   }
 
   override fun attachBaseContext(baseContext: Context) {
@@ -148,27 +142,8 @@ class DosagePickerSheet : BottomSheetActivity(), DosagePickerUi, DosagePickerUiA
     return Observable.just(ScreenCreated)
   }
 
-  private fun noneClicks(): Observable<DosagePickerEvent> {
-    return dosageAdapter
-        .itemEvents
-        .ofType<DosageListItem.Event.NoneClicked>()
-        .map { NoneSelected }
-  }
-
-  private fun dosageClicks(): Observable<DosagePickerEvent> {
-    return dosageAdapter
-        .itemEvents
-        .ofType<DosageListItem.Event.DosageClicked>()
-        .map { DosageSelected(it.protocolDrug) }
-  }
-
-  private fun displayDrugName() {
-    val drugName = intent.getStringExtra(KEY_DRUG_NAME)
-    drugNameTextView.text = getString(R.string.prescribed_drug_with_dosages_sheet_drug_name, drugName)
-  }
-
   override fun populateDosageList(list: List<DosageListItem>) {
-    dosageAdapter.submitList(list)
+    dosages = list
   }
 
   override fun close() {

@@ -33,7 +33,6 @@ import org.simple.clinic.enterotp.EnterOtpScreen
 import org.simple.clinic.facility.alertchange.AlertFacilityChangeSheet
 import org.simple.clinic.facility.change.FacilityChangeScreen
 import org.simple.clinic.facility.change.confirm.ConfirmFacilityChangeSheet
-import org.simple.clinic.facilitypicker.FacilityPickerView
 import org.simple.clinic.forgotpin.confirmpin.ForgotPinConfirmPinScreen
 import org.simple.clinic.forgotpin.createnewpin.ForgotPinCreateNewPinScreen
 import org.simple.clinic.home.HomeScreen
@@ -110,7 +109,6 @@ interface TheActivityComponent :
     RecentPatientsView.Injector,
     AssignedFacilityView.Injector,
     RecentPatientsScreen.Injector,
-    FacilityPickerView.Injector,
     ForgotPinCreateNewPinScreen.Injector,
     OverdueScreen.Injector,
     ForgotPinConfirmPinScreen.Injector,

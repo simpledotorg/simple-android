@@ -33,11 +33,14 @@ import io.reactivex.ObservableTransformer
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.disposables.Disposable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.rxkotlin.ofType
 import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.appconfig.Country
+import org.simple.clinic.bp.entry.BloodPressureEntrySheet
+import org.simple.clinic.bp.history.BloodPressureHistoryScreen
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.ContactPatientBottomSheet
 import org.simple.clinic.cvdrisk.StatinInfo
@@ -47,6 +50,7 @@ import org.simple.clinic.drugs.selection.PrescribedDrugsScreenKey
 import org.simple.clinic.editpatient.EditPatientScreen
 import org.simple.clinic.facility.Facility
 import org.simple.clinic.facility.alertchange.AlertFacilityChangeSheet
+import org.simple.clinic.facility.alertchange.Continuation.ContinueToActivity
 import org.simple.clinic.facility.alertchange.Continuation.ContinueToScreen
 import org.simple.clinic.facility.alertchange.Continuation.ContinueToScreenExpectingResult
 import org.simple.clinic.feature.Feature
@@ -60,8 +64,10 @@ import org.simple.clinic.medicalhistory.SelectHypertensionDiagnosisRequiredError
 import org.simple.clinic.medicalhistory.ui.BMIContainer
 import org.simple.clinic.mobius.DeferredEventSource
 import org.simple.clinic.mobius.ViewRenderer
+import org.simple.clinic.navigation.v2.ActivityResult
 import org.simple.clinic.navigation.v2.HandlesBack
 import org.simple.clinic.navigation.v2.Router
+import org.simple.clinic.navigation.v2.ScreenResultBus
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.businessid.Identifier
@@ -75,6 +81,12 @@ import org.simple.clinic.scheduleappointment.facilityselection.FacilitySelection
 import org.simple.clinic.summary.addcholesterol.CholesterolEntrySheet
 import org.simple.clinic.summary.addphone.AddPhoneNumberDialog
 import org.simple.clinic.summary.assignedfacility.AssignedFacilityEffectHandler
+import org.simple.clinic.summary.bloodpressures.BloodPressureSummaryViewConfig
+import org.simple.clinic.summary.bloodpressures.BloodPressureSummaryViewEffectHandler
+import org.simple.clinic.summary.bloodpressures.BloodPressureSummaryViewEvent
+import org.simple.clinic.summary.bloodpressures.BloodPressureSummaryViewUiActions
+import org.simple.clinic.summary.bloodpressures.compose.BloodPressureSummaryCard
+import org.simple.clinic.summary.bloodpressures.compose.BloodPressureSummaryState
 import org.simple.clinic.summary.assignedfacility.AssignedFacilityEvent
 import org.simple.clinic.summary.assignedfacility.AssignedFacilitySelected
 import org.simple.clinic.summary.assignedfacility.compose.AssignedFacilityCard
@@ -100,6 +112,8 @@ import org.simple.clinic.summary.ui.PatientSummaryToolbar
 import org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog
 import org.simple.clinic.teleconsultlog.teleconsultrecord.screen.TeleconsultRecordScreenKey
 import org.simple.clinic.util.UserClock
+import org.simple.clinic.util.UtcClock
+import org.simple.clinic.util.extractSuccessful
 import org.simple.clinic.util.applyInsetsBottomPadding
 import org.simple.clinic.util.messagesender.WhatsAppMessageSender
 import org.simple.clinic.util.setFragmentResultListener
@@ -138,8 +152,8 @@ class PatientSummaryScreen :
   private val drugSummaryComposeView
     get() = binding.drugSummaryComposeView
 
-  private val bloodPressureSummaryView
-    get() = binding.bloodPressureSummaryView
+  private val bloodPressureSummaryComposeView
+    get() = binding.bloodPressureSummaryComposeView
 
   private val bloodSugarSummaryView
     get() = binding.bloodSugarSummaryView
@@ -226,13 +240,64 @@ class PatientSummaryScreen :
   @Inject
   lateinit var medicalHistorySummaryEffectHandler: MedicalHistorySummaryEffectHandler
 
+  @Inject
+  lateinit var bloodPressureSummaryEffectHandlerFactory: BloodPressureSummaryViewEffectHandler.Factory
+
+  @Inject
+  lateinit var bloodPressureSummaryConfig: BloodPressureSummaryViewConfig
+
+  @Inject
+  lateinit var patientSummaryConfig: PatientSummaryConfig
+
+  @Inject
+  lateinit var screenResults: ScreenResultBus
+
+  @Inject
+  lateinit var utcClock: UtcClock
+
+  @Inject
+  @Named("time_for_measurement_history")
+  lateinit var measurementTimeFormatter: DateTimeFormatter
+
   private val assignedFacilityEvents = PublishSubject.create<AssignedFacilityEvent>()
   private val nextAppointmentEvents = PublishSubject.create<NextAppointmentEvent>()
   private val drugSummaryEvents = PublishSubject.create<DrugSummaryEvent>()
   private val medicalHistorySummaryEvents = PublishSubject.create<MedicalHistorySummaryEvent>()
+  private val bloodPressureSummaryEvents = PublishSubject.create<BloodPressureSummaryViewEvent>()
   private val assignedFacilityModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val drugSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val medicalHistorySummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+  private val bloodPressureSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+
+  private val bloodPressureSummaryState by unsafeLazy {
+    BloodPressureSummaryState(
+        bpEditableDuration = patientSummaryConfig.bpEditableDuration,
+        utcClock = utcClock,
+        userClock = userClock,
+        dateFormatter = dateFormatter,
+        timeFormatter = measurementTimeFormatter,
+        country = country
+    )
+  }
+
+  private val bloodPressureSummaryUiActions = object : BloodPressureSummaryViewUiActions {
+    override fun openBloodPressureEntrySheet(patientUuid: UUID, currentFacility: Facility) {
+      val bpEntrySheetIntent = BloodPressureEntrySheet.intentForNewBp(requireContext(), patientUuid)
+      router.push(AlertFacilityChangeSheet.Key(
+          currentFacilityName = currentFacility.name,
+          continuation = ContinueToActivity(bpEntrySheetIntent, SUMMARY_REQCODE_BP_ENTRY)
+      ))
+    }
+
+    override fun openBloodPressureUpdateSheet(bpUuid: UUID) {
+      val intent = BloodPressureEntrySheet.intentForUpdateBp(requireContext(), bpUuid)
+      activity.startActivity(intent)
+    }
+
+    override fun showBloodPressureHistoryScreen(patientUuid: UUID) {
+      router.push(BloodPressureHistoryScreen.Key(patientUuid))
+    }
+  }
 
   private val drugSummaryUiActions = object : DrugSummaryUiActions {
     override fun showUpdatePrescribedDrugsScreen(patientUuid: UUID, currentFacility: Facility) {
@@ -429,6 +494,23 @@ class PatientSummaryScreen :
       }
     }
 
+    bloodPressureSummaryComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BloodPressureSummaryCard(
+              patientUuid = screenKey.patientUuid,
+              state = bloodPressureSummaryState,
+              config = bloodPressureSummaryConfig,
+              effectHandlerFactory = bloodPressureSummaryEffectHandlerFactory,
+              events = bloodPressureSummaryEvents,
+              uiActions = bloodPressureSummaryUiActions,
+              onModelUpdate = bloodPressureSummaryModelUpdates::onNext
+          )
+        }
+      }
+    }
+
     nextAppointmentComposeView.apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
@@ -549,12 +631,12 @@ class PatientSummaryScreen :
     val modelUpdates: List<Observable<PatientSummaryChildModel>> =
         listOf(
             this,
-            bloodPressureSummaryView,
             bloodSugarSummaryView
         ).map(::createSummaryChildModelStream) +
             assignedFacilityModelUpdates +
             drugSummaryModelUpdates +
-            medicalHistorySummaryModelUpdates
+            medicalHistorySummaryModelUpdates +
+            bloodPressureSummaryModelUpdates
 
     return Observable
         .combineLatest(modelUpdates) { models -> models.map { it as PatientSummaryChildModel } }
@@ -611,11 +693,13 @@ class PatientSummaryScreen :
   }
 
   private fun bloodPressureSaves(): Observable<PatientSummaryBloodPressureSaved> {
-    return Observable.create { emitter ->
-      bloodPressureSummaryView.bpRecorded = { emitter.onNext(PatientSummaryBloodPressureSaved) }
-
-      emitter.setCancellable { bloodPressureSummaryView.bpRecorded = null }
-    }
+    return screenResults
+        .streamResults()
+        .ofType<ActivityResult>()
+        .extractSuccessful(SUMMARY_REQCODE_BP_ENTRY) { intent ->
+          BloodPressureEntrySheet.wasBloodPressureSaved(intent)
+        }
+        .map { PatientSummaryBloodPressureSaved }
   }
 
   @SuppressLint("SetTextI18n")

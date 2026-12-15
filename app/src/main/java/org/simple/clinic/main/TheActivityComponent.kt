@@ -69,7 +69,6 @@ import org.simple.clinic.settings.changelanguage.ChangeLanguageScreen
 import org.simple.clinic.summary.PatientSummaryScreen
 import org.simple.clinic.summary.addcholesterol.CholesterolEntrySheet
 import org.simple.clinic.summary.addphone.AddPhoneNumberDialog
-import org.simple.clinic.summary.bloodpressures.ui.BloodPressureSummaryViewInjector
 import org.simple.clinic.summary.bloodsugar.ui.BloodSugarSummaryViewInjector
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet
 import org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog
@@ -85,7 +84,6 @@ interface TheActivityComponent :
     OnboardingScreen.Injector,
     BloodSugarSummaryViewInjector,
     BloodPressureHistoryScreen.Injector,
-    BloodPressureSummaryViewInjector,
     BloodSugarHistoryScreen.Injector,
     AccessDeniedScreenInjector,
     EnterOtpScreen.Injector,

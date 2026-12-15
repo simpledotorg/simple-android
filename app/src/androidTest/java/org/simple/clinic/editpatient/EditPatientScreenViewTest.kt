@@ -24,23 +24,23 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.editpatient.compose.EDIT_PATIENT_ADD_BP_PASSPORT_TEST_TAG
 import org.simple.clinic.editpatient.compose.EDIT_PATIENT_ADD_SHR_ID_TEST_TAG
 import org.simple.clinic.editpatient.compose.EDIT_PATIENT_BACK_TEST_TAG
-import org.simple.clinic.editpatient.compose.EDIT_PATIENT_DATE_OF_BIRTH_AND_AGE_SEPARATOR_TEST_TAG
-import org.simple.clinic.editpatient.compose.EDIT_PATIENT_DATE_OF_BIRTH_TEST_TAG
 import org.simple.clinic.editpatient.compose.EDIT_PATIENT_DELETE_TEST_TAG
-import org.simple.clinic.editpatient.compose.EDIT_PATIENT_FULL_NAME_TEST_TAG
 import org.simple.clinic.editpatient.compose.EDIT_PATIENT_REMOVE_SHR_ID_TEST_TAG
 import org.simple.clinic.editpatient.compose.EDIT_PATIENT_SAVE_PROGRESS_TEST_TAG
 import org.simple.clinic.editpatient.compose.EDIT_PATIENT_SAVE_TEST_TAG
-import org.simple.clinic.editpatient.compose.EDIT_PATIENT_ZONE_TEST_TAG
 import org.simple.clinic.editpatient.compose.EditPatientBpPassport
-import org.simple.clinic.editpatient.compose.EditPatientFieldErrors
 import org.simple.clinic.editpatient.compose.EditPatientFieldLabels
-import org.simple.clinic.editpatient.compose.EditPatientFieldVisibility
 import org.simple.clinic.editpatient.compose.EditPatientScreenView
 import org.simple.clinic.editpatient.compose.EditPatientShrId
-import org.simple.clinic.editpatient.compose.EditPatientTextFields
-import org.simple.clinic.editpatient.compose.editPatientGenderTestTag
 import org.simple.clinic.patient.Gender
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_DATE_OF_BIRTH_AND_AGE_SEPARATOR_TEST_TAG
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_DATE_OF_BIRTH_TEST_TAG
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_FULL_NAME_TEST_TAG
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_ZONE_TEST_TAG
+import org.simple.clinic.patient.form.compose.PatientFormFieldErrors
+import org.simple.clinic.patient.form.compose.PatientFormFieldVisibility
+import org.simple.clinic.patient.form.compose.PatientFormTextFields
+import org.simple.clinic.patient.form.compose.patientFormGenderTestTag
 
 class EditPatientScreenViewTest {
 
@@ -49,11 +49,11 @@ class EditPatientScreenViewTest {
 
   @Test
   fun theFormFieldsShouldBeShown() {
-    setContent(textFields = EditPatientTextFields(fullName = TextFieldValue("Anish Acharya")))
+    setContent(textFields = PatientFormTextFields(fullName = TextFieldValue("Anish Acharya")))
 
-    composeRule.onNodeWithTag(EDIT_PATIENT_FULL_NAME_TEST_TAG).assertTextContains("Anish Acharya")
-    composeRule.onNodeWithTag(EDIT_PATIENT_DATE_OF_BIRTH_AND_AGE_SEPARATOR_TEST_TAG).assertIsDisplayed()
-    composeRule.onNodeWithTag(EDIT_PATIENT_ZONE_TEST_TAG).assertDoesNotExist()
+    composeRule.onNodeWithTag(PATIENT_FORM_FULL_NAME_TEST_TAG).assertTextContains("Anish Acharya")
+    composeRule.onNodeWithTag(PATIENT_FORM_DATE_OF_BIRTH_AND_AGE_SEPARATOR_TEST_TAG).assertIsDisplayed()
+    composeRule.onNodeWithTag(PATIENT_FORM_ZONE_TEST_TAG).assertDoesNotExist()
   }
 
   @Test
@@ -61,7 +61,7 @@ class EditPatientScreenViewTest {
     val changes = mutableListOf<String>()
     setContent(onFullNameChange = { changes.add(it.text) })
 
-    composeRule.onNodeWithTag(EDIT_PATIENT_FULL_NAME_TEST_TAG).performTextInput("Anish")
+    composeRule.onNodeWithTag(PATIENT_FORM_FULL_NAME_TEST_TAG).performTextInput("Anish")
 
     assertThat(changes).contains("Anish")
   }
@@ -72,13 +72,13 @@ class EditPatientScreenViewTest {
     composeRule.setContent {
       SimpleTheme {
         EditPatientScreenViewForTest(
-            textFields = EditPatientTextFields(dateOfBirth = dateOfBirth),
+            textFields = PatientFormTextFields(dateOfBirth = dateOfBirth),
             onDateOfBirthChange = { dateOfBirth = it }
         )
       }
     }
 
-    composeRule.onNodeWithTag(EDIT_PATIENT_DATE_OF_BIRTH_TEST_TAG).performTextInput("01011990")
+    composeRule.onNodeWithTag(PATIENT_FORM_DATE_OF_BIRTH_TEST_TAG).performTextInput("01011990")
 
     assertThat(dateOfBirth.text).isEqualTo("01/01/1990")
   }
@@ -86,7 +86,7 @@ class EditPatientScreenViewTest {
   @Test
   fun theValidationErrorsShouldBeShown() {
     val error = composeRule.activity.getString(R.string.patientedit_error_empty_fullname)
-    setContent(errors = EditPatientFieldErrors(fullName = error))
+    setContent(errors = PatientFormFieldErrors(fullName = error))
 
     composeRule.onNodeWithText(error).assertIsDisplayed()
   }
@@ -96,11 +96,11 @@ class EditPatientScreenViewTest {
     val genderChanges = mutableListOf<Gender>()
     setContent(gender = Gender.Female, onGenderChange = { genderChanges.add(it) })
 
-    composeRule.onNodeWithTag(editPatientGenderTestTag(Gender.Female)).performScrollTo().assertIsSelected()
-    composeRule.onNodeWithTag(editPatientGenderTestTag(Gender.Male)).assertIsNotSelected()
+    composeRule.onNodeWithTag(patientFormGenderTestTag(Gender.Female)).performScrollTo().assertIsSelected()
+    composeRule.onNodeWithTag(patientFormGenderTestTag(Gender.Male)).assertIsNotSelected()
 
-    composeRule.onNodeWithTag(editPatientGenderTestTag(Gender.Female)).performClick()
-    composeRule.onNodeWithTag(editPatientGenderTestTag(Gender.Male)).performClick()
+    composeRule.onNodeWithTag(patientFormGenderTestTag(Gender.Female)).performClick()
+    composeRule.onNodeWithTag(patientFormGenderTestTag(Gender.Male)).performClick()
 
     assertThat(genderChanges).containsExactly(Gender.Male)
   }
@@ -160,8 +160,8 @@ class EditPatientScreenViewTest {
   }
 
   private fun setContent(
-      textFields: EditPatientTextFields = EditPatientTextFields(),
-      errors: EditPatientFieldErrors = EditPatientFieldErrors(),
+      textFields: PatientFormTextFields = PatientFormTextFields(),
+      errors: PatientFormFieldErrors = PatientFormFieldErrors(),
       gender: Gender? = null,
       bpPassports: List<EditPatientBpPassport> = emptyList(),
       shrId: EditPatientShrId = EditPatientShrId.Hidden,
@@ -199,8 +199,8 @@ class EditPatientScreenViewTest {
 
   @Composable
   private fun EditPatientScreenViewForTest(
-      textFields: EditPatientTextFields = EditPatientTextFields(),
-      errors: EditPatientFieldErrors = EditPatientFieldErrors(),
+      textFields: PatientFormTextFields = PatientFormTextFields(),
+      errors: PatientFormFieldErrors = PatientFormFieldErrors(),
       gender: Gender? = null,
       bpPassports: List<EditPatientBpPassport> = emptyList(),
       shrId: EditPatientShrId = EditPatientShrId.Hidden,
@@ -218,7 +218,7 @@ class EditPatientScreenViewTest {
     EditPatientScreenView(
         textFields = textFields,
         errors = errors,
-        visibility = EditPatientFieldVisibility(),
+        visibility = PatientFormFieldVisibility(),
         labels = EditPatientFieldLabels(),
         gender = gender,
         bpPassports = bpPassports,

@@ -39,14 +39,9 @@ import org.simple.clinic.editpatient.EditPatientValidationError.PhoneNumberEmpty
 import org.simple.clinic.editpatient.EditPatientValidationError.PhoneNumberLengthTooShort
 import org.simple.clinic.editpatient.EditPatientValidationError.StateEmpty
 import org.simple.clinic.editpatient.compose.EditPatientBpPassport
-import org.simple.clinic.editpatient.compose.EditPatientFieldErrors
 import org.simple.clinic.editpatient.compose.EditPatientFieldLabels
-import org.simple.clinic.editpatient.compose.EditPatientFieldVisibility
 import org.simple.clinic.editpatient.compose.EditPatientScreenView
 import org.simple.clinic.editpatient.compose.EditPatientShrId
-import org.simple.clinic.editpatient.compose.EditPatientTextFields
-import org.simple.clinic.editpatient.compose.formatDateOfBirthText
-import org.simple.clinic.editpatient.compose.withText
 import org.simple.clinic.editpatient.deletepatient.DeletePatientScreen
 import org.simple.clinic.feature.Feature.SharedHealthRecord
 import org.simple.clinic.feature.Features
@@ -78,6 +73,11 @@ import org.simple.clinic.patient.PatientAddress
 import org.simple.clinic.patient.PatientPhoneNumber
 import org.simple.clinic.patient.businessid.BusinessId
 import org.simple.clinic.patient.businessid.Identifier
+import org.simple.clinic.patient.form.compose.PatientFormFieldErrors
+import org.simple.clinic.patient.form.compose.PatientFormFieldVisibility
+import org.simple.clinic.patient.form.compose.PatientFormTextFields
+import org.simple.clinic.patient.form.compose.formatDateOfBirthText
+import org.simple.clinic.patient.form.compose.withText
 import org.simple.clinic.platform.crash.CrashReporter
 import org.simple.clinic.registration.phone.PhoneNumberValidator
 import org.simple.clinic.scanid.OpenedFrom
@@ -150,9 +150,9 @@ class EditPatientScreen : BaseScreen<
   private val removeShrIdClicks = PublishSubject.create<Unit>()
   private val dateOfBirthFocusChanges = PublishSubject.create<Boolean>()
 
-  private var textFields by mutableStateOf(EditPatientTextFields())
-  private var errors by mutableStateOf(EditPatientFieldErrors())
-  private var inputFieldsVisibility by mutableStateOf(EditPatientFieldVisibility())
+  private var textFields by mutableStateOf(PatientFormTextFields())
+  private var errors by mutableStateOf(PatientFormFieldErrors())
+  private var inputFieldsVisibility by mutableStateOf(PatientFormFieldVisibility())
   private var dateOfBirthAndAgeFieldsVisibility by mutableStateOf(BOTH_VISIBLE)
   private var labels by mutableStateOf(EditPatientFieldLabels())
   private var selectedGender by mutableStateOf<Gender?>(null)
@@ -300,7 +300,7 @@ class EditPatientScreen : BaseScreen<
     }
   }
 
-  private fun fieldVisibility(): EditPatientFieldVisibility {
+  private fun fieldVisibility(): PatientFormFieldVisibility {
     val visibility = inputFieldsVisibility
     val dateOfBirthAndAgeVisibility = dateOfBirthAndAgeFieldsVisibility
 

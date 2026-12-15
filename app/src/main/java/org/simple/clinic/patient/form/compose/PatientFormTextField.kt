@@ -1,4 +1,4 @@
-package org.simple.clinic.editpatient.compose
+package org.simple.clinic.patient.form.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -8,14 +8,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Divider
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
+import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.TextField
 import androidx.compose.material.TextFieldDefaults
@@ -27,16 +30,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import org.simple.clinic.R
@@ -45,7 +49,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 private const val VILLAGE_SUGGESTIONS_THRESHOLD = 2
 
 @Composable
-fun EditPatientTextField(
+fun PatientFormTextField(
     value: TextFieldValue,
     onValueChange: (TextFieldValue) -> Unit,
     label: String,
@@ -53,6 +57,7 @@ fun EditPatientTextField(
     testTag: String,
     keyboardOptions: KeyboardOptions,
     modifier: Modifier = Modifier,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     showClearButton: Boolean = true,
     onFocusChange: (Boolean) -> Unit = {},
 ) {
@@ -61,38 +66,59 @@ fun EditPatientTextField(
   val isError = !error.isNullOrBlank()
 
   Column(modifier = modifier.fillMaxWidth()) {
-    TextField(
-        modifier = Modifier
-            .fillMaxWidth()
-            .onFocusChanged { onFocusChange(it.isFocused) }
-            .testTag(testTag),
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(text = label, style = SimpleTheme.typography.material.body2) },
-        isError = isError,
-        singleLine = true,
-        textStyle = SimpleTheme.typography.material.body1,
-        colors = TextFieldDefaults.textFieldColors(
-            backgroundColor = Color.Transparent,
-            textColor = SimpleTheme.colors.material.onSurface,
-            trailingIconColor = SimpleTheme.colors.onSurface67,
-            errorTrailingIconColor = SimpleTheme.colors.onSurface67
-        ),
-        keyboardOptions = keyboardOptions,
-        interactionSource = interactionSource,
-        trailingIcon = if (showClearButton && isFocused && value.text.isNotEmpty()) {
-          {
-            IconButton(onClick = { onValueChange(TextFieldValue()) }) {
-              Icon(
-                  painter = painterResource(org.simple.clinic.common.R.drawable.ic_clear_circular_16dp),
-                  contentDescription = stringResource(com.google.android.material.R.string.clear_text_end_icon_content_description)
-              )
+    MaterialTheme(
+        typography = MaterialTheme.typography.copy(
+            subtitle1 = SimpleTheme.typography.material.body1,
+            caption = SimpleTheme.typography.material.body2
+        )
+    ) {
+      TextField(
+          modifier = Modifier
+              .fillMaxWidth()
+              .heightIn(min = 53.dp)
+              .onFocusChanged { onFocusChange(it.isFocused) }
+              .testTag(testTag),
+          value = value,
+          onValueChange = onValueChange,
+          label = { Text(text = label) },
+          isError = isError,
+          singleLine = true,
+          textStyle = SimpleTheme.typography.material.body1.copy(
+              lineHeight = TextUnit.Unspecified,
+              platformStyle = PlatformTextStyle(includeFontPadding = true)
+          ),
+          colors = TextFieldDefaults.textFieldColors(
+              backgroundColor = SimpleTheme.colors.material.surface,
+              textColor = SimpleTheme.colors.material.onSurface,
+              trailingIconColor = SimpleTheme.colors.onSurface67,
+              errorTrailingIconColor = SimpleTheme.colors.material.error
+          ),
+          keyboardOptions = keyboardOptions,
+          keyboardActions = keyboardActions,
+          interactionSource = interactionSource,
+          trailingIcon = when {
+            isError -> {
+              {
+                Icon(
+                    painter = painterResource(com.google.android.material.R.drawable.mtrl_ic_error),
+                    contentDescription = null
+                )
+              }
             }
+            showClearButton && isFocused && value.text.isNotEmpty() -> {
+              {
+                IconButton(onClick = { onValueChange(TextFieldValue()) }) {
+                  Icon(
+                      painter = painterResource(org.simple.clinic.common.R.drawable.ic_clear_circular_16dp),
+                      contentDescription = stringResource(com.google.android.material.R.string.clear_text_end_icon_content_description)
+                  )
+                }
+              }
+            }
+            else -> null
           }
-        } else {
-          null
-        }
-    )
+      )
+    }
 
     if (isError) {
       Text(
@@ -133,7 +159,7 @@ fun ColonyOrVillageTextField(
   val showSuggestions = isFocused && !isDropdownDismissed && filteredSuggestions.isNotEmpty()
 
   Box(modifier = modifier.onSizeChanged { fieldWidth = it.width }) {
-    EditPatientTextField(
+    PatientFormTextField(
         value = value,
         onValueChange = { newValue ->
           if (newValue.text != value.text) {
@@ -143,7 +169,7 @@ fun ColonyOrVillageTextField(
         },
         label = label,
         error = error,
-        testTag = EDIT_PATIENT_COLONY_OR_VILLAGE_TEST_TAG,
+        testTag = PATIENT_FORM_COLONY_OR_VILLAGE_TEST_TAG,
         keyboardOptions = keyboardOptions,
         onFocusChange = { isFocused = it }
     )
@@ -160,7 +186,7 @@ fun ColonyOrVillageTextField(
         DropdownMenuItem(
             modifier = Modifier
                 .defaultMinSize(minHeight = 48.dp)
-                .testTag(EDIT_PATIENT_VILLAGE_SUGGESTION_TEST_TAG),
+                .testTag(PATIENT_FORM_VILLAGE_SUGGESTION_TEST_TAG),
             contentPadding = PaddingValues(dimensionResource(R.dimen.spacing_12)),
             onClick = {
               isDropdownDismissed = true
@@ -187,9 +213,9 @@ fun ColonyOrVillageTextField(
 
 @Preview
 @Composable
-private fun EditPatientTextFieldPreview() {
+private fun PatientFormTextFieldPreview() {
   SimpleTheme {
-    EditPatientTextField(
+    PatientFormTextField(
         value = TextFieldValue("Anish Acharya"),
         onValueChange = {},
         label = stringResource(R.string.patientedit_full_name),
@@ -202,9 +228,9 @@ private fun EditPatientTextFieldPreview() {
 
 @Preview
 @Composable
-private fun EditPatientTextFieldWithErrorPreview() {
+private fun PatientFormTextFieldWithErrorPreview() {
   SimpleTheme {
-    EditPatientTextField(
+    PatientFormTextField(
         value = TextFieldValue(""),
         onValueChange = {},
         label = stringResource(R.string.patientedit_full_name),

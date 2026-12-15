@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Card
 import androidx.compose.material.Checkbox
 import androidx.compose.material.CheckboxDefaults
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.RadioButton
@@ -43,7 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.FilledButton
+import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultationType
@@ -214,29 +213,20 @@ fun TeleconsultRecordScreenView(
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
             .padding(dimensionResource(R.dimen.spacing_12))
     ) {
-      FilledButton(
+      ProgressFilledButton(
           modifier = Modifier
               .fillMaxWidth()
               .testTag(TELECONSULT_RECORD_DONE_TEST_TAG),
-          onClick = {
-            if (!isDoneInProgress) onDoneClick()
-          }
+          progressModifier = Modifier.testTag(TELECONSULT_RECORD_DONE_PROGRESS_TEST_TAG),
+          isInProgress = isDoneInProgress,
+          onClick = onDoneClick
       ) {
-        if (isDoneInProgress) {
-          CircularProgressIndicator(
-              modifier = Modifier
-                  .size(dimensionResource(R.dimen.spacing_24))
-                  .testTag(TELECONSULT_RECORD_DONE_PROGRESS_TEST_TAG),
-              color = SimpleTheme.colors.material.onPrimary
-          )
-        } else {
-          Icon(
-              painter = painterResource(R.drawable.ic_done_24dp),
-              contentDescription = null
-          )
-          Spacer(modifier = Modifier.size(dimensionResource(R.dimen.spacing_8)))
-          Text(text = stringResource(R.string.screen_teleconsult_record_done).uppercase())
-        }
+        Icon(
+            painter = painterResource(R.drawable.ic_done_24dp),
+            contentDescription = null
+        )
+        Spacer(modifier = Modifier.size(dimensionResource(R.dimen.spacing_8)))
+        Text(text = stringResource(R.string.screen_teleconsult_record_done).uppercase())
       }
     }
   }

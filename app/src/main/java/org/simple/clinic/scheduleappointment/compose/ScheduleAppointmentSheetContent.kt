@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -26,8 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.components.OutlinedButton
+import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
@@ -200,29 +199,37 @@ fun ScheduleAppointmentSheetContent(
       if (showDoneButton) {
         Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_16)))
 
-        ProgressButton(
+        ProgressFilledButton(
             modifier = Modifier
                 .weight(1f)
                 .testTag(SCHEDULE_APPOINTMENT_DONE_TEST_TAG),
-            text = stringResource(R.string.scheduleappointment_done),
+            progressModifier = Modifier.testTag(SCHEDULE_APPOINTMENT_DONE_PROGRESS_TEST_TAG),
             isInProgress = isDoneInProgress,
-            progressTestTag = SCHEDULE_APPOINTMENT_DONE_PROGRESS_TEST_TAG,
             onClick = onDoneClick
-        )
+        ) {
+          Text(
+              text = stringResource(R.string.scheduleappointment_done).uppercase(),
+              textAlign = TextAlign.Center
+          )
+        }
       }
 
       if (showNextButton) {
         Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_16)))
 
-        ProgressButton(
+        ProgressFilledButton(
             modifier = Modifier
                 .weight(1f)
                 .testTag(SCHEDULE_APPOINTMENT_NEXT_TEST_TAG),
-            text = stringResource(R.string.scheduleappointment_next),
+            progressModifier = Modifier.testTag(SCHEDULE_APPOINTMENT_NEXT_PROGRESS_TEST_TAG),
             isInProgress = isNextInProgress,
-            progressTestTag = SCHEDULE_APPOINTMENT_NEXT_PROGRESS_TEST_TAG,
             onClick = onNextClick
-        )
+        ) {
+          Text(
+              text = stringResource(R.string.scheduleappointment_next).uppercase(),
+              textAlign = TextAlign.Center
+          )
+        }
       }
     }
   }
@@ -249,36 +256,6 @@ private fun DateStepper(
           colorResource(R.color.color_on_surface_34)
         }
     )
-  }
-}
-
-@Composable
-private fun ProgressButton(
-    text: String,
-    isInProgress: Boolean,
-    progressTestTag: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-  FilledButton(
-      modifier = modifier,
-      onClick = {
-        if (!isInProgress) onClick()
-      }
-  ) {
-    if (isInProgress) {
-      CircularProgressIndicator(
-          modifier = Modifier
-              .size(dimensionResource(R.dimen.spacing_24))
-              .testTag(progressTestTag),
-          color = SimpleTheme.colors.material.onPrimary
-      )
-    } else {
-      Text(
-          text = text.uppercase(),
-          textAlign = TextAlign.Center
-      )
-    }
   }
 }
 

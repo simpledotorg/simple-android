@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -19,8 +17,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.components.OutlinedButton
+import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
 const val LINK_ID_PATIENT_NAME_TEST_TAG = "LINK_ID_PATIENT_NAME"
@@ -90,27 +88,18 @@ fun LinkIdWithPatientSheetContent(
 
       Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_16)))
 
-      FilledButton(
+      ProgressFilledButton(
           modifier = Modifier
               .weight(1f)
               .testTag(LINK_ID_ADD_TEST_TAG),
-          onClick = {
-            if (!isAddInProgress) onAddClick()
-          }
+          progressModifier = Modifier.testTag(LINK_ID_ADD_PROGRESS_TEST_TAG),
+          isInProgress = isAddInProgress,
+          onClick = onAddClick
       ) {
-        if (isAddInProgress) {
-          CircularProgressIndicator(
-              modifier = Modifier
-                  .size(dimensionResource(R.dimen.spacing_24))
-                  .testTag(LINK_ID_ADD_PROGRESS_TEST_TAG),
-              color = SimpleTheme.colors.material.onPrimary
-          )
-        } else {
-          Text(
-              text = stringResource(R.string.linkidwithpatient_button_yes).uppercase(),
-              textAlign = TextAlign.Center
-          )
-        }
+        Text(
+            text = stringResource(R.string.linkidwithpatient_button_yes).uppercase(),
+            textAlign = TextAlign.Center
+        )
       }
     }
   }

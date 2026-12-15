@@ -21,14 +21,12 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Icon
 import androidx.compose.material.LocalMinimumInteractiveComponentEnforcement
@@ -66,7 +64,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.FilledButton
+import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.patient.Gender
 import kotlin.math.roundToInt
@@ -526,24 +524,15 @@ fun PatientFormSaveButtonFrame(
           .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
           .padding(dimensionResource(R.dimen.spacing_12))
   ) {
-    FilledButton(
+    ProgressFilledButton(
         modifier = Modifier
             .fillMaxWidth()
             .testTag(buttonTestTag),
-        onClick = {
-          if (!isSaving) onSaveClick()
-        }
+        progressModifier = Modifier.testTag(progressTestTag),
+        isInProgress = isSaving,
+        onClick = onSaveClick
     ) {
-      if (isSaving) {
-        CircularProgressIndicator(
-            modifier = Modifier
-                .size(dimensionResource(R.dimen.spacing_24))
-                .testTag(progressTestTag),
-            color = SimpleTheme.colors.material.onPrimary
-        )
-      } else {
-        Text(text = text.uppercase())
-      }
+      Text(text = text.uppercase())
     }
   }
 }

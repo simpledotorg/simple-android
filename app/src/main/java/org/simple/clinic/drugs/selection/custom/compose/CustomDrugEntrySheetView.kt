@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,7 +41,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.FilledButton
+import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -134,24 +133,15 @@ fun CustomDrugEntrySheetView(
               .background(SimpleTheme.colors.material.primaryVariant)
               .padding(dimensionResource(R.dimen.spacing_12))
       ) {
-        FilledButton(
+        ProgressFilledButton(
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(CUSTOM_DRUG_ENTRY_SAVE_TEST_TAG),
-            onClick = {
-              if (!isSaveInProgress) onSaveClick()
-            }
+            progressModifier = Modifier.testTag(CUSTOM_DRUG_ENTRY_SAVE_PROGRESS_TEST_TAG),
+            isInProgress = isSaveInProgress,
+            onClick = onSaveClick
         ) {
-          if (isSaveInProgress) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .size(dimensionResource(R.dimen.spacing_24))
-                    .testTag(CUSTOM_DRUG_ENTRY_SAVE_PROGRESS_TEST_TAG),
-                color = SimpleTheme.colors.material.onPrimary
-            )
-          } else {
-            Text(text = saveButtonText.uppercase())
-          }
+          Text(text = saveButtonText.uppercase())
         }
       }
     }

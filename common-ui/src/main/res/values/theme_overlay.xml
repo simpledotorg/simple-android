@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-  <style name="ThemeOverlay.Simple.Green1Primary" parent="">
-    <item name="colorPrimary">@color/simple_green_500</item>
-  </style>
-
   <style name="ThemeOverlay.Simple.Red1Primary" parent="">
     <item name="colorPrimary">@color/simple_red_500</item>
   </style>
@@ -96,12 +92,6 @@
   <style name="ThemeOverlay.Simple.AppBarLayout" parent="">
     <item name="colorPrimary">?attr/colorToolbarPrimary</item>
     <item name="colorOnPrimary">@color/white</item>
-  </style>
-
-  <!-- Screen Specific Theme Overlays -->
-  <style name="ThemeOverlay.Simple.LogTeleconsultButtonFrame" parent="">
-    <item name="colorPrimary">@color/simple_green_500</item>
-    <item name="colorPrimaryVariant">@color/simple_green_100</item>
   </style>
 
 </resources>

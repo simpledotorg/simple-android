@@ -6,25 +6,29 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.jakewharton.rxbinding3.view.clicks
 import com.f2prateek.rx.preferences2.Preference
 import com.spotify.mobius.Init
 import com.spotify.mobius.Update
@@ -103,6 +107,7 @@ import org.simple.clinic.summary.assignedfacility.AssignedFacilityEvent
 import org.simple.clinic.summary.assignedfacility.AssignedFacilitySelected
 import org.simple.clinic.summary.assignedfacility.compose.AssignedFacilityCard
 import org.simple.clinic.summary.clinicaldecisionsupport.ui.ClinicalDecisionHighBpAlert
+import org.simple.clinic.summary.compose.PatientSummaryScreenView
 import org.simple.clinic.summary.compose.StatinNudge
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet.LinkIdWithPatientSheetKey
 import org.simple.clinic.summary.medicalhistory.MedicalHistorySummaryEffectHandler
@@ -126,7 +131,6 @@ import org.simple.clinic.teleconsultlog.teleconsultrecord.screen.TeleconsultReco
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.UtcClock
 import org.simple.clinic.util.extractSuccessful
-import org.simple.clinic.util.applyInsetsBottomPadding
 import org.simple.clinic.util.messagesender.WhatsAppMessageSender
 import org.simple.clinic.util.setFragmentResultListener
 import org.simple.clinic.util.toLocalDateAtZone
@@ -134,13 +138,13 @@ import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.compose.PatientStatusView
 import org.simple.clinic.widgets.hideKeyboard
-import org.simple.clinic.widgets.scrollToChild
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Named
+import kotlin.math.roundToInt
 
 class PatientSummaryScreen :
     BaseScreen<
@@ -152,62 +156,7 @@ class PatientSummaryScreen :
         PatientSummaryViewEffect>(),
     PatientSummaryScreenUi,
     PatientSummaryUiActions,
-    PatientSummaryChildView,
     HandlesBack {
-
-  private val rootLayout
-    get() = binding.rootLayout
-
-  private val appbar
-    get() = binding.patientSummaryAppBar
-
-  private val drugSummaryComposeView
-    get() = binding.drugSummaryComposeView
-
-  private val bloodPressureSummaryComposeView
-    get() = binding.bloodPressureSummaryComposeView
-
-  private val bloodSugarSummaryComposeView
-    get() = binding.bloodSugarSummaryComposeView
-
-  private val assignedFacilityComposeView
-    get() = binding.assignedFacilityComposeView
-
-  private val medicalHistorySummaryComposeView
-    get() = binding.medicalHistorySummaryComposeView
-
-  private val summaryLoadingProgressBar
-    get() = binding.summaryLoadingProgressBar
-
-  private val summaryViewsContainer
-    get() = binding.summaryViewsContainer
-
-  private val doneButton
-    get() = binding.doneButton
-
-  private val teleconsultButton
-    get() = binding.teleconsultButton
-
-  private val logTeleconsultButton
-    get() = binding.logTeleconsultButton
-
-  private val logTeleconsultButtonFrame
-    get() = binding.logTeleconsultButtonFrame
-
-  private val facilityNameAndDateTextView
-    get() = binding.facilityNameAndDateTextView
-
-  private val bottomComposeView
-    get() = binding.bottomComposeView
-
-  private val labelRegistered
-    get() = binding.labelRegistered
-
-  private val doneButtonFrame
-    get() = binding.doneButtonFrame
-
-  private val nextAppointmentComposeView
-    get() = binding.nextAppointmentComposeView
 
   private val composeView
     get() = binding.composeView
@@ -286,11 +235,16 @@ class PatientSummaryScreen :
   private val medicalHistorySummaryEvents = PublishSubject.create<MedicalHistorySummaryEvent>()
   private val bloodPressureSummaryEvents = PublishSubject.create<BloodPressureSummaryViewEvent>()
   private val bloodSugarSummaryEvents = PublishSubject.create<BloodSugarSummaryViewEvent>()
+  private val patientSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val assignedFacilityModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val drugSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val medicalHistorySummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val bloodPressureSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val bloodSugarSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+
+  private val nextAppointmentCurrentDate by unsafeLazy {
+    LocalDate.now(userClock)
+  }
 
   private val bloodSugarSummaryState by unsafeLazy {
     BloodSugarSummaryState(
@@ -367,10 +321,6 @@ class PatientSummaryScreen :
     }
   }
 
-  private val nextAppointmentCurrentDate by unsafeLazy {
-    LocalDate.now(userClock)
-  }
-
   private val nextAppointmentUiActions = object : NextAppointmentUiActions {
     override fun openScheduleAppointmentSheet(patientUUID: UUID) {
       router.push(ScheduleAppointmentSheet.Key(
@@ -379,8 +329,6 @@ class PatientSummaryScreen :
       ))
     }
   }
-
-  private var modelUpdateCallback: PatientSummaryModelUpdateCallback? = null
 
   private val hotEvents = PublishSubject.create<PatientSummaryEvent>()
   private val hardwareBackClicks = PublishSubject.create<Unit>()
@@ -400,6 +348,22 @@ class PatientSummaryScreen :
 
   private var cvdRiskInfo by mutableStateOf(CVDRiskInfo.default())
 
+  private var isLoading by mutableStateOf(true)
+
+  private var toolbarProfile by mutableStateOf<PatientSummaryProfile?>(null)
+
+  private var registeredFacilityNameAndDate by mutableStateOf<String?>("")
+
+  private var showBloodSugarSummary by mutableStateOf(false)
+  private var showNextAppointment by mutableStateOf(true)
+  private var showAssignedFacility by mutableStateOf(false)
+
+  private var showDoneButtonFrame by mutableStateOf(true)
+  private var showTeleconsultButton by mutableStateOf(false)
+  private var showLogTeleconsultButtonFrame by mutableStateOf(false)
+
+  private var pendingMedicalHistoryErrorDialog by mutableStateOf<(() -> Unit)?>(null)
+
   override fun defaultModel(): PatientSummaryModel {
     return PatientSummaryModel.from(screenKey.intention, screenKey.patientUuid)
   }
@@ -414,9 +378,7 @@ class PatientSummaryScreen :
   override fun uiRenderer(): ViewRenderer<PatientSummaryModel> {
     return PatientSummaryViewRenderer(
         ui = this,
-        modelUpdateCallback = { model ->
-          modelUpdateCallback?.invoke(model)
-        },
+        modelUpdateCallback = patientSummaryModelUpdates::onNext,
         userClock = userClock,
         cdssOverdueLimit = configReader.long("cdss_overdue_limit", 2).toInt()
     )
@@ -428,11 +390,8 @@ class PatientSummaryScreen :
     return Observable
         .mergeArray(
             backClicks(),
-            doneClicks(),
             bloodPressureSaves(),
-            contactDoctorClicks(),
-            hotEvents,
-            logTeleconsultClicks()
+            hotEvents
         )
         .compose(ReportAnalyticsEvents())
         .cast()
@@ -490,10 +449,9 @@ class PatientSummaryScreen :
     super.onViewCreated(view, savedInstanceState)
 
     // Not sure why but the keyboard stays visible when coming from search.
-    rootLayout.hideKeyboard()
-    doneButtonFrame.applyInsetsBottomPadding()
-    logTeleconsultButtonFrame.applyInsetsBottomPadding()
+    composeView.hideKeyboard()
 
+    isLoading = true
     subscriptions.add(setupChildViewVisibility())
     subscriptions.add(openBloodSugarEntrySheetAfterTypeIsSelected())
 
@@ -501,168 +459,200 @@ class PatientSummaryScreen :
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          ClinicalDecisionHighBpAlert(
-              showAlert = showClinicalDecisionAlert,
-              animateExit = animateClinicalDecisionSupportAlert,
-              modifier = Modifier.padding(
-                  start = dimensionResource(R.dimen.spacing_8),
-                  end = dimensionResource(R.dimen.spacing_8),
-                  top = dimensionResource(R.dimen.spacing_8),
-              ),
-          )
+          PatientSummaryContent()
+        }
+      }
+    }
+  }
 
-          StatinNudge(
-              statinInfo = statinInfo,
-              modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
-              isNonLabBasedStatinNudgeEnabled = features.isEnabled(Feature.NonLabBasedStatinNudge),
-              isLabBasedStatinNudgeEnabled = features.isEnabled(Feature.LabBasedStatinNudge),
-              addTobaccoUseClicked = { additionalEvents.notify(AddTobaccoUseClicked) },
-              addBMIClick = { additionalEvents.notify(AddBMIClicked) },
-              addCholesterol = { additionalEvents.notify(AddCholesterolClicked) },
-              useVeryHighRiskAsThreshold = country.isoCountryCode == Country.SRI_LANKA
-          )
+  @Composable
+  private fun PatientSummaryContent() {
+    val scrollState = rememberScrollState()
+    var medicalHistorySummaryTop by remember { mutableIntStateOf(0) }
+    val medicalHistoryErrorDialog = pendingMedicalHistoryErrorDialog
 
-          if (showPatientDiedStatusView) {
-            PatientStatusView(
-                modifier = Modifier.padding(
-                    start = dimensionResource(R.dimen.spacing_8),
-                    end = dimensionResource(R.dimen.spacing_8),
-                    top = dimensionResource(R.dimen.spacing_8),
-                ),
-                text = stringResource(R.string.patient_status_died),
-                icon = painterResource(R.drawable.ic_patient_dead_32dp)
-            )
+    LaunchedEffect(medicalHistoryErrorDialog) {
+      if (medicalHistoryErrorDialog != null) {
+        scrollState.animateScrollTo(medicalHistorySummaryTop)
+        medicalHistoryErrorDialog()
+        pendingMedicalHistoryErrorDialog = null
+      }
+    }
+
+    val cardModifier = Modifier.padding(
+        start = dimensionResource(R.dimen.spacing_8),
+        top = dimensionResource(R.dimen.spacing_8),
+        end = dimensionResource(R.dimen.spacing_8)
+    )
+
+    PatientSummaryScreenView(
+        isLoading = isLoading,
+        registeredFacilityNameAndDate = registeredFacilityNameAndDate,
+        showDoneButtonFrame = showDoneButtonFrame,
+        showTeleconsultButton = showTeleconsultButton,
+        showLogTeleconsultButtonFrame = showLogTeleconsultButtonFrame,
+        onDoneClick = {
+          hotEvents.onNext(PatientSummaryDoneClicked(screenKey.patientUuid, screenKey.screenCreatedTimestamp))
+        },
+        onTeleconsultClick = { hotEvents.onNext(ContactDoctorClicked) },
+        onLogTeleconsultClick = { hotEvents.onNext(LogTeleconsultClicked) },
+        scrollState = scrollState,
+        toolbar = {
+          val profile = toolbarProfile
+          if (profile != null) {
+            Toolbar(profile)
           }
         }
-      }
-    }
+    ) {
+      ClinicalDecisionHighBpAlert(
+          showAlert = showClinicalDecisionAlert,
+          animateExit = animateClinicalDecisionSupportAlert,
+          modifier = Modifier.padding(
+              start = dimensionResource(R.dimen.spacing_8),
+              end = dimensionResource(R.dimen.spacing_8),
+              top = dimensionResource(R.dimen.spacing_8),
+          ),
+      )
 
-    drugSummaryComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          DrugSummaryCard(
-              patientUuid = screenKey.patientUuid,
-              drugDateFormatter = dateFormatter,
-              userClock = userClock,
-              effectHandlerFactory = drugSummaryEffectHandlerFactory,
-              events = drugSummaryEvents,
-              uiActions = drugSummaryUiActions,
-              onModelUpdate = drugSummaryModelUpdates::onNext
+      StatinNudge(
+          statinInfo = statinInfo,
+          modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
+          isNonLabBasedStatinNudgeEnabled = features.isEnabled(Feature.NonLabBasedStatinNudge),
+          isLabBasedStatinNudgeEnabled = features.isEnabled(Feature.LabBasedStatinNudge),
+          addTobaccoUseClicked = { additionalEvents.notify(AddTobaccoUseClicked) },
+          addBMIClick = { additionalEvents.notify(AddBMIClicked) },
+          addCholesterol = { additionalEvents.notify(AddCholesterolClicked) },
+          useVeryHighRiskAsThreshold = country.isoCountryCode == Country.SRI_LANKA
+      )
+
+      if (showPatientDiedStatusView) {
+        PatientStatusView(
+            modifier = Modifier.padding(
+                start = dimensionResource(R.dimen.spacing_8),
+                end = dimensionResource(R.dimen.spacing_8),
+                top = dimensionResource(R.dimen.spacing_8),
+            ),
+            text = stringResource(R.string.patient_status_died),
+            icon = painterResource(R.drawable.ic_patient_dead_32dp)
+        )
+      }
+
+      DrugSummaryCard(
+          modifier = cardModifier,
+          patientUuid = screenKey.patientUuid,
+          drugDateFormatter = dateFormatter,
+          userClock = userClock,
+          effectHandlerFactory = drugSummaryEffectHandlerFactory,
+          events = drugSummaryEvents,
+          uiActions = drugSummaryUiActions,
+          onModelUpdate = drugSummaryModelUpdates::onNext
+      )
+
+      BloodPressureSummaryCard(
+          modifier = cardModifier,
+          patientUuid = screenKey.patientUuid,
+          state = bloodPressureSummaryState,
+          config = bloodPressureSummaryConfig,
+          effectHandlerFactory = bloodPressureSummaryEffectHandlerFactory,
+          events = bloodPressureSummaryEvents,
+          uiActions = bloodPressureSummaryUiActions,
+          onModelUpdate = bloodPressureSummaryModelUpdates::onNext
+      )
+
+      BloodSugarSummaryCard(
+          modifier = cardModifier,
+          visible = showBloodSugarSummary,
+          patientUuid = screenKey.patientUuid,
+          state = bloodSugarSummaryState,
+          config = bloodSugarSummaryConfig,
+          effectHandlerFactory = bloodSugarSummaryEffectHandlerFactory,
+          events = bloodSugarSummaryEvents,
+          uiActions = bloodSugarSummaryUiActions,
+          onModelUpdate = bloodSugarSummaryModelUpdates::onNext
+      )
+
+      NextAppointmentCard(
+          modifier = cardModifier.fillMaxWidth(),
+          visible = showNextAppointment,
+          patientUuid = screenKey.patientUuid,
+          currentDate = nextAppointmentCurrentDate,
+          dateTimeFormatter = dateFormatter,
+          effectHandlerFactory = nextAppointmentEffectHandlerFactory,
+          events = nextAppointmentEvents,
+          uiActions = nextAppointmentUiActions,
+          onActionClick = { hotEvents.onNext(NextAppointmentActionClicked) }
+      )
+
+      AssignedFacilityCard(
+          modifier = cardModifier.fillMaxWidth(),
+          visible = showAssignedFacility,
+          patientUuid = screenKey.patientUuid,
+          effectHandlerFactory = assignedFacilityEffectHandlerFactory,
+          events = assignedFacilityEvents,
+          onModelUpdate = assignedFacilityModelUpdates::onNext,
+          onChangeClick = { hotEvents.onNext(ChangeAssignedFacilityClicked) },
+          onAssignedFacilityChanged = { hotEvents.onNext(AssignedFacilityChanged) }
+      )
+
+      MedicalHistorySummaryCard(
+          modifier = Modifier.onGloballyPositioned { coordinates ->
+            medicalHistorySummaryTop = coordinates.positionInParent().y.roundToInt()
+          },
+          patientUuid = screenKey.patientUuid,
+          showIsSmokingQuestion = features.isEnabled(Feature.NonLabBasedStatinNudge) ||
+              features.isEnabled(Feature.LabBasedStatinNudge),
+          showSmokelessTobaccoQuestion = country.isoCountryCode != Country.ETHIOPIA,
+          effectHandler = medicalHistorySummaryEffectHandler,
+          events = medicalHistorySummaryEvents,
+          onModelUpdate = medicalHistorySummaryModelUpdates::onNext
+      )
+
+      Column(
+          verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_8))
+      ) {
+        if (showBMIView) {
+          BMIContainer(
+              modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
+              bmiReading = bmiReading,
+              onAddOrClick = {
+                additionalEvents.notify(AddBMIClicked)
+              }
+          )
+        }
+        if (cvdRiskInfo.canShowCVDRisk) {
+          CVDRiskView(
+              modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
+              cvdRiskInfo = cvdRiskInfo
           )
         }
       }
     }
+  }
 
-    bloodPressureSummaryComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          BloodPressureSummaryCard(
-              patientUuid = screenKey.patientUuid,
-              state = bloodPressureSummaryState,
-              config = bloodPressureSummaryConfig,
-              effectHandlerFactory = bloodPressureSummaryEffectHandlerFactory,
-              events = bloodPressureSummaryEvents,
-              uiActions = bloodPressureSummaryUiActions,
-              onModelUpdate = bloodPressureSummaryModelUpdates::onNext
-          )
-        }
-      }
-    }
+  @Composable
+  private fun Toolbar(patientSummaryProfile: PatientSummaryProfile) {
+    val patient = patientSummaryProfile.patient
+    val ageValue = patient.ageDetails.estimateAge(userClock)
 
-    bloodSugarSummaryComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          BloodSugarSummaryCard(
-              patientUuid = screenKey.patientUuid,
-              state = bloodSugarSummaryState,
-              config = bloodSugarSummaryConfig,
-              effectHandlerFactory = bloodSugarSummaryEffectHandlerFactory,
-              events = bloodSugarSummaryEvents,
-              uiActions = bloodSugarSummaryUiActions,
-              onModelUpdate = bloodSugarSummaryModelUpdates::onNext
-          )
+    PatientSummaryToolbar(
+        patientName = patient.fullName,
+        gender = patient.gender,
+        age = ageValue,
+        address = patientSummaryProfile.address.completeAddress,
+        phoneNumber = patientSummaryProfile.phoneNumber,
+        bpPassport = patientSummaryProfile.bpPassport,
+        alternativeId = patientSummaryProfile.alternativeId,
+        shrId = if (features.isEnabled(Feature.SharedHealthRecord)) patientSummaryProfile.shrId else null,
+        onBack = {
+          hotEvents.onNext(PatientSummaryBackClicked(screenKey.patientUuid, screenKey.screenCreatedTimestamp))
+        },
+        onContact = {
+          hotEvents.onNext(ContactPatientClicked)
+        },
+        onEditPatient = {
+          hotEvents.onNext(PatientSummaryEditClicked)
         }
-      }
-    }
-
-    nextAppointmentComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          NextAppointmentCard(
-              modifier = Modifier.fillMaxWidth(),
-              patientUuid = screenKey.patientUuid,
-              currentDate = nextAppointmentCurrentDate,
-              dateTimeFormatter = dateFormatter,
-              effectHandlerFactory = nextAppointmentEffectHandlerFactory,
-              events = nextAppointmentEvents,
-              uiActions = nextAppointmentUiActions,
-              onActionClick = { hotEvents.onNext(NextAppointmentActionClicked) }
-          )
-        }
-      }
-    }
-
-    assignedFacilityComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          AssignedFacilityCard(
-              modifier = Modifier.fillMaxWidth(),
-              patientUuid = screenKey.patientUuid,
-              effectHandlerFactory = assignedFacilityEffectHandlerFactory,
-              events = assignedFacilityEvents,
-              onModelUpdate = assignedFacilityModelUpdates::onNext,
-              onChangeClick = { hotEvents.onNext(ChangeAssignedFacilityClicked) },
-              onAssignedFacilityChanged = { hotEvents.onNext(AssignedFacilityChanged) }
-          )
-        }
-      }
-    }
-
-    medicalHistorySummaryComposeView.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-      setContent {
-        SimpleTheme {
-          MedicalHistorySummaryCard(
-              patientUuid = screenKey.patientUuid,
-              showIsSmokingQuestion = features.isEnabled(Feature.NonLabBasedStatinNudge) ||
-                  features.isEnabled(Feature.LabBasedStatinNudge),
-              showSmokelessTobaccoQuestion = country.isoCountryCode != Country.ETHIOPIA,
-              effectHandler = medicalHistorySummaryEffectHandler,
-              events = medicalHistorySummaryEvents,
-              onModelUpdate = medicalHistorySummaryModelUpdates::onNext
-          )
-        }
-      }
-    }
-
-    bottomComposeView.setContent {
-      SimpleTheme {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_8))
-        ) {
-          if (showBMIView) {
-            BMIContainer(
-                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
-                bmiReading = bmiReading,
-                onAddOrClick = {
-                  additionalEvents.notify(AddBMIClicked)
-                }
-            )
-          }
-          if (cvdRiskInfo.canShowCVDRisk) {
-            CVDRiskView(
-                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
-                cvdRiskInfo = cvdRiskInfo
-            )
-          }
-        }
-      }
-    }
+    )
   }
 
   private fun handleScreenResult(requestKey: Parcelable, result: Succeeded) {
@@ -706,20 +696,21 @@ class PatientSummaryScreen :
   @SuppressLint("CheckResult")
   private fun setupChildViewVisibility(): Disposable {
     val modelUpdates: List<Observable<PatientSummaryChildModel>> =
-        listOf(createSummaryChildModelStream(this)) +
-            assignedFacilityModelUpdates +
-            drugSummaryModelUpdates +
-            medicalHistorySummaryModelUpdates +
-            bloodPressureSummaryModelUpdates +
+        listOf(
+            patientSummaryModelUpdates,
+            assignedFacilityModelUpdates,
+            drugSummaryModelUpdates,
+            medicalHistorySummaryModelUpdates,
+            bloodPressureSummaryModelUpdates,
             bloodSugarSummaryModelUpdates
+        )
 
     return Observable
         .combineLatest(modelUpdates) { models -> models.map { it as PatientSummaryChildModel } }
         .filter { models -> models.all(PatientSummaryChildModel::readyToRender) }
         .take(1)
         .subscribe {
-          summaryLoadingProgressBar.visibility = GONE
-          summaryViewsContainer.visibility = VISIBLE
+          isLoading = false
         }
   }
 
@@ -737,16 +728,6 @@ class PatientSummaryScreen :
         }
   }
 
-  private fun createSummaryChildModelStream(
-      summaryChildView: PatientSummaryChildView
-  ): Observable<PatientSummaryChildModel> {
-    return Observable.create { emitter ->
-      summaryChildView.registerSummaryModelUpdateCallback(emitter::onNext)
-
-      emitter.setCancellable { summaryChildView.registerSummaryModelUpdateCallback(null) }
-    }
-  }
-
   private fun createEditPatientScreenKey(
       patientSummaryProfile: PatientSummaryProfile
   ): EditPatientScreen.Key {
@@ -757,16 +738,6 @@ class PatientSummaryScreen :
         patientSummaryProfile.alternativeId
     )
   }
-
-  private fun doneClicks() = doneButton
-      .clicks()
-      .map {
-        PatientSummaryDoneClicked(screenKey.patientUuid, screenKey.screenCreatedTimestamp)
-      }
-
-  private fun contactDoctorClicks() = teleconsultButton.clicks().map { ContactDoctorClicked }
-
-  private fun logTeleconsultClicks() = logTeleconsultButton.clicks().map { LogTeleconsultClicked }
 
   private fun backClicks(): Observable<UiEvent> {
     return hardwareBackClicks
@@ -800,36 +771,7 @@ class PatientSummaryScreen :
   }
 
   override fun renderPatientSummaryToolbar(patientSummaryProfile: PatientSummaryProfile) {
-    val patient = patientSummaryProfile.patient
-    val ageValue = patient.ageDetails.estimateAge(userClock)
-
-    appbar.apply {
-      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-
-      setContent {
-        SimpleTheme {
-          PatientSummaryToolbar(
-              patientName = patient.fullName,
-              gender = patient.gender,
-              age = ageValue,
-              address = patientSummaryProfile.address.completeAddress,
-              phoneNumber = patientSummaryProfile.phoneNumber,
-              bpPassport = patientSummaryProfile.bpPassport,
-              alternativeId = patientSummaryProfile.alternativeId,
-              shrId = if (features.isEnabled(Feature.SharedHealthRecord)) patientSummaryProfile.shrId else null,
-              onBack = {
-                hotEvents.onNext(PatientSummaryBackClicked(screenKey.patientUuid, screenKey.screenCreatedTimestamp))
-              },
-              onContact = {
-                hotEvents.onNext(ContactPatientClicked)
-              },
-              onEditPatient = {
-                hotEvents.onNext(PatientSummaryEditClicked)
-              }
-          )
-        }
-      }
-    }
+    toolbarProfile = patientSummaryProfile
   }
 
   private fun displayRegistrationFacilityName(patientSummaryProfile: PatientSummaryProfile) {
@@ -840,12 +782,9 @@ class PatientSummaryScreen :
       val recordedDate = dateFormatter.format(recordedAt.toLocalDateAtZone(userClock.zone))
       val facilityNameAndDate = requireContext().getString(R.string.patientsummary_registered_facility, recordedDate, registeredFacilityName)
 
-      facilityNameAndDateTextView.visibility = VISIBLE
-      labelRegistered.visibility = VISIBLE
-      facilityNameAndDateTextView.text = facilityNameAndDate
+      registeredFacilityNameAndDate = facilityNameAndDate
     } else {
-      facilityNameAndDateTextView.visibility = GONE
-      labelRegistered.visibility = GONE
+      registeredFacilityNameAndDate = null
     }
   }
 
@@ -886,11 +825,11 @@ class PatientSummaryScreen :
   }
 
   override fun showDiabetesView() {
-    bloodSugarSummaryComposeView.visibility = VISIBLE
+    showBloodSugarSummary = true
   }
 
   override fun hideDiabetesView() {
-    bloodSugarSummaryComposeView.visibility = GONE
+    showBloodSugarSummary = false
   }
 
   override fun showEditPatientScreen(
@@ -905,26 +844,25 @@ class PatientSummaryScreen :
   }
 
   override fun showDiagnosisRequiredError() {
-    // Diagnosis error message could be obscured, scroll until the entire view is visible
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+    pendingMedicalHistoryErrorDialog = {
       SelectDiagnosisRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
 
   override fun showDiagnosisOrReferralRequiredError() {
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+    pendingMedicalHistoryErrorDialog = {
       SelectDiagnosisOrReferralRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
 
   override fun showHypertensionDiagnosisRequiredError() {
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+    pendingMedicalHistoryErrorDialog = {
       SelectHypertensionDiagnosisRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
 
   override fun showHypertensionDiagnosisOrReferralRequiredError() {
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+    pendingMedicalHistoryErrorDialog = {
       SelectHypertensionDiagnosisOrReferralRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
@@ -939,31 +877,27 @@ class PatientSummaryScreen :
   }
 
   override fun showTeleconsultButton() {
-    teleconsultButton.visibility = VISIBLE
+    showTeleconsultButton = true
   }
 
   override fun hideTeleconsultButton() {
-    teleconsultButton.visibility = GONE
+    showTeleconsultButton = false
   }
 
   override fun showAssignedFacilityView() {
-    assignedFacilityComposeView.visibility = VISIBLE
+    showAssignedFacility = true
   }
 
   override fun hideAssignedFacilityView() {
-    assignedFacilityComposeView.visibility = GONE
-  }
-
-  override fun registerSummaryModelUpdateCallback(callback: PatientSummaryModelUpdateCallback?) {
-    modelUpdateCallback = callback
+    showAssignedFacility = false
   }
 
   override fun hideDoneButton() {
-    doneButtonFrame.visibility = GONE
+    showDoneButtonFrame = false
   }
 
   override fun showTeleconsultLogButton() {
-    logTeleconsultButtonFrame.visibility = VISIBLE
+    showLogTeleconsultButtonFrame = true
   }
 
   override fun navigateToTeleconsultRecordScreen(patientUuid: UUID, teleconsultRecordId: UUID) {
@@ -1120,11 +1054,11 @@ class PatientSummaryScreen :
   }
 
   override fun showNextAppointmentCard() {
-    nextAppointmentComposeView.visibility = VISIBLE
+    showNextAppointment = true
   }
 
   override fun hideNextAppointmentCard() {
-    nextAppointmentComposeView.visibility = GONE
+    showNextAppointment = false
   }
 
   override fun refreshNextAppointment() {

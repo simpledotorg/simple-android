@@ -27,7 +27,6 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.doOnDetach
 import androidx.core.view.isGone
-import androidx.core.widget.NestedScrollView
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.DynamicAnimation.ALPHA
 import androidx.dynamicanimation.animation.DynamicAnimation.ROTATION
@@ -281,19 +280,6 @@ fun TextView.setTextAppearanceCompat(@StyleRes resourceId: Int) {
 }
 
 fun ScrollView.scrollToChild(view: View, onScrollComplete: () -> Unit = {}) {
-  val runnable = Runnable { onScrollComplete() }
-  post {
-    val distanceToScrollFromTop = view.topRelativeTo(this)
-
-    smoothScrollTo(0, distanceToScrollFromTop)
-
-    postDelayed(runnable, 400)
-  }
-
-  doOnDetach { removeCallbacks(runnable) }
-}
-
-fun NestedScrollView.scrollToChild(view: View, onScrollComplete: () -> Unit = {}) {
   val runnable = Runnable { onScrollComplete() }
   post {
     val distanceToScrollFromTop = view.topRelativeTo(this)

@@ -1,23 +1,18 @@
 package org.simple.clinic.scheduleappointment.compose
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
+import org.simple.clinic.common.ui.components.DateStepper
 import org.simple.clinic.common.ui.components.OutlinedButton
 import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TextButton
@@ -89,7 +85,7 @@ fun ScheduleAppointmentSheetContent(
     ) {
       DateStepper(
           modifier = Modifier.testTag(SCHEDULE_APPOINTMENT_DECREMENT_TEST_TAG),
-          icon = R.drawable.ic_remove_circle_outline_32dp,
+          painter = painterResource(R.drawable.ic_remove_circle_outline_32dp),
           enabled = isDecrementEnabled,
           onClick = onDecrementClick
       )
@@ -107,7 +103,7 @@ fun ScheduleAppointmentSheetContent(
 
       DateStepper(
           modifier = Modifier.testTag(SCHEDULE_APPOINTMENT_INCREMENT_TEST_TAG),
-          icon = R.drawable.ic_add_circle_outline_32dp,
+          painter = painterResource(R.drawable.ic_add_circle_outline_32dp),
           enabled = isIncrementEnabled,
           onClick = onIncrementClick
       )
@@ -232,30 +228,6 @@ fun ScheduleAppointmentSheetContent(
         }
       }
     }
-  }
-}
-
-@Composable
-private fun DateStepper(
-    @DrawableRes icon: Int,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-  IconButton(
-      modifier = modifier.size(56.dp),
-      enabled = enabled,
-      onClick = onClick
-  ) {
-    Icon(
-        painter = painterResource(icon),
-        contentDescription = null,
-        tint = if (enabled) {
-          SimpleTheme.colors.material.primary
-        } else {
-          colorResource(R.color.color_on_surface_34)
-        }
-    )
   }
 }
 

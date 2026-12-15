@@ -73,8 +73,8 @@
         android:layout_marginEnd="@dimen/spacing_8"
         android:visibility="gone" />
 
-      <org.simple.clinic.summary.nextappointment.NextAppointmentCardView
-        android:id="@+id/nextAppointmentFacilityView"
+      <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/nextAppointmentComposeView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_8"

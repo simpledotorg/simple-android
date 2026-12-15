@@ -73,7 +73,6 @@ import org.simple.clinic.summary.bloodpressures.ui.BloodPressureSummaryViewInjec
 import org.simple.clinic.summary.bloodsugar.ui.BloodSugarSummaryViewInjector
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet
 import org.simple.clinic.summary.medicalhistory.MedicalHistorySummaryViewInjector
-import org.simple.clinic.summary.nextappointment.NextAppointmentCardView
 import org.simple.clinic.summary.prescribeddrugs.DrugSummaryViewInjector
 import org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog
 import org.simple.clinic.teleconsultlog.prescription.TeleconsultPrescriptionScreen
@@ -138,7 +137,6 @@ interface TheActivityComponent :
     FacilitySelectionScreen.Injector,
     SelectOverdueDownloadFormatDialog.Injector,
     DeletePatientScreen.Injector,
-    NextAppointmentCardView.Injector,
     CriticalAppUpdateDialog.Injector,
     EnterDrugStockScreen.Injector,
     OverdueSearchScreen.Injector,

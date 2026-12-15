@@ -76,6 +76,11 @@ import org.simple.clinic.summary.assignedfacility.compose.AssignedFacilityCard
 import org.simple.clinic.summary.clinicaldecisionsupport.ui.ClinicalDecisionHighBpAlert
 import org.simple.clinic.summary.compose.StatinNudge
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet.LinkIdWithPatientSheetKey
+import org.simple.clinic.summary.nextappointment.NextAppointmentEffectHandler
+import org.simple.clinic.summary.nextappointment.NextAppointmentEvent
+import org.simple.clinic.summary.nextappointment.NextAppointmentUiActions
+import org.simple.clinic.summary.nextappointment.RefreshAppointment
+import org.simple.clinic.summary.nextappointment.compose.NextAppointmentCard
 import org.simple.clinic.summary.teleconsultation.contactdoctor.ContactDoctorSheet
 import org.simple.clinic.summary.ui.CVDRiskInfo
 import org.simple.clinic.summary.ui.CVDRiskView
@@ -87,10 +92,12 @@ import org.simple.clinic.util.applyInsetsBottomPadding
 import org.simple.clinic.util.messagesender.WhatsAppMessageSender
 import org.simple.clinic.util.setFragmentResultListener
 import org.simple.clinic.util.toLocalDateAtZone
+import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.compose.PatientStatusView
 import org.simple.clinic.widgets.hideKeyboard
 import org.simple.clinic.widgets.scrollToChild
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -161,8 +168,8 @@ class PatientSummaryScreen :
   private val doneButtonFrame
     get() = binding.doneButtonFrame
 
-  private val nextAppointmentFacilityView
-    get() = binding.nextAppointmentFacilityView
+  private val nextAppointmentComposeView
+    get() = binding.nextAppointmentComposeView
 
   private val composeView
     get() = binding.composeView
@@ -198,8 +205,25 @@ class PatientSummaryScreen :
   @Inject
   lateinit var assignedFacilityEffectHandlerFactory: AssignedFacilityEffectHandler.Factory
 
+  @Inject
+  lateinit var nextAppointmentEffectHandlerFactory: NextAppointmentEffectHandler.Factory
+
   private val assignedFacilityEvents = PublishSubject.create<AssignedFacilityEvent>()
+  private val nextAppointmentEvents = PublishSubject.create<NextAppointmentEvent>()
   private val assignedFacilityModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+
+  private val nextAppointmentCurrentDate by unsafeLazy {
+    LocalDate.now(userClock)
+  }
+
+  private val nextAppointmentUiActions = object : NextAppointmentUiActions {
+    override fun openScheduleAppointmentSheet(patientUUID: UUID) {
+      router.push(ScheduleAppointmentSheet.Key(
+          patientId = patientUUID,
+          sheetOpenedFrom = AppointmentSheetOpenedFrom.DONE_CLICK
+      ))
+    }
+  }
 
   private var modelUpdateCallback: PatientSummaryModelUpdateCallback? = null
 
@@ -253,8 +277,7 @@ class PatientSummaryScreen :
             bloodPressureSaves(),
             contactDoctorClicks(),
             hotEvents,
-            logTeleconsultClicks(),
-            nextAppointmentActionClicks()
+            logTeleconsultClicks()
         )
         .compose(ReportAnalyticsEvents())
         .cast()
@@ -354,6 +377,24 @@ class PatientSummaryScreen :
                 icon = painterResource(R.drawable.ic_patient_dead_32dp)
             )
           }
+        }
+      }
+    }
+
+    nextAppointmentComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          NextAppointmentCard(
+              modifier = Modifier.fillMaxWidth(),
+              patientUuid = screenKey.patientUuid,
+              currentDate = nextAppointmentCurrentDate,
+              dateTimeFormatter = dateFormatter,
+              effectHandlerFactory = nextAppointmentEffectHandlerFactory,
+              events = nextAppointmentEvents,
+              uiActions = nextAppointmentUiActions,
+              onActionClick = { hotEvents.onNext(NextAppointmentActionClicked) }
+          )
         }
       }
     }
@@ -496,14 +537,6 @@ class PatientSummaryScreen :
         .map {
           PatientSummaryBackClicked(screenKey.patientUuid, screenKey.screenCreatedTimestamp)
         }
-  }
-
-  private fun nextAppointmentActionClicks(): Observable<PatientSummaryEvent> {
-    return Observable.create { emitter ->
-      nextAppointmentFacilityView.nextAppointmentActionClicks = { emitter.onNext(NextAppointmentActionClicked) }
-
-      emitter.setCancellable { nextAppointmentFacilityView.nextAppointmentActionClicks = null }
-    }
   }
 
   override fun onBackPressed(): Boolean {
@@ -848,15 +881,15 @@ class PatientSummaryScreen :
   }
 
   override fun showNextAppointmentCard() {
-    nextAppointmentFacilityView.visibility = VISIBLE
+    nextAppointmentComposeView.visibility = VISIBLE
   }
 
   override fun hideNextAppointmentCard() {
-    nextAppointmentFacilityView.visibility = GONE
+    nextAppointmentComposeView.visibility = GONE
   }
 
   override fun refreshNextAppointment() {
-    nextAppointmentFacilityView.refreshAppointmentDetails()
+    nextAppointmentEvents.onNext(RefreshAppointment)
   }
 
   override fun showClinicalDecisionSupportAlert() {

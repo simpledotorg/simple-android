@@ -4,6 +4,7 @@
 
 ### Internal
 
+- Add `CLAUDE.md`, a Compose migration guide and plan, and a `migrate-screen-to-compose` skill for AI agents
 - Bump AndroidX Room to v2.8.5
 - Bump AndroidX Benchmark to v1.5.0
 - Bump Compose BOM to v2026.09.00
@@ -34,6 +35,8 @@
 - Bump Jackson Core to v2.23.0
 - Bump Mockito Kotlin to v6.4.0
 - Bump ThreeTen Extra to v1.11.0
+- Pass the PR body to the Jira reference check through an environment variable, so text in it is never run as shell
+- Remove the lint config entry for the deleted `GoogleAppIndexingWarning` issue, which intermittently failed CI lint with `UnknownIssueId`
 
 ### Changes
 - Add Bangladesh SHR identifier support to patient scanning

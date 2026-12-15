@@ -21,9 +21,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: Verify PR has Jira reference
         env:
+          GITHUB_PR_BODY: ${{ github.event.pull_request.body }}
           GITHUB_PR_TITLE: ${{ github.event.pull_request.title }}
           GITHUB_HEAD_REF: ${{ github.head_ref }}
-        run: .github/scripts/story_link_check.sh '${{ github.event.pull_request.body }}'
+        run: .github/scripts/story_link_check.sh
 
   verify_changelog_was_updated:
     runs-on: [ ubuntu-latest ]

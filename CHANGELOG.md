@@ -35,6 +35,7 @@
 - Bump Jackson Core to v2.23.0
 - Bump Mockito Kotlin to v6.4.0
 - Bump ThreeTen Extra to v1.11.0
+- Pass the PR body to the Jira reference check through an environment variable, so text in it is never run as shell
 
 ### Changes
 - Add Bangladesh SHR identifier support to patient scanning

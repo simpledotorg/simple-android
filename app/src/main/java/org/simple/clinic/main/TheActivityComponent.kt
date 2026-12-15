@@ -72,7 +72,6 @@ import org.simple.clinic.summary.addphone.AddPhoneNumberDialog
 import org.simple.clinic.summary.bloodpressures.ui.BloodPressureSummaryViewInjector
 import org.simple.clinic.summary.bloodsugar.ui.BloodSugarSummaryViewInjector
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet
-import org.simple.clinic.summary.medicalhistory.MedicalHistorySummaryViewInjector
 import org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog
 import org.simple.clinic.teleconsultlog.prescription.TeleconsultPrescriptionScreen
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionScreen
@@ -84,7 +83,6 @@ import org.simple.clinic.textInputdatepicker.TextInputDatePickerSheet
 @Subcomponent(modules = [TheActivityModule::class])
 interface TheActivityComponent :
     OnboardingScreen.Injector,
-    MedicalHistorySummaryViewInjector,
     BloodSugarSummaryViewInjector,
     BloodPressureHistoryScreen.Injector,
     BloodPressureSummaryViewInjector,

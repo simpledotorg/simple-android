@@ -53,6 +53,10 @@ import org.simple.clinic.feature.Feature
 import org.simple.clinic.feature.Features
 import org.simple.clinic.home.HomeScreenKey
 import org.simple.clinic.medicalhistory.Answer
+import org.simple.clinic.medicalhistory.SelectDiagnosisOrReferralRequiredErrorDialog
+import org.simple.clinic.medicalhistory.SelectDiagnosisRequiredErrorDialog
+import org.simple.clinic.medicalhistory.SelectHypertensionDiagnosisOrReferralRequiredErrorDialog
+import org.simple.clinic.medicalhistory.SelectHypertensionDiagnosisRequiredErrorDialog
 import org.simple.clinic.medicalhistory.ui.BMIContainer
 import org.simple.clinic.mobius.DeferredEventSource
 import org.simple.clinic.mobius.ViewRenderer
@@ -77,6 +81,9 @@ import org.simple.clinic.summary.assignedfacility.compose.AssignedFacilityCard
 import org.simple.clinic.summary.clinicaldecisionsupport.ui.ClinicalDecisionHighBpAlert
 import org.simple.clinic.summary.compose.StatinNudge
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet.LinkIdWithPatientSheetKey
+import org.simple.clinic.summary.medicalhistory.MedicalHistorySummaryEffectHandler
+import org.simple.clinic.summary.medicalhistory.MedicalHistorySummaryEvent
+import org.simple.clinic.summary.medicalhistory.compose.MedicalHistorySummaryCard
 import org.simple.clinic.summary.nextappointment.NextAppointmentEffectHandler
 import org.simple.clinic.summary.nextappointment.NextAppointmentEvent
 import org.simple.clinic.summary.nextappointment.NextAppointmentUiActions
@@ -140,8 +147,8 @@ class PatientSummaryScreen :
   private val assignedFacilityComposeView
     get() = binding.assignedFacilityComposeView
 
-  private val medicalHistorySummaryView
-    get() = binding.medicalHistorySummaryView
+  private val medicalHistorySummaryComposeView
+    get() = binding.medicalHistorySummaryComposeView
 
   private val summaryLoadingProgressBar
     get() = binding.summaryLoadingProgressBar
@@ -216,11 +223,16 @@ class PatientSummaryScreen :
   @Inject
   lateinit var drugSummaryEffectHandlerFactory: DrugSummaryEffectHandler.Factory
 
+  @Inject
+  lateinit var medicalHistorySummaryEffectHandler: MedicalHistorySummaryEffectHandler
+
   private val assignedFacilityEvents = PublishSubject.create<AssignedFacilityEvent>()
   private val nextAppointmentEvents = PublishSubject.create<NextAppointmentEvent>()
   private val drugSummaryEvents = PublishSubject.create<DrugSummaryEvent>()
+  private val medicalHistorySummaryEvents = PublishSubject.create<MedicalHistorySummaryEvent>()
   private val assignedFacilityModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val drugSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+  private val medicalHistorySummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
 
   private val drugSummaryUiActions = object : DrugSummaryUiActions {
     override fun showUpdatePrescribedDrugsScreen(patientUuid: UUID, currentFacility: Facility) {
@@ -452,6 +464,23 @@ class PatientSummaryScreen :
       }
     }
 
+    medicalHistorySummaryComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          MedicalHistorySummaryCard(
+              patientUuid = screenKey.patientUuid,
+              showIsSmokingQuestion = features.isEnabled(Feature.NonLabBasedStatinNudge) ||
+                  features.isEnabled(Feature.LabBasedStatinNudge),
+              showSmokelessTobaccoQuestion = country.isoCountryCode != Country.ETHIOPIA,
+              effectHandler = medicalHistorySummaryEffectHandler,
+              events = medicalHistorySummaryEvents,
+              onModelUpdate = medicalHistorySummaryModelUpdates::onNext
+          )
+        }
+      }
+    }
+
     bottomComposeView.setContent {
       SimpleTheme {
         Column(
@@ -521,9 +550,11 @@ class PatientSummaryScreen :
         listOf(
             this,
             bloodPressureSummaryView,
-            bloodSugarSummaryView,
-            medicalHistorySummaryView
-        ).map(::createSummaryChildModelStream) + assignedFacilityModelUpdates + drugSummaryModelUpdates
+            bloodSugarSummaryView
+        ).map(::createSummaryChildModelStream) +
+            assignedFacilityModelUpdates +
+            drugSummaryModelUpdates +
+            medicalHistorySummaryModelUpdates
 
     return Observable
         .combineLatest(modelUpdates) { models -> models.map { it as PatientSummaryChildModel } }
@@ -702,26 +733,26 @@ class PatientSummaryScreen :
 
   override fun showDiagnosisRequiredError() {
     // Diagnosis error message could be obscured, scroll until the entire view is visible
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryView) {
-      medicalHistorySummaryView.showDiagnosisRequiredError()
+    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+      SelectDiagnosisRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
 
   override fun showDiagnosisOrReferralRequiredError() {
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryView) {
-      medicalHistorySummaryView.showDiagnosisOrReferralRequiredError()
+    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+      SelectDiagnosisOrReferralRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
 
   override fun showHypertensionDiagnosisRequiredError() {
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryView) {
-      medicalHistorySummaryView.showHypertensionDiagnosisRequiredError()
+    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+      SelectHypertensionDiagnosisRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
 
   override fun showHypertensionDiagnosisOrReferralRequiredError() {
-    summaryViewsContainer.scrollToChild(medicalHistorySummaryView) {
-      medicalHistorySummaryView.showHypertensionDiagnosisOrReferralRequiredError()
+    summaryViewsContainer.scrollToChild(medicalHistorySummaryComposeView) {
+      SelectHypertensionDiagnosisOrReferralRequiredErrorDialog.show(activity.supportFragmentManager)
     }
   }
 

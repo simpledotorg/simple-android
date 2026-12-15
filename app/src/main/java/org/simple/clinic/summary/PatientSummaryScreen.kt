@@ -43,6 +43,7 @@ import org.simple.clinic.contactpatient.ContactPatientBottomSheet
 import org.simple.clinic.cvdrisk.StatinInfo
 import org.simple.clinic.databinding.ScreenPatientSummaryBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.drugs.selection.PrescribedDrugsScreenKey
 import org.simple.clinic.editpatient.EditPatientScreen
 import org.simple.clinic.facility.Facility
 import org.simple.clinic.facility.alertchange.AlertFacilityChangeSheet
@@ -81,6 +82,10 @@ import org.simple.clinic.summary.nextappointment.NextAppointmentEvent
 import org.simple.clinic.summary.nextappointment.NextAppointmentUiActions
 import org.simple.clinic.summary.nextappointment.RefreshAppointment
 import org.simple.clinic.summary.nextappointment.compose.NextAppointmentCard
+import org.simple.clinic.summary.prescribeddrugs.DrugSummaryEffectHandler
+import org.simple.clinic.summary.prescribeddrugs.DrugSummaryEvent
+import org.simple.clinic.summary.prescribeddrugs.DrugSummaryUiActions
+import org.simple.clinic.summary.prescribeddrugs.compose.DrugSummaryCard
 import org.simple.clinic.summary.teleconsultation.contactdoctor.ContactDoctorSheet
 import org.simple.clinic.summary.ui.CVDRiskInfo
 import org.simple.clinic.summary.ui.CVDRiskView
@@ -123,8 +128,8 @@ class PatientSummaryScreen :
   private val appbar
     get() = binding.patientSummaryAppBar
 
-  private val drugSummaryView
-    get() = binding.drugSummaryView
+  private val drugSummaryComposeView
+    get() = binding.drugSummaryComposeView
 
   private val bloodPressureSummaryView
     get() = binding.bloodPressureSummaryView
@@ -208,9 +213,23 @@ class PatientSummaryScreen :
   @Inject
   lateinit var nextAppointmentEffectHandlerFactory: NextAppointmentEffectHandler.Factory
 
+  @Inject
+  lateinit var drugSummaryEffectHandlerFactory: DrugSummaryEffectHandler.Factory
+
   private val assignedFacilityEvents = PublishSubject.create<AssignedFacilityEvent>()
   private val nextAppointmentEvents = PublishSubject.create<NextAppointmentEvent>()
+  private val drugSummaryEvents = PublishSubject.create<DrugSummaryEvent>()
   private val assignedFacilityModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+  private val drugSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+
+  private val drugSummaryUiActions = object : DrugSummaryUiActions {
+    override fun showUpdatePrescribedDrugsScreen(patientUuid: UUID, currentFacility: Facility) {
+      router.push(AlertFacilityChangeSheet.Key(
+          currentFacilityName = currentFacility.name,
+          continuation = ContinueToScreen(PrescribedDrugsScreenKey(patientUuid))
+      ))
+    }
+  }
 
   private val nextAppointmentCurrentDate by unsafeLazy {
     LocalDate.now(userClock)
@@ -381,6 +400,23 @@ class PatientSummaryScreen :
       }
     }
 
+    drugSummaryComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          DrugSummaryCard(
+              patientUuid = screenKey.patientUuid,
+              drugDateFormatter = dateFormatter,
+              userClock = userClock,
+              effectHandlerFactory = drugSummaryEffectHandlerFactory,
+              events = drugSummaryEvents,
+              uiActions = drugSummaryUiActions,
+              onModelUpdate = drugSummaryModelUpdates::onNext
+          )
+        }
+      }
+    }
+
     nextAppointmentComposeView.apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
@@ -484,11 +520,10 @@ class PatientSummaryScreen :
     val modelUpdates: List<Observable<PatientSummaryChildModel>> =
         listOf(
             this,
-            drugSummaryView,
             bloodPressureSummaryView,
             bloodSugarSummaryView,
             medicalHistorySummaryView
-        ).map(::createSummaryChildModelStream) + assignedFacilityModelUpdates
+        ).map(::createSummaryChildModelStream) + assignedFacilityModelUpdates + drugSummaryModelUpdates
 
     return Observable
         .combineLatest(modelUpdates) { models -> models.map { it as PatientSummaryChildModel } }

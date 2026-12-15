@@ -48,8 +48,8 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-      <org.simple.clinic.summary.prescribeddrugs.DrugSummaryView
-        android:id="@+id/drugSummaryView"
+      <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/drugSummaryComposeView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_8"

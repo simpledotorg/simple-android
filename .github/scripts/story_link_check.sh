@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-PR_BODY="$1"
+PR_BODY="$GITHUB_PR_BODY"
 
 JIRA_KEY_REGEX='[A-Z][A-Z0-9]+-[0-9]+'
 

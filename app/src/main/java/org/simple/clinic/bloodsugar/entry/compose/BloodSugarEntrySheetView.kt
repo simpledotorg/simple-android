@@ -8,8 +8,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,9 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.CircularProgressIndicator
@@ -33,16 +29,12 @@ import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -62,11 +54,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.ScreenType
+import org.simple.clinic.common.ui.components.MeasurementTextField
+import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
@@ -89,8 +82,8 @@ private const val SCREEN_CHANGE_ANIMATION_DURATION_MILLIS = 250
 private const val DIGITS = "0123456789"
 private const val DECIMAL_SEPARATOR = '.'
 
-private val MEASUREMENT_INPUT_MIN_WIDTH = 84.dp
-private val DATE_INPUT_MIN_WIDTH = 64.dp
+private val MEASUREMENT_INPUT_MIN_WIDTH = MeasurementTextFieldDefaults.MinWidth
+private val DATE_INPUT_MIN_WIDTH = MeasurementTextFieldDefaults.DateMinWidth
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -244,12 +237,12 @@ private fun BloodSugarReadingEntry(
         MeasurementTextField(
             modifier = Modifier
                 .focusRequester(focusRequester)
-                .testTag(BLOOD_SUGAR_READING_TEST_TAG),
+                .testTag(BLOOD_SUGAR_READING_TEST_TAG)
+                .semantics { contentDescription = readingLabel },
             value = bloodSugarReading,
             onValueChange = { newValue ->
               onBloodSugarReadingChange(filterReading(newValue, isDecimalInput))
             },
-            label = readingLabel,
             minWidth = MEASUREMENT_INPUT_MIN_WIDTH,
             keyboardOptions = KeyboardOptions(
                 keyboardType = if (isDecimalInput) KeyboardType.Decimal else KeyboardType.Number,
@@ -526,10 +519,9 @@ private fun DateField(
 ) {
   Column(horizontalAlignment = Alignment.CenterHorizontally) {
     MeasurementTextField(
-        modifier = modifier,
+        modifier = modifier.semantics { contentDescription = label },
         value = value,
         onValueChange = { newValue -> onValueChange(filterReading(newValue, isDecimalInput = false)) },
-        label = label,
         minWidth = DATE_INPUT_MIN_WIDTH,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
@@ -564,61 +556,6 @@ private fun DateSeparator() {
       text = "/",
       style = SimpleTheme.typography.material.h3,
       color = SimpleTheme.colors.material.onSurface.copy(alpha = 0.34f)
-  )
-}
-
-@Composable
-private fun MeasurementTextField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    label: String,
-    minWidth: Dp,
-    keyboardOptions: KeyboardOptions,
-    keyboardActions: KeyboardActions,
-    modifier: Modifier = Modifier,
-) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isFocused by interactionSource.collectIsFocusedAsState()
-  val primaryColor = SimpleTheme.colors.material.primary
-  val indicatorColor = if (isFocused) primaryColor else SimpleTheme.colors.material.onSurface.copy(alpha = 0.42f)
-  val indicatorWidth = if (isFocused) 2.dp else 1.dp
-
-  BasicTextField(
-      modifier = modifier.semantics { contentDescription = label },
-      value = value,
-      onValueChange = onValueChange,
-      singleLine = true,
-      textStyle = SimpleTheme.typography.material.h3.copy(
-          color = SimpleTheme.colors.material.onSurface,
-          textAlign = TextAlign.Center
-      ),
-      cursorBrush = SolidColor(primaryColor),
-      keyboardOptions = keyboardOptions,
-      keyboardActions = keyboardActions,
-      interactionSource = interactionSource,
-      decorationBox = { innerTextField ->
-        Box(
-            modifier = Modifier
-                .widthIn(min = minWidth)
-                .drawBehind {
-                  val strokeWidth = indicatorWidth.toPx()
-                  val y = size.height - strokeWidth / 2
-                  drawLine(
-                      color = indicatorColor,
-                      start = Offset(0f, y),
-                      end = Offset(size.width, y),
-                      strokeWidth = strokeWidth
-                  )
-                }
-                .padding(
-                    horizontal = dimensionResource(R.dimen.spacing_4),
-                    vertical = dimensionResource(R.dimen.spacing_8)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-          innerTextField()
-        }
-      }
   )
 }
 

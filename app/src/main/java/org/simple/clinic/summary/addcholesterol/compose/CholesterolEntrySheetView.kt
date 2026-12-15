@@ -1,30 +1,20 @@
 package org.simple.clinic.summary.addcholesterol.compose
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -37,20 +27,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
+import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
 const val CHOLESTEROL_ENTRY_FIELD_TEST_TAG = "CHOLESTEROL_ENTRY_FIELD"
 const val CHOLESTEROL_ENTRY_PROGRESS_TEST_TAG = "CHOLESTEROL_ENTRY_PROGRESS"
 const val CHOLESTEROL_ENTRY_ERROR_TEST_TAG = "CHOLESTEROL_ENTRY_ERROR"
-
-private val MEASUREMENT_INPUT_MIN_WIDTH = 84.dp
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -101,7 +88,7 @@ fun CholesterolEntrySheetView(
               .testTag(CHOLESTEROL_ENTRY_PROGRESS_TEST_TAG)
       )
     } else {
-      CholesterolTextField(
+      MeasurementTextField(
           modifier = Modifier
               .fillMaxWidth()
               .padding(
@@ -115,7 +102,7 @@ fun CholesterolEntrySheetView(
               .testTag(CHOLESTEROL_ENTRY_FIELD_TEST_TAG),
           value = cholesterol,
           onValueChange = { newValue -> onCholesterolChange(filterDigits(newValue)) },
-          onImeDone = onSaveClick
+          keyboardActions = KeyboardActions(onDone = { onSaveClick() })
       )
 
       if (errorMessage != null) {
@@ -134,62 +121,6 @@ fun CholesterolEntrySheetView(
       }
     }
   }
-}
-
-@Composable
-private fun CholesterolTextField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    onImeDone: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isFocused by interactionSource.collectIsFocusedAsState()
-  val primaryColor = SimpleTheme.colors.material.primary
-  val indicatorColor = if (isFocused) primaryColor else SimpleTheme.colors.material.onSurface.copy(alpha = 0.42f)
-  val indicatorWidth = if (isFocused) 2.dp else 1.dp
-
-  BasicTextField(
-      modifier = modifier,
-      value = value,
-      onValueChange = onValueChange,
-      singleLine = true,
-      textStyle = SimpleTheme.typography.material.h3.copy(
-          color = SimpleTheme.colors.material.onSurface,
-          textAlign = TextAlign.Center
-      ),
-      cursorBrush = SolidColor(primaryColor),
-      keyboardOptions = KeyboardOptions(
-          keyboardType = KeyboardType.Number,
-          imeAction = ImeAction.Done,
-          autoCorrectEnabled = false
-      ),
-      keyboardActions = KeyboardActions(onDone = { onImeDone() }),
-      interactionSource = interactionSource,
-      decorationBox = { innerTextField ->
-        Box(
-            modifier = Modifier
-                .widthIn(min = MEASUREMENT_INPUT_MIN_WIDTH)
-                .drawBehind {
-                  val strokeWidth = indicatorWidth.toPx()
-                  val y = size.height - strokeWidth / 2
-                  drawLine(
-                      color = indicatorColor,
-                      start = Offset(0f, y),
-                      end = Offset(size.width, y),
-                      strokeWidth = strokeWidth
-                  )
-                }
-                .padding(
-                    horizontal = dimensionResource(R.dimen.spacing_4),
-                    vertical = dimensionResource(R.dimen.spacing_8)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-          innerTextField()
-        }
-      }
-  )
 }
 
 private fun filterDigits(value: TextFieldValue): TextFieldValue {

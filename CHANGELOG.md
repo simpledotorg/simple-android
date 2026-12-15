@@ -7,6 +7,9 @@
 - Add `CLAUDE.md`, a Compose migration guide and plan, and a `migrate-screen-to-compose` skill for AI agents
 - Pass the PR body to the Jira reference check through an environment variable, so text in it is never run as shell
 - Remove the lint config entry for the deleted `GoogleAppIndexingWarning` issue, which intermittently failed CI lint with `UnknownIssueId`
+- Migrate XML screens, bottom sheets, dialogs and custom views to Jetpack Compose, one commit per screen
+- Add AndroidX Paging Compose
+- Remove the PinEntryEditText and itemanimators libraries
 
 ### Fixes
 

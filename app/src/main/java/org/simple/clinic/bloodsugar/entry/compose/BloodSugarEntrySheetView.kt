@@ -31,15 +31,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -59,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.ScreenType
 import org.simple.clinic.common.ui.components.MeasurementSeparator
+import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
@@ -86,7 +81,6 @@ private const val DECIMAL_SEPARATOR = '.'
 private val MEASUREMENT_INPUT_MIN_WIDTH = MeasurementTextFieldDefaults.MinWidth
 private val DATE_INPUT_MIN_WIDTH = MeasurementTextFieldDefaults.DateMinWidth
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun BloodSugarEntrySheetView(
     activeScreen: ScreenType,
@@ -119,14 +113,7 @@ fun BloodSugarEntrySheetView(
   AnimatedContent(
       modifier = modifier
           .fillMaxWidth()
-          .onInterceptKeyBeforeSoftKeyboard { event ->
-            if (event.key == Key.Back && event.type == KeyEventType.KeyUp) {
-              onHardwareBackPress()
-              true
-            } else {
-              false
-            }
-          }
+          .onBackKeyBeforeSoftKeyboard(onBackPress = onHardwareBackPress)
           .padding(
               top = dimensionResource(R.dimen.spacing_12),
               bottom = dimensionResource(R.dimen.spacing_8)

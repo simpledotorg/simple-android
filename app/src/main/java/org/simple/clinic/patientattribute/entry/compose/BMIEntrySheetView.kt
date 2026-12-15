@@ -22,7 +22,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreInterceptKeyBeforeSoftKeyboard
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.MeasurementTextField
+import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
 const val BMI_ENTRY_BACK_TEST_TAG = "BMI_ENTRY_BACK"
@@ -90,14 +90,7 @@ fun BMIEntrySheetView(
   Column(
       modifier = modifier
           .fillMaxWidth()
-          .onPreInterceptKeyBeforeSoftKeyboard { event ->
-            if (event.type == KeyEventType.KeyUp && event.key == Key.Back) {
-              onHardwareBackPress()
-              true
-            } else {
-              false
-            }
-          }
+          .onBackKeyBeforeSoftKeyboard(onBackPress = onHardwareBackPress)
           .padding(bottom = dimensionResource(R.dimen.spacing_12))
   ) {
     IconButton(

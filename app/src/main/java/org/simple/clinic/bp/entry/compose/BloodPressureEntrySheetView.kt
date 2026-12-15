@@ -29,7 +29,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreInterceptKeyBeforeSoftKeyboard
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
@@ -56,6 +55,7 @@ import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.components.TextButton
+import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
@@ -125,14 +125,7 @@ fun BloodPressureEntrySheetView(
   Column(
       modifier = modifier
           .fillMaxWidth()
-          .onPreInterceptKeyBeforeSoftKeyboard { event ->
-            if (event.type == KeyEventType.KeyUp && event.key == Key.Back) {
-              onHardwareBackPress()
-              true
-            } else {
-              false
-            }
-          }
+          .onBackKeyBeforeSoftKeyboard(onBackPress = onHardwareBackPress)
   ) {
     AnimatedContent(
         modifier = Modifier

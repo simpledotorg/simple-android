@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jakewharton.rxbinding3.view.clicks
+import com.f2prateek.rx.preferences2.Preference
 import com.spotify.mobius.Init
 import com.spotify.mobius.Update
 import com.spotify.mobius.functions.Consumer
@@ -39,6 +40,11 @@ import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.appconfig.Country
+import org.simple.clinic.bloodsugar.BloodSugarMeasurementType
+import org.simple.clinic.bloodsugar.BloodSugarUnitPreference
+import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet
+import org.simple.clinic.bloodsugar.history.BloodSugarHistoryScreen
+import org.simple.clinic.bloodsugar.selection.type.BloodSugarTypePickerSheet
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet
 import org.simple.clinic.bp.history.BloodPressureHistoryScreen
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -87,6 +93,12 @@ import org.simple.clinic.summary.bloodpressures.BloodPressureSummaryViewEvent
 import org.simple.clinic.summary.bloodpressures.BloodPressureSummaryViewUiActions
 import org.simple.clinic.summary.bloodpressures.compose.BloodPressureSummaryCard
 import org.simple.clinic.summary.bloodpressures.compose.BloodPressureSummaryState
+import org.simple.clinic.summary.bloodsugar.BloodSugarSummaryConfig
+import org.simple.clinic.summary.bloodsugar.BloodSugarSummaryViewEffectHandler
+import org.simple.clinic.summary.bloodsugar.BloodSugarSummaryViewEvent
+import org.simple.clinic.summary.bloodsugar.compose.BloodSugarSummaryCard
+import org.simple.clinic.summary.bloodsugar.compose.BloodSugarSummaryState
+import org.simple.clinic.summary.bloodsugar.UiActions as BloodSugarSummaryUiActions
 import org.simple.clinic.summary.assignedfacility.AssignedFacilityEvent
 import org.simple.clinic.summary.assignedfacility.AssignedFacilitySelected
 import org.simple.clinic.summary.assignedfacility.compose.AssignedFacilityCard
@@ -155,8 +167,8 @@ class PatientSummaryScreen :
   private val bloodPressureSummaryComposeView
     get() = binding.bloodPressureSummaryComposeView
 
-  private val bloodSugarSummaryView
-    get() = binding.bloodSugarSummaryView
+  private val bloodSugarSummaryComposeView
+    get() = binding.bloodSugarSummaryComposeView
 
   private val assignedFacilityComposeView
     get() = binding.assignedFacilityComposeView
@@ -259,15 +271,62 @@ class PatientSummaryScreen :
   @Named("time_for_measurement_history")
   lateinit var measurementTimeFormatter: DateTimeFormatter
 
+  @Inject
+  lateinit var bloodSugarSummaryEffectHandlerFactory: BloodSugarSummaryViewEffectHandler.Factory
+
+  @Inject
+  lateinit var bloodSugarSummaryConfig: BloodSugarSummaryConfig
+
+  @Inject
+  lateinit var bloodSugarUnitPreference: Preference<BloodSugarUnitPreference>
+
   private val assignedFacilityEvents = PublishSubject.create<AssignedFacilityEvent>()
   private val nextAppointmentEvents = PublishSubject.create<NextAppointmentEvent>()
   private val drugSummaryEvents = PublishSubject.create<DrugSummaryEvent>()
   private val medicalHistorySummaryEvents = PublishSubject.create<MedicalHistorySummaryEvent>()
   private val bloodPressureSummaryEvents = PublishSubject.create<BloodPressureSummaryViewEvent>()
+  private val bloodSugarSummaryEvents = PublishSubject.create<BloodSugarSummaryViewEvent>()
   private val assignedFacilityModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val drugSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val medicalHistorySummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
   private val bloodPressureSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+  private val bloodSugarSummaryModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+
+  private val bloodSugarSummaryState by unsafeLazy {
+    BloodSugarSummaryState(
+        bloodSugarSummaryConfig = bloodSugarSummaryConfig,
+        utcClock = utcClock,
+        userClock = userClock,
+        dateFormatter = dateFormatter,
+        timeFormatter = measurementTimeFormatter,
+        features = features,
+        bloodSugarUnitPreference = bloodSugarUnitPreference
+    )
+  }
+
+  private val bloodSugarSummaryUiActions = object : BloodSugarSummaryUiActions {
+    override fun showBloodSugarTypeSelector(currentFacility: Facility) {
+      val intent = BloodSugarTypePickerSheet.intent(requireContext())
+      router.push(AlertFacilityChangeSheet.Key(
+          currentFacilityName = currentFacility.name,
+          continuation = ContinueToActivity(intent, TYPE_PICKER_SHEET)
+      ))
+    }
+
+    override fun showBloodSugarHistoryScreen(patientUuid: UUID) {
+      router.push(BloodSugarHistoryScreen.Key(patientUuid))
+    }
+
+    override fun openBloodSugarUpdateSheet(
+        bloodSugarMeasurementUuid: UUID,
+        measurementType: BloodSugarMeasurementType
+    ) {
+      router.push(BloodSugarEntrySheet.Key.forUpdateBloodSugar(
+          bloodSugarMeasurementUuid = bloodSugarMeasurementUuid,
+          measurementType = measurementType
+      ))
+    }
+  }
 
   private val bloodPressureSummaryState by unsafeLazy {
     BloodPressureSummaryState(
@@ -436,6 +495,7 @@ class PatientSummaryScreen :
     logTeleconsultButtonFrame.applyInsetsBottomPadding()
 
     subscriptions.add(setupChildViewVisibility())
+    subscriptions.add(openBloodSugarEntrySheetAfterTypeIsSelected())
 
     composeView.apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -506,6 +566,23 @@ class PatientSummaryScreen :
               events = bloodPressureSummaryEvents,
               uiActions = bloodPressureSummaryUiActions,
               onModelUpdate = bloodPressureSummaryModelUpdates::onNext
+          )
+        }
+      }
+    }
+
+    bloodSugarSummaryComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BloodSugarSummaryCard(
+              patientUuid = screenKey.patientUuid,
+              state = bloodSugarSummaryState,
+              config = bloodSugarSummaryConfig,
+              effectHandlerFactory = bloodSugarSummaryEffectHandlerFactory,
+              events = bloodSugarSummaryEvents,
+              uiActions = bloodSugarSummaryUiActions,
+              onModelUpdate = bloodSugarSummaryModelUpdates::onNext
           )
         }
       }
@@ -629,14 +706,12 @@ class PatientSummaryScreen :
   @SuppressLint("CheckResult")
   private fun setupChildViewVisibility(): Disposable {
     val modelUpdates: List<Observable<PatientSummaryChildModel>> =
-        listOf(
-            this,
-            bloodSugarSummaryView
-        ).map(::createSummaryChildModelStream) +
+        listOf(createSummaryChildModelStream(this)) +
             assignedFacilityModelUpdates +
             drugSummaryModelUpdates +
             medicalHistorySummaryModelUpdates +
-            bloodPressureSummaryModelUpdates
+            bloodPressureSummaryModelUpdates +
+            bloodSugarSummaryModelUpdates
 
     return Observable
         .combineLatest(modelUpdates) { models -> models.map { it as PatientSummaryChildModel } }
@@ -645,6 +720,20 @@ class PatientSummaryScreen :
         .subscribe {
           summaryLoadingProgressBar.visibility = GONE
           summaryViewsContainer.visibility = VISIBLE
+        }
+  }
+
+  private fun openBloodSugarEntrySheetAfterTypeIsSelected(): Disposable {
+    return screenResults
+        .streamResults()
+        .ofType<ActivityResult>()
+        .filter { it.requestCode == TYPE_PICKER_SHEET && it.succeeded() && it.data != null }
+        .map { it.data!! }
+        .subscribe { intent ->
+          router.push(BloodSugarEntrySheet.Key.forNewBloodSugar(
+              patientUuid = screenKey.patientUuid,
+              measurementType = BloodSugarTypePickerSheet.selectedBloodSugarType(intent)
+          ))
         }
   }
 
@@ -797,11 +886,11 @@ class PatientSummaryScreen :
   }
 
   override fun showDiabetesView() {
-    bloodSugarSummaryView.visibility = VISIBLE
+    bloodSugarSummaryComposeView.visibility = VISIBLE
   }
 
   override fun hideDiabetesView() {
-    bloodSugarSummaryView.visibility = GONE
+    bloodSugarSummaryComposeView.visibility = GONE
   }
 
   override fun showEditPatientScreen(

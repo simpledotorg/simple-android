@@ -64,8 +64,8 @@
         android:layout_marginTop="@dimen/spacing_8"
         android:layout_marginEnd="@dimen/spacing_8" />
 
-      <org.simple.clinic.summary.bloodsugar.ui.BloodSugarSummaryView
-        android:id="@+id/bloodSugarSummaryView"
+      <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/bloodSugarSummaryComposeView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/spacing_8"

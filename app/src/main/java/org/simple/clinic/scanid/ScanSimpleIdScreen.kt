@@ -10,7 +10,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
-import android.view.inputmethod.EditorInfo
 import androidx.camera.core.CameraControl
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
@@ -19,12 +18,22 @@ import androidx.camera.core.Preview
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.material.snackbar.Snackbar
-import com.jakewharton.rxbinding3.widget.editorActionEvents
-import com.jakewharton.rxbinding3.widget.textChangeEvents
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -32,6 +41,7 @@ import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenScanSimpleBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.feature.Feature.SharedHealthRecord
@@ -42,14 +52,13 @@ import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.businessid.Identifier
 import org.simple.clinic.scanid.EnteredCodeValidationResult.Failure.Empty
+import org.simple.clinic.scanid.compose.ScanSimpleIdScreenView
 import org.simple.clinic.scanid.qrcodeanalyzer.MLKitQrCodeAnalyzer
 import org.simple.clinic.scanid.qrcodeanalyzer.ZxingQrCodeAnalyzer
 import org.simple.clinic.summary.OpenIntention
 import org.simple.clinic.summary.PatientSummaryScreenKey
 import org.simple.clinic.util.BitmapUtils
 import org.simple.clinic.util.UtcClock
-import org.simple.clinic.util.applyInsetsBottomMargin
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.hideKeyboard
@@ -93,32 +102,18 @@ class ScanSimpleIdScreen : BaseScreen<
   @Inject
   lateinit var viewEffectHandlerFactory: ScanSimpleIdViewEffectHandler.Factory
 
-  private val appbar
-    get() = binding.appbarLayout
+  private val composeView
+    get() = binding.composeView
 
-  private val toolBar
-    get() = binding.toolBar
+  private var previewView: PreviewView? = null
 
-  private val enteredCodeText
-    get() = binding.enteredCodeText
-
-  private val enteredCodeErrorText
-    get() = binding.shortCodeErrorText
-
-  private val searchingContainer
-    get() = binding.searchingContainer
-
-  private val previewView
-    get() = binding.previewView
-
-  private val viewFinderImageView
-    get() = binding.viewFinderImageView
-
-  private val scanErrorTextView
-    get() = binding.scanErrorTextView
-
-  private val enteredCodeContainer
-    get() = binding.enteredCodeContainer
+  private var title by mutableIntStateOf(R.string.scansimpleid_title)
+  private var enteredCode by mutableStateOf(TextFieldValue(""))
+  private var showQrCodeScanner by mutableStateOf(true)
+  private var showSearching by mutableStateOf(false)
+  private var showScanError by mutableStateOf(false)
+  private var showEnteredCodeContainer by mutableStateOf(true)
+  private var enteredCodeErrorMessage by mutableStateOf<String?>(null)
 
   private val keyboardVisibilityDetector = KeyboardVisibilityDetector()
   private val cameraExecutor = Executors.newSingleThreadExecutor()
@@ -127,6 +122,8 @@ class ScanSimpleIdScreen : BaseScreen<
   }
 
   private val qrScans = PublishSubject.create<ScanSimpleIdEvent>()
+  private val enteredCodeTextChanges = PublishSubject.create<String>()
+  private val enteredCodeSearches = PublishSubject.create<String>()
 
   override fun defaultModel() = ScanSimpleIdModel.create(screenKey.openedFrom, screenKey.patientUuidBeingEdited)
 
@@ -154,14 +151,41 @@ class ScanSimpleIdScreen : BaseScreen<
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    val previewView = PreviewView(requireContext())
+    this.previewView = previewView
+
     super.onViewCreated(view, savedInstanceState)
 
     // It is possible that going back via the app bar from future screens will come back to this
     // screen with the keyboard open. So, we hide it here.
     binding.root.hideKeyboard()
-    appbar.applyStatusBarPadding()
-    enteredCodeContainer.applyInsetsBottomMargin()
-    toolBar.setNavigationOnClickListener { router.pop() }
+
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ScanSimpleIdScreenView(
+              title = stringResource(title),
+              enteredCode = enteredCode,
+              showQrCodeScanner = showQrCodeScanner,
+              showSearching = showSearching,
+              showScanError = showScanError,
+              showEnteredCodeContainer = showEnteredCodeContainer,
+              enteredCodeErrorMessage = enteredCodeErrorMessage,
+              onBackClick = { router.pop() },
+              onEnteredCodeChange = ::updateEnteredCode,
+              onEnteredCodeSearch = { enteredCodeSearches.onNext(enteredCode.text) },
+              cameraPreview = { visible ->
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { previewView },
+                    update = { it.isVisible = visible }
+                )
+              }
+          )
+        }
+      }
+    }
 
     cameraProviderFuture.addListener({
       val cameraProvider = cameraProviderFuture.get()
@@ -169,9 +193,15 @@ class ScanSimpleIdScreen : BaseScreen<
     }, ContextCompat.getMainExecutor(requireContext()))
   }
 
+  override fun onDestroyView() {
+    super.onDestroyView()
+    previewView = null
+  }
+
   @SuppressLint("ClickableViewAccessibility")
   private fun startCamera(cameraProvider: ProcessCameraProvider) {
-    val rotation = previewView.display.rotation
+    val previewView = previewView ?: return
+    val rotation = (previewView.display ?: requireView().display).rotation
 
     val cameraSelector = CameraSelector.Builder()
         .requireLensFacing(CameraSelector.LENS_FACING_BACK)
@@ -213,7 +243,7 @@ class ScanSimpleIdScreen : BaseScreen<
       when (motionEvent.action) {
         MotionEvent.ACTION_DOWN -> true
         MotionEvent.ACTION_UP -> {
-          processTapToFocus(motionEvent, camera.cameraControl)
+          processTapToFocus(previewView, motionEvent, camera.cameraControl)
           true
         }
 
@@ -227,7 +257,7 @@ class ScanSimpleIdScreen : BaseScreen<
     analyzer.setAnalyzer(cameraExecutor, qrCodeAnalyzer)
   }
 
-  private fun processTapToFocus(motionEvent: MotionEvent, cameraControl: CameraControl) {
+  private fun processTapToFocus(previewView: PreviewView, motionEvent: MotionEvent, cameraControl: CameraControl) {
     val meteringPointFactory = previewView.meteringPointFactory
     val point = meteringPointFactory.createPoint(motionEvent.x, motionEvent.y)
     val action = FocusMeteringAction.Builder(point).build()
@@ -240,15 +270,22 @@ class ScanSimpleIdScreen : BaseScreen<
   }
 
   private fun qrCodeChanges(): Observable<UiEvent> {
-    return enteredCodeText
-        .textChangeEvents()
+    return Observable
+        .defer { enteredCodeTextChanges.startWith(enteredCode.text) }
         .map { EnteredCodeChanged }
   }
 
   private fun doneClicks(): Observable<UiEvent> {
-    return enteredCodeText
-        .editorActionEvents { it.actionId == EditorInfo.IME_ACTION_SEARCH }
-        .map { EnteredCodeSearched(EnteredCodeInput(enteredCodeText.text.toString())) }
+    return enteredCodeSearches
+        .map { EnteredCodeSearched(EnteredCodeInput(it)) }
+  }
+
+  private fun updateEnteredCode(newEnteredCode: TextFieldValue) {
+    val hasTextChanged = newEnteredCode.text != enteredCode.text
+    enteredCode = newEnteredCode
+    if (hasTextChanged) {
+      enteredCodeTextChanges.onNext(newEnteredCode.text)
+    }
   }
 
   private fun keyboardEvents(): Observable<UiEvent> {
@@ -301,55 +338,52 @@ class ScanSimpleIdScreen : BaseScreen<
   }
 
   override fun showEnteredCodeValidationError(failure: EnteredCodeValidationResult) {
-    enteredCodeErrorText.visibility = View.VISIBLE
     val validationErrorMessage = if (failure == Empty) {
       R.string.scansimpleid_enteredcode_error_empty
     } else {
       R.string.scansimpleid_enteredcode_error_not_required_length
     }
-    enteredCodeErrorText.text = resources.getString(validationErrorMessage)
+    enteredCodeErrorMessage = getString(validationErrorMessage)
   }
 
   override fun hideEnteredCodeValidationError() {
-    enteredCodeErrorText.visibility = View.GONE
+    enteredCodeErrorMessage = null
   }
 
   override fun hideQrCodeScannerView() {
-    previewView.visibility = View.GONE
-    viewFinderImageView.visibility = View.GONE
+    showQrCodeScanner = false
   }
 
   override fun showQrCodeScannerView() {
-    previewView.visibility = View.VISIBLE
-    viewFinderImageView.visibility = View.VISIBLE
+    showQrCodeScanner = true
   }
 
   override fun showSearchingForPatient() {
-    searchingContainer.visibility = View.VISIBLE
+    showSearching = true
   }
 
   override fun hideSearchingForPatient() {
-    searchingContainer.visibility = View.GONE
+    showSearching = false
   }
 
   override fun hideScanError() {
-    scanErrorTextView.visibility = View.GONE
+    showScanError = false
   }
 
   override fun showScanError() {
-    scanErrorTextView.visibility = View.VISIBLE
+    showScanError = true
   }
 
   override fun hideEnteredCodeContainerView() {
-    enteredCodeContainer.visibility = View.GONE
+    showEnteredCodeContainer = false
   }
 
   override fun setToolBarTitle(openedFrom: OpenedFrom) {
-    toolBar.title = when (openedFrom) {
-      OpenedFrom.InstantSearchScreen, OpenedFrom.PatientsTabScreen -> resources.getString(R.string.scansimpleid_bp_passport_or_national_health_id)
-      OpenedFrom.EditPatientScreen.ToAddBpPassport -> resources.getString(R.string.scansimpleid_bp_passport_title)
+    title = when (openedFrom) {
+      OpenedFrom.InstantSearchScreen, OpenedFrom.PatientsTabScreen -> R.string.scansimpleid_bp_passport_or_national_health_id
+      OpenedFrom.EditPatientScreen.ToAddBpPassport -> R.string.scansimpleid_bp_passport_title
       OpenedFrom.EditPatientScreen.ToAddShrId,
-      OpenedFrom.PatientEntryScreen.ToAddShrId -> resources.getString(R.string.identifiertype_health_id)
+      OpenedFrom.PatientEntryScreen.ToAddShrId -> R.string.identifiertype_health_id
     }
   }
 

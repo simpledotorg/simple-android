@@ -101,19 +101,6 @@
   </style>
 
   <!-- Text Field -->
-  <style name="Widget.Simple.TextField.Large" parent="Widget.MaterialComponents.TextInputEditText.FilledBox.Dense">
-    <!-- Simple EditText is 40dp height, so we need total of 20dp top and bottom. -->
-    <item name="android:paddingTop">@dimen/spacing_16</item>
-    <item name="android:paddingBottom">@dimen/spacing_4</item>
-    <item name="android:textAppearance">?attr/textAppearanceHeadline5</item>
-  </style>
-
-  <style name="Widget.Simple.TextField.Layout.Large" parent="Widget.MaterialComponents.TextInputLayout.FilledBox.Dense">
-    <item name="boxBackgroundColor">@android:color/transparent</item>
-    <item name="hintEnabled">false</item>
-    <item name="materialThemeOverlay">@style/ThemeOverlay.Simple.TextField.Large</item>
-  </style>
-
   <style name="Widget.Simple.TextField" parent="Widget.MaterialComponents.TextInputEditText.FilledBox.Dense">
     <item name="android:textAppearance">?attr/textAppearanceBody1</item>
     <item name="android:paddingTop">26dp</item>
@@ -131,10 +118,6 @@
   <style name="Widget.Simple.CardView" parent="Widget.MaterialComponents.CardView">
     <item name="android:stateListAnimator">@animator/raise_card_on_press</item>
     <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Simple.MaterialCardView</item>
-  </style>
-
-  <style name="Widget.Simple.TextField.Layout.Large.ShortCodeEntry">
-    <item name="android:textAppearance">?attr/textAppearanceHeadline6</item>
   </style>
 
 </resources>

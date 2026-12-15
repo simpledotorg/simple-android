@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.ScreenType
+import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
@@ -450,7 +451,7 @@ private fun BloodSugarDateEntry(
             onDone = onSaveClick
         )
 
-        DateSeparator()
+        MeasurementSeparator(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_8)))
 
         DateField(
             modifier = Modifier.testTag(BLOOD_SUGAR_MONTH_TEST_TAG),
@@ -461,7 +462,7 @@ private fun BloodSugarDateEntry(
             onDone = onSaveClick
         )
 
-        DateSeparator()
+        MeasurementSeparator(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_8)))
 
         DateField(
             modifier = Modifier
@@ -543,20 +544,6 @@ private fun DateField(
         color = SimpleTheme.colors.onSurface67
     )
   }
-}
-
-@Composable
-private fun DateSeparator() {
-  Text(
-      modifier = Modifier.padding(
-          start = dimensionResource(R.dimen.spacing_8),
-          top = dimensionResource(R.dimen.spacing_8),
-          end = dimensionResource(R.dimen.spacing_8)
-      ),
-      text = "/",
-      style = SimpleTheme.typography.material.h3,
-      color = SimpleTheme.colors.material.onSurface.copy(alpha = 0.34f)
-  )
 }
 
 private fun filterReading(value: TextFieldValue, isDecimalInput: Boolean): TextFieldValue {

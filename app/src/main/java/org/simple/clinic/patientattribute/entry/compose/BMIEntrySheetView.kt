@@ -40,6 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
+import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
@@ -135,14 +136,7 @@ fun BMIEntrySheetView(
           testTag = BMI_ENTRY_HEIGHT_TEST_TAG
       )
 
-      Text(
-          modifier = Modifier
-              .alignByBaseline()
-              .padding(horizontal = dimensionResource(R.dimen.spacing_8)),
-          text = "/",
-          style = SimpleTheme.typography.material.h3,
-          color = SimpleTheme.colors.material.onSurface.copy(alpha = 0.34f)
-      )
+      MeasurementSeparator(modifier = Modifier.alignByBaseline())
 
       LabelledMeasurementField(
           modifier = Modifier.alignByBaseline(),

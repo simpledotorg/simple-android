@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
+import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -115,7 +116,7 @@ fun TextInputDatePickerSheetView(
           testTag = TEXT_INPUT_DATE_PICKER_DAY_TEST_TAG
       )
 
-      DateSeparator(modifier = Modifier.alignByBaseline())
+      MeasurementSeparator(modifier = Modifier.alignByBaseline())
 
       LabelledDateField(
           modifier = Modifier.alignByBaseline(),
@@ -127,7 +128,7 @@ fun TextInputDatePickerSheetView(
           testTag = TEXT_INPUT_DATE_PICKER_MONTH_TEST_TAG
       )
 
-      DateSeparator(modifier = Modifier.alignByBaseline())
+      MeasurementSeparator(modifier = Modifier.alignByBaseline())
 
       LabelledDateField(
           modifier = Modifier.alignByBaseline(),
@@ -198,16 +199,6 @@ private fun LabelledDateField(
         color = SimpleTheme.colors.onSurface67
     )
   }
-}
-
-@Composable
-private fun DateSeparator(modifier: Modifier = Modifier) {
-  Text(
-      modifier = modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
-      text = "/",
-      style = SimpleTheme.typography.material.h3,
-      color = SimpleTheme.colors.material.onSurface.copy(alpha = 0.34f)
-  )
 }
 
 @Preview

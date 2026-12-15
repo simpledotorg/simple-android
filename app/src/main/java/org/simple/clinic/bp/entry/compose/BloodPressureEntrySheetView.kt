@@ -52,6 +52,7 @@ import org.simple.clinic.R
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType.BP_ENTRY
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType.DATE_ENTRY
+import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.components.TextButton
@@ -525,16 +526,6 @@ private fun LabelledMeasurementField(
         textAlign = TextAlign.Center
     )
   }
-}
-
-@Composable
-private fun MeasurementSeparator(modifier: Modifier = Modifier) {
-  Text(
-      modifier = modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
-      text = "/",
-      style = SimpleTheme.typography.material.h3,
-      color = SimpleTheme.colors.material.onSurface.copy(alpha = 0.34f)
-  )
 }
 
 @Composable

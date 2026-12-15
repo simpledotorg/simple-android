@@ -84,6 +84,7 @@ androidx-room-paging = { module = "androidx.room:room-paging", version.ref = "an
 androidx-test-junit = "androidx.test.ext:junit:1.3.0"
 androidx-test-runner = "androidx.test:runner:1.7.0"
 androidx-test-rules = "androidx.test:rules:1.7.0"
+androidx-test-espresso-core = "androidx.test.espresso:espresso-core:3.7.0"
 
 androidx-work-runtime = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx-work" }
 androidx-work-rxjava = { module = "androidx.work:work-rxjava2", version.ref = "androidx-work" }
@@ -237,7 +238,7 @@ sentry = { id = "io.sentry.android.gradle", version = "6.28.0" }
 androidx-camera = ["androidx-camera-core", "androidx-camera-camera2", "androidx-camera-view", "androidx-camera-lifecycle"]
 androidx-paging = ["androidx-paging-common", "androidx-paging-runtime", "androidx-paging-rx2"]
 androidx-room = ["androidx-room-runtime", "androidx-room-rx2", "androidx-room-paging"]
-androidx-test = ["androidx-test-junit", "androidx-test-runner", "androidx-test-rules"]
+androidx-test = ["androidx-test-junit", "androidx-test-runner", "androidx-test-rules", "androidx-test-espresso-core"]
 androidx-work = ["androidx-work-runtime", "androidx-work-rxjava", "androidx-work-gcm"]
 
 lint = ["lint-api", "lint-checks"]

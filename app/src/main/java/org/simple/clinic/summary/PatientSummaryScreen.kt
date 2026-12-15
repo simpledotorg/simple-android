@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,10 @@ import org.simple.clinic.scheduleappointment.ScheduleAppointmentSheet
 import org.simple.clinic.scheduleappointment.facilityselection.FacilitySelectionScreen
 import org.simple.clinic.summary.addcholesterol.CholesterolEntrySheet
 import org.simple.clinic.summary.addphone.AddPhoneNumberDialog
+import org.simple.clinic.summary.assignedfacility.AssignedFacilityEffectHandler
+import org.simple.clinic.summary.assignedfacility.AssignedFacilityEvent
+import org.simple.clinic.summary.assignedfacility.AssignedFacilitySelected
+import org.simple.clinic.summary.assignedfacility.compose.AssignedFacilityCard
 import org.simple.clinic.summary.clinicaldecisionsupport.ui.ClinicalDecisionHighBpAlert
 import org.simple.clinic.summary.compose.StatinNudge
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet.LinkIdWithPatientSheetKey
@@ -120,8 +125,8 @@ class PatientSummaryScreen :
   private val bloodSugarSummaryView
     get() = binding.bloodSugarSummaryView
 
-  private val assignedFacilityView
-    get() = binding.assignedFacilityView
+  private val assignedFacilityComposeView
+    get() = binding.assignedFacilityComposeView
 
   private val medicalHistorySummaryView
     get() = binding.medicalHistorySummaryView
@@ -190,6 +195,12 @@ class PatientSummaryScreen :
   @Inject
   lateinit var country: Country
 
+  @Inject
+  lateinit var assignedFacilityEffectHandlerFactory: AssignedFacilityEffectHandler.Factory
+
+  private val assignedFacilityEvents = PublishSubject.create<AssignedFacilityEvent>()
+  private val assignedFacilityModelUpdates = PublishSubject.create<PatientSummaryChildModel>()
+
   private var modelUpdateCallback: PatientSummaryModelUpdateCallback? = null
 
   private val hotEvents = PublishSubject.create<PatientSummaryEvent>()
@@ -243,9 +254,7 @@ class PatientSummaryScreen :
             contactDoctorClicks(),
             hotEvents,
             logTeleconsultClicks(),
-            changeAssignedFacilityClicks(),
-            nextAppointmentActionClicks(),
-            assignedFacilityChanges()
+            nextAppointmentActionClicks()
         )
         .compose(ReportAnalyticsEvents())
         .cast()
@@ -349,6 +358,23 @@ class PatientSummaryScreen :
       }
     }
 
+    assignedFacilityComposeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          AssignedFacilityCard(
+              modifier = Modifier.fillMaxWidth(),
+              patientUuid = screenKey.patientUuid,
+              effectHandlerFactory = assignedFacilityEffectHandlerFactory,
+              events = assignedFacilityEvents,
+              onModelUpdate = assignedFacilityModelUpdates::onNext,
+              onChangeClick = { hotEvents.onNext(ChangeAssignedFacilityClicked) },
+              onAssignedFacilityChanged = { hotEvents.onNext(AssignedFacilityChanged) }
+          )
+        }
+      }
+    }
+
     bottomComposeView.setContent {
       SimpleTheme {
         Column(
@@ -420,9 +446,8 @@ class PatientSummaryScreen :
             drugSummaryView,
             bloodPressureSummaryView,
             bloodSugarSummaryView,
-            assignedFacilityView,
             medicalHistorySummaryView
-        ).map(::createSummaryChildModelStream)
+        ).map(::createSummaryChildModelStream) + assignedFacilityModelUpdates
 
     return Observable
         .combineLatest(modelUpdates) { models -> models.map { it as PatientSummaryChildModel } }
@@ -473,27 +498,11 @@ class PatientSummaryScreen :
         }
   }
 
-  private fun changeAssignedFacilityClicks(): Observable<PatientSummaryEvent> {
-    return Observable.create { emitter ->
-      assignedFacilityView.changeAssignedFacilityClicks = { emitter.onNext(ChangeAssignedFacilityClicked) }
-
-      emitter.setCancellable { assignedFacilityView.changeAssignedFacilityClicks = null }
-    }
-  }
-
   private fun nextAppointmentActionClicks(): Observable<PatientSummaryEvent> {
     return Observable.create { emitter ->
       nextAppointmentFacilityView.nextAppointmentActionClicks = { emitter.onNext(NextAppointmentActionClicked) }
 
       emitter.setCancellable { nextAppointmentFacilityView.nextAppointmentActionClicks = null }
-    }
-  }
-
-  private fun assignedFacilityChanges(): Observable<AssignedFacilityChanged> {
-    return Observable.create { emitter ->
-      assignedFacilityView.assignedFacilityChanges = { emitter.onNext(AssignedFacilityChanged) }
-
-      emitter.setCancellable { assignedFacilityView.assignedFacilityChanges = null }
     }
   }
 
@@ -666,11 +675,11 @@ class PatientSummaryScreen :
   }
 
   override fun showAssignedFacilityView() {
-    assignedFacilityView.visibility = VISIBLE
+    assignedFacilityComposeView.visibility = VISIBLE
   }
 
   override fun hideAssignedFacilityView() {
-    assignedFacilityView.visibility = GONE
+    assignedFacilityComposeView.visibility = GONE
   }
 
   override fun registerSummaryModelUpdateCallback(callback: PatientSummaryModelUpdateCallback?) {
@@ -827,7 +836,7 @@ class PatientSummaryScreen :
   }
 
   override fun dispatchNewAssignedFacility(facility: Facility) {
-    assignedFacilityView.onNewAssignedFacilitySelected(facility)
+    assignedFacilityEvents.onNext(AssignedFacilitySelected(facility))
   }
 
   override fun hidePatientDiedStatus() {

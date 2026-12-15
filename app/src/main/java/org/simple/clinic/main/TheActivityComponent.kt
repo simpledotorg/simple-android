@@ -69,7 +69,6 @@ import org.simple.clinic.settings.changelanguage.ChangeLanguageScreen
 import org.simple.clinic.summary.PatientSummaryScreen
 import org.simple.clinic.summary.addcholesterol.CholesterolEntrySheet
 import org.simple.clinic.summary.addphone.AddPhoneNumberDialog
-import org.simple.clinic.summary.assignedfacility.AssignedFacilityView
 import org.simple.clinic.summary.bloodpressures.ui.BloodPressureSummaryViewInjector
 import org.simple.clinic.summary.bloodsugar.ui.BloodSugarSummaryViewInjector
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet
@@ -99,7 +98,6 @@ interface TheActivityComponent :
     HelpScreen.Injector,
     ReportsScreen.Injector,
     AddPhoneNumberDialog.Injector,
-    AssignedFacilityView.Injector,
     RecentPatientsScreen.Injector,
     ForgotPinCreateNewPinScreen.Injector,
     OverdueScreen.Injector,

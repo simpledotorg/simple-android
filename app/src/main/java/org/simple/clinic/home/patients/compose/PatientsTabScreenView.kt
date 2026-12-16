@@ -40,6 +40,8 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -62,7 +64,7 @@ const val USER_STATUS_AWAITING_APPROVAL_TEST_TAG = "PATIENTS_TAB_USER_STATUS_AWA
 const val USER_STATUS_APPROVED_TEST_TAG = "PATIENTS_TAB_USER_STATUS_APPROVED"
 const val USER_STATUS_AWAITING_SMS_VERIFICATION_TEST_TAG = "PATIENTS_TAB_USER_STATUS_AWAITING_SMS_VERIFICATION"
 const val DISMISS_APPROVED_STATUS_BUTTON_TEST_TAG = "PATIENTS_TAB_DISMISS_APPROVED_STATUS_BUTTON"
-const val ENTER_CODE_BUTTON_TEST_TAG = "PATIENTS_TAB_ENTER_CODE_BUTTON"
+const val ENTER_CODE_BUTTON_TEST_TAG = "enterCodeButton"
 
 private const val USER_STATUS_ANIMATION_DURATION_MILLIS = 250
 
@@ -430,7 +432,9 @@ private fun UserStatusSnackbar(
 
     if (actionText != null) {
       TextButton(
-          modifier = Modifier.testTag(actionTestTag),
+          modifier = Modifier
+              .semantics { testTagsAsResourceId = true }
+              .testTag(actionTestTag),
           colors = ButtonDefaults.textButtonColors(
               contentColor = colorResource(org.simple.clinic.common.R.color.simple_green_200)
           ),

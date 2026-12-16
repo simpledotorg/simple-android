@@ -1,6 +1,9 @@
 package org.simple.clinic.selectcountry
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsPropertiesAndroid
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -52,6 +55,16 @@ class SelectCountryScreenViewTest {
     composeRule.onNodeWithText(composeRule.activity.getString(R.string.selectcountry_title)).assertIsDisplayed()
     composeRule.onNodeWithText("India").assertIsNotSelected()
     composeRule.onNodeWithText("Bangladesh").assertIsSelected()
+  }
+
+  @Test
+  fun theTitleShouldBeExposedAsAResourceIdForMaestro() {
+    setContent(SelectCountryContent.Countries(SelectableCountryItem.from(listOf(india, bangladesh), null, displayNameFetcher)))
+
+    composeRule
+        .onNodeWithTag("select_country_title")
+        .assertIsDisplayed()
+        .assert(SemanticsMatcher.expectValue(SemanticsPropertiesAndroid.TestTagsAsResourceId, true))
   }
 
   @Test

@@ -1,6 +1,9 @@
 package org.simple.clinic.selectstate
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsPropertiesAndroid
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -48,6 +51,16 @@ class SelectStateScreenViewTest {
     composeRule.onNodeWithText(composeRule.activity.getString(R.string.select_state_title)).assertIsDisplayed()
     composeRule.onNodeWithText("Andhra Pradesh").assertIsNotSelected()
     composeRule.onNodeWithText("Kerala").assertIsSelected()
+  }
+
+  @Test
+  fun theTitleShouldBeExposedAsAResourceIdForMaestro() {
+    setContent(states = SelectableStateItem.from(listOf(andhraPradesh, kerala), null))
+
+    composeRule
+        .onNodeWithTag("select_state_title")
+        .assertIsDisplayed()
+        .assert(SemanticsMatcher.expectValue(SemanticsPropertiesAndroid.TestTagsAsResourceId, true))
   }
 
   @Test

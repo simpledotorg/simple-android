@@ -2,6 +2,9 @@ package org.simple.clinic.home.patients
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material.Text
+import androidx.compose.ui.semantics.SemanticsPropertiesAndroid
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -121,6 +124,16 @@ class PatientsTabScreenViewTest {
     composeRule.onNodeWithTag(ENTER_CODE_BUTTON_TEST_TAG).performClick()
 
     assertThat(clicks).isEqualTo(1)
+  }
+
+  @Test
+  fun theEnterCodeButtonShouldBeExposedAsAResourceIdForMaestro() {
+    setContent(userStatus = PatientsTabUserStatus.AwaitingSmsVerification)
+
+    composeRule
+        .onNodeWithTag("enterCodeButton")
+        .assertIsDisplayed()
+        .assert(SemanticsMatcher.expectValue(SemanticsPropertiesAndroid.TestTagsAsResourceId, true))
   }
 
   @Test

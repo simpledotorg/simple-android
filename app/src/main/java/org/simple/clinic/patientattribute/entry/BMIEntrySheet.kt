@@ -70,7 +70,9 @@ class BMIEntrySheet : BaseBottomSheet<
   override fun createUpdate() = BMIEntryUpdate()
 
   override fun createEffectHandler(viewEffectsConsumer: Consumer<BMIEntryViewEffect>) =
-      effectHandlerFactory.create(this).build()
+      effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectsHandler() = BMIEntryViewEffectHandler(this)
 
   override fun additionalEventSources() = listOf(
       additionalEvents

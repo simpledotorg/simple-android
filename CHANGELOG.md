@@ -16,6 +16,7 @@
 
 - Fix the search screen sometimes not searching for an ID entered on the scan screen
 - Fix buttons and sheet results on the patient summary, patients tab, schedule appointment, reassign patient and BMI screens being ignored after a language change or rotation
+- Fix a crash when saving a BMI reading after changing the language with the BMI sheet open
 
 ## 2026.12.01
 

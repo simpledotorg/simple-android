@@ -36,6 +36,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
@@ -49,6 +51,7 @@ const val SELECT_COUNTRY_PROGRESS_TEST_TAG = "SELECT_COUNTRY_PROGRESS"
 const val SELECT_COUNTRY_LIST_TEST_TAG = "SELECT_COUNTRY_LIST"
 const val SELECT_COUNTRY_ERROR_TEST_TAG = "SELECT_COUNTRY_ERROR"
 const val SELECT_COUNTRY_RETRY_TEST_TAG = "SELECT_COUNTRY_RETRY"
+const val SELECT_COUNTRY_TITLE_TEST_TAG = "select_country_title"
 
 sealed interface SelectCountryContent {
 
@@ -139,10 +142,13 @@ private fun CountriesContent(
       horizontalAlignment = Alignment.CenterHorizontally
   ) {
     Text(
-        modifier = Modifier.padding(
-            top = dimensionResource(R.dimen.spacing_24),
-            bottom = dimensionResource(R.dimen.spacing_12)
-        ),
+        modifier = Modifier
+            .padding(
+                top = dimensionResource(R.dimen.spacing_24),
+                bottom = dimensionResource(R.dimen.spacing_12)
+            )
+            .semantics { testTagsAsResourceId = true }
+            .testTag(SELECT_COUNTRY_TITLE_TEST_TAG),
         text = stringResource(R.string.selectcountry_title),
         style = SimpleTheme.typography.material.h6,
         color = SimpleTheme.colors.material.onSurface

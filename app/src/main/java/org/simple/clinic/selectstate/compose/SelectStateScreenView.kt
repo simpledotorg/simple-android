@@ -35,6 +35,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,6 +52,7 @@ const val SELECT_STATE_PROGRESS_TEST_TAG = "SELECT_STATE_PROGRESS"
 const val SELECT_STATE_LIST_TEST_TAG = "SELECT_STATE_LIST"
 const val SELECT_STATE_ERROR_TEST_TAG = "SELECT_STATE_ERROR"
 const val SELECT_STATE_RETRY_TEST_TAG = "SELECT_STATE_RETRY"
+const val SELECT_STATE_TITLE_TEST_TAG = "select_state_title"
 
 @Composable
 fun SelectStateScreenView(
@@ -135,7 +138,10 @@ private fun StatesList(
       horizontalAlignment = Alignment.CenterHorizontally
   ) {
     Text(
-        modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_24)),
+        modifier = Modifier
+            .padding(top = dimensionResource(R.dimen.spacing_24))
+            .semantics { testTagsAsResourceId = true }
+            .testTag(SELECT_STATE_TITLE_TEST_TAG),
         text = stringResource(R.string.select_state_title),
         style = SimpleTheme.typography.material.h6,
         color = SimpleTheme.colors.material.onSurface

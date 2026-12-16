@@ -10,6 +10,7 @@
 - Migrate XML screens, bottom sheets, dialogs and custom views to Jetpack Compose, one commit per screen
 - Add AndroidX Paging Compose
 - Remove the PinEntryEditText and itemanimators libraries
+- Expose the ids the Maestro login flow uses on the Compose select country, select state and patients screens
 
 ### Fixes
 

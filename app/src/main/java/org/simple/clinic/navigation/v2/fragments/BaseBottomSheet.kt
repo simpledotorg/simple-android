@@ -20,6 +20,7 @@ import com.spotify.mobius.Init
 import com.spotify.mobius.Next.noChange
 import com.spotify.mobius.Update
 import com.spotify.mobius.android.MobiusLoopViewModel
+import com.spotify.mobius.disposables.Disposable as MobiusDisposable
 import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import io.reactivex.Observable
@@ -27,7 +28,6 @@ import io.reactivex.ObservableTransformer
 import io.reactivex.disposables.Disposable
 import org.simple.clinic.mobius.ViewEffectsHandler
 import org.simple.clinic.mobius.ViewRenderer
-import org.simple.clinic.mobius.eventSources
 import org.simple.clinic.mobius.first
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.util.unsafeLazy
@@ -40,6 +40,7 @@ abstract class BaseBottomSheet<K : ScreenKey, B : ViewBinding, M : Parcelable, E
 
   private lateinit var viewModel: MobiusLoopViewModel<M, E, F, V>
   private lateinit var eventsDisposable: Disposable
+  private val additionalEventSourcesDisposables = mutableListOf<MobiusDisposable>()
 
   protected val screenKey by unsafeLazy { ScreenKey.key<K>(this) }
 
@@ -115,7 +116,6 @@ abstract class BaseBottomSheet<K : ScreenKey, B : ViewBinding, M : Parcelable, E
     viewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
       private fun loop(viewEffectsConsumer: Consumer<V>) = RxMobius
           .loop(createUpdate(), createEffectHandler(viewEffectsConsumer))
-          .eventSources(additionalEventSources())
 
       @Suppress("UNCHECKED_CAST")
       override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -128,6 +128,10 @@ abstract class BaseBottomSheet<K : ScreenKey, B : ViewBinding, M : Parcelable, E
     }).get()
 
     eventsDisposable = events().subscribe { viewModel.dispatchEvent(it!!) }
+
+    additionalEventSourcesDisposables += additionalEventSources().map { eventSource ->
+      eventSource.subscribe { viewModel.dispatchEvent(it!!) }
+    }
 
     val uiRenderer = uiRenderer()
     viewModel.models.observe(viewLifecycleOwner, uiRenderer::render)
@@ -143,6 +147,8 @@ abstract class BaseBottomSheet<K : ScreenKey, B : ViewBinding, M : Parcelable, E
   override fun onDestroyView() {
     super.onDestroyView()
     eventsDisposable.dispose()
+    additionalEventSourcesDisposables.forEach(MobiusDisposable::dispose)
+    additionalEventSourcesDisposables.clear()
     _binding = null
     behavior?.removeBottomSheetCallback(bottomSheetCallback)
     behavior = null

@@ -2,6 +2,9 @@ package org.simple.clinic.teleconsultlog.shareprescription
 
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,6 +24,7 @@ import org.simple.clinic.teleconsultlog.shareprescription.compose.TELECONSULT_SH
 import org.simple.clinic.teleconsultlog.shareprescription.compose.TELECONSULT_SHARE_PRESCRIPTION_PATIENT_TEST_TAG
 import org.simple.clinic.teleconsultlog.shareprescription.compose.TELECONSULT_SHARE_PRESCRIPTION_REGISTRATION_ID_TEST_TAG
 import org.simple.clinic.teleconsultlog.shareprescription.compose.TELECONSULT_SHARE_PRESCRIPTION_SHARE_TEST_TAG
+import org.simple.clinic.teleconsultlog.shareprescription.compose.TELECONSULT_SHARE_PRESCRIPTION_SIGNATURE_TEST_TAG
 import org.simple.clinic.teleconsultlog.shareprescription.compose.TeleconsultSharePrescriptionScreenView
 import org.simple.clinic.teleconsultlog.shareprescription.compose.teleconsultSharePrescriptionMedicineTestTag
 import java.time.Duration
@@ -50,6 +54,21 @@ class TeleconsultSharePrescriptionScreenViewTest {
         .assertTextEquals(composeRule.activity.getString(R.string.screen_teleconsult_share_prescription_medical_registration_id, "637835171"))
     composeRule.onNodeWithTag(teleconsultSharePrescriptionMedicineTestTag(0), useUnmergedTree = true)
         .assertExists()
+  }
+
+  @Test
+  fun theSignatureShouldBeShownWhenItIsLoaded() {
+    val signature = Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888).asImageBitmap()
+    setContent(signature = signature)
+
+    composeRule.onNodeWithTag(TELECONSULT_SHARE_PRESCRIPTION_SIGNATURE_TEST_TAG).assertIsDisplayed()
+  }
+
+  @Test
+  fun theSignatureShouldNotBeShownWhenItIsNotLoaded() {
+    setContent(signature = null)
+
+    composeRule.onNodeWithTag(TELECONSULT_SHARE_PRESCRIPTION_SIGNATURE_TEST_TAG).assertDoesNotExist()
   }
 
   @Test
@@ -98,6 +117,7 @@ class TeleconsultSharePrescriptionScreenViewTest {
   }
 
   private fun setContent(
+      signature: ImageBitmap? = null,
       isDownloadInProgress: Boolean = false,
       onBackClick: () -> Unit = {},
       onDownloadClick: (Bitmap) -> Unit = {},
@@ -116,7 +136,7 @@ class TeleconsultSharePrescriptionScreenViewTest {
                 defaultFrequency = MedicineFrequency.OD
             ),
             instructions = "Remind to come back in 30 days",
-            signature = null,
+            signature = signature,
             medicalRegistrationId = "637835171",
             isDownloadInProgress = isDownloadInProgress,
             isShareInProgress = false,

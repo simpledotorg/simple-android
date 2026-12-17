@@ -11,6 +11,7 @@
 - Add AndroidX Paging Compose
 - Remove the PinEntryEditText and itemanimators libraries
 - Expose the ids the Maestro login flow uses on the Compose select country, select state and patients screens
+- Add a baseline profile and its generator for app start-up, recent patients, the patient summary, the Overdue list and search
 
 ### Fixes
 

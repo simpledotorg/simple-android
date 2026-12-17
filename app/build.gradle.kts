@@ -13,6 +13,7 @@ plugins {
   alias(libs.plugins.ksp)
   alias(libs.plugins.kotlin.compose.compiler)
   alias(libs.plugins.google.services)
+  alias(libs.plugins.androidx.baselineprofile)
 }
 
 sentry {
@@ -292,6 +293,7 @@ dependencies {
   implementation(libs.androidx.viewpager2)
   implementation(libs.androidx.security.crypto)
   implementation(libs.androidx.activity)
+  implementation(libs.androidx.profileinstaller)
 
   implementation(libs.bundles.androidx.camera)
 
@@ -465,6 +467,18 @@ dependencies {
   androidTestImplementation(libs.apache.commons.math)
 
   releaseImplementation(libs.chucker.no.op)
+}
+
+baselineProfile {
+  mergeIntoMain = true
+  saveInSrc = true
+  automaticGenerationDuringBuild = false
+
+  variants {
+    create("securityRelease") {
+      from(project(":baselineprofile"))
+    }
+  }
 }
 
 tasks.withType<Test> {

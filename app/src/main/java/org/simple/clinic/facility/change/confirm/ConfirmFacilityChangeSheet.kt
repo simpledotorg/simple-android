@@ -35,7 +35,7 @@ class ConfirmFacilityChangeSheet :
         ConfirmFacilityChangeModel,
         ConfirmFacilityChangeEvent,
         ConfirmFacilityChangeEffect,
-        Unit>(),
+        ConfirmFacilityChangeViewEffect>(),
     ConfirmFacilityChangeUiActions {
 
   companion object {
@@ -73,7 +73,9 @@ class ConfirmFacilityChangeSheet :
 
   override fun createInit() = ConfirmFacilityChangeInit()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<ConfirmFacilityChangeViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectsHandler() = ConfirmFacilityChangeViewEffectHandler(this)
 
   private val selectedFacility: Facility by unsafeLazy { screenKey.facility }
 

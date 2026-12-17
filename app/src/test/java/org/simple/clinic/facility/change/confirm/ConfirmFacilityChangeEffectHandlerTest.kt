@@ -40,7 +40,7 @@ class ConfirmFacilityChangeEffectHandlerTest {
       reportsSync = reportsSync,
       schedulersProvider = TestSchedulersProvider.trampoline(),
       clock = clock,
-      uiActions = uiActions,
+      viewEffectsConsumer = ConfirmFacilityChangeViewEffectHandler(uiActions)::handle,
       isFacilitySwitchedPreference = isFacilitySwitchedPreference,
       facilitySyncGroupSwitchAtPreference = facilitySyncGroupSwitchedAtPreference
   )

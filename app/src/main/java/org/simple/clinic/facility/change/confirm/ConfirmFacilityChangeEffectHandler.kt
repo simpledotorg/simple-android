@@ -1,6 +1,7 @@
 package org.simple.clinic.facility.change.confirm
 
 import com.f2prateek.rx.preferences2.Preference
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -25,21 +26,21 @@ class ConfirmFacilityChangeEffectHandler @AssistedInject constructor(
     private val reportsSync: ReportsSync,
     private val schedulersProvider: SchedulersProvider,
     private val clock: UtcClock,
-    @Assisted private val uiActions: ConfirmFacilityChangeUiActions,
+    @Assisted private val viewEffectsConsumer: Consumer<ConfirmFacilityChangeViewEffect>,
     @Named("is_facility_switched") private val isFacilitySwitchedPreference: Preference<Boolean>,
     @TypedPreference(FacilitySyncGroupSwitchedAt) private val facilitySyncGroupSwitchAtPreference: Preference<Optional<Instant>>
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: ConfirmFacilityChangeUiActions): ConfirmFacilityChangeEffectHandler
+    fun create(viewEffectsConsumer: Consumer<ConfirmFacilityChangeViewEffect>): ConfirmFacilityChangeEffectHandler
   }
 
   fun build(): ObservableTransformer<ConfirmFacilityChangeEffect, ConfirmFacilityChangeEvent> {
     return RxMobius
         .subtypeEffectHandler<ConfirmFacilityChangeEffect, ConfirmFacilityChangeEvent>()
         .addTransformer(ChangeFacilityEffect::class.java, changeFacility(schedulersProvider.io()))
-        .addAction(CloseSheet::class.java, { uiActions.closeSheet() }, schedulersProvider.ui())
+        .addConsumer(ConfirmFacilityChangeViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
         .addTransformer(LoadCurrentFacility::class.java, loadCurrentFacility())
         .addTransformer(TouchFacilitySyncGroupSwitchedAtTime::class.java, touchFacilitySyncGroupSwitchedAtTime())
         .build()

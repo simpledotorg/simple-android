@@ -70,11 +70,18 @@ fun RegistrationNameScreenView(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .statusBarsPadding()
             .zIndex(1f),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+      RegistrationBackButton(
+          modifier = Modifier
+              .align(Alignment.Start)
+              .testTag(FULL_NAME_BACK_BUTTON_TEST_TAG),
+          onClick = onBackClick
+      )
+
       Image(
-          modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_40)),
           painter = painterResource(R.drawable.logo_large),
           contentDescription = null
       )
@@ -144,13 +151,6 @@ fun RegistrationNameScreenView(
         }
       }
     }
-
-    RegistrationBackButton(
-        modifier = Modifier
-            .statusBarsPadding()
-            .testTag(FULL_NAME_BACK_BUTTON_TEST_TAG),
-        onClick = onBackClick
-    )
 
     FilledButtonWithFrame(
         modifier = Modifier

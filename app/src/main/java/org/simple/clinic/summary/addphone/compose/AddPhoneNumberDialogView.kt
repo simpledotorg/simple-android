@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.ContentAlpha
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
@@ -83,7 +84,12 @@ fun AddPhoneNumberDialogView(
           ),
           colors = TextFieldDefaults.textFieldColors(
               backgroundColor = Color.Transparent,
-              textColor = SimpleTheme.colors.material.onSurface
+              textColor = SimpleTheme.colors.material.onSurface,
+              unfocusedLabelColor = if (errorMessage != null) {
+                SimpleTheme.colors.material.error
+              } else {
+                SimpleTheme.colors.material.onSurface.copy(ContentAlpha.medium)
+              }
           ),
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.None),
           trailingIcon = if (errorMessage != null) {

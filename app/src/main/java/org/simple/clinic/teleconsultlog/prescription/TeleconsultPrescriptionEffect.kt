@@ -4,11 +4,13 @@ import java.util.UUID
 
 sealed class TeleconsultPrescriptionEffect
 
+sealed class TeleconsultPrescriptionViewEffect : TeleconsultPrescriptionEffect()
+
 data class LoadPatientDetails(val patientUuid: UUID) : TeleconsultPrescriptionEffect()
 
-data object GoBack : TeleconsultPrescriptionEffect()
+data object GoBack : TeleconsultPrescriptionViewEffect()
 
-data object ShowSignatureRequiredError : TeleconsultPrescriptionEffect()
+data object ShowSignatureRequiredError : TeleconsultPrescriptionViewEffect()
 
 data class LoadDataForNextClick(
     val patientUuid: UUID,
@@ -26,7 +28,7 @@ data class AddTeleconsultIdToPrescribedDrugs(
 data class OpenSharePrescriptionScreen(
     val patientUuid: UUID,
     val medicalInstructions: String
-) : TeleconsultPrescriptionEffect()
+) : TeleconsultPrescriptionViewEffect()
 
 data class SaveMedicalRegistrationId(val medicalRegistrationId: String) : TeleconsultPrescriptionEffect()
 
@@ -35,4 +37,4 @@ data class UpdateTeleconsultRecordMedicalRegistrationId(
     val medicalRegistrationId: String
 ) : TeleconsultPrescriptionEffect()
 
-data object ShowMedicinesRequiredError : TeleconsultPrescriptionEffect()
+data object ShowMedicinesRequiredError : TeleconsultPrescriptionViewEffect()

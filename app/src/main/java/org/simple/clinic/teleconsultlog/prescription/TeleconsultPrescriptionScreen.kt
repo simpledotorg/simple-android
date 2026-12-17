@@ -67,7 +67,7 @@ class TeleconsultPrescriptionScreen : BaseScreen<
     TeleconsultPrescriptionModel,
     TeleconsultPrescriptionEvent,
     TeleconsultPrescriptionEffect,
-    Unit>(), TeleconsultPrescriptionUi, TeleconsultPrescriptionUiActions {
+    TeleconsultPrescriptionViewEffect>(), TeleconsultPrescriptionUi, TeleconsultPrescriptionUiActions {
 
   private val composeView
     get() = binding.composeView
@@ -179,9 +179,11 @@ class TeleconsultPrescriptionScreen : BaseScreen<
 
   override fun createUpdate() = TeleconsultPrescriptionUpdate()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandler
-      .create(this)
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<TeleconsultPrescriptionViewEffect>) = effectHandler
+      .create(viewEffectsConsumer)
       .build()
+
+  override fun viewEffectHandler() = TeleconsultPrescriptionViewEffectHandler(this)
 
   override fun uiRenderer() = TeleconsultPrescriptionUiRenderer(this)
 

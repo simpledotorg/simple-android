@@ -33,7 +33,7 @@ class ChangeLanguageScreen : BaseScreen<
     ChangeLanguageModel,
     ChangeLanguageEvent,
     ChangeLanguageEffect,
-    Unit>(), ChangeLanguageUi, UiActions {
+    ChangeLanguageViewEffect>(), ChangeLanguageUi, UiActions {
 
   @Inject
   lateinit var router: Router
@@ -55,8 +55,10 @@ class ChangeLanguageScreen : BaseScreen<
 
   override fun createUpdate() = ChangeLanguageUpdate()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) =
-      effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<ChangeLanguageViewEffect>) =
+      effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = ChangeLanguageViewEffectHandler(this)
 
   override fun uiRenderer() = ChangeLanguageUiRenderer(this)
 

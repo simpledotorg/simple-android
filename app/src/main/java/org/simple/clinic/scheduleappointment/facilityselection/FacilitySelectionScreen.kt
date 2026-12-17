@@ -37,7 +37,7 @@ class FacilitySelectionScreen :
         FacilitySelectionModel,
         FacilitySelectionEvent,
         FacilitySelectionEffect,
-        Unit>(),
+        FacilitySelectionViewEffect>(),
     FacilitySelectionUi,
     FacilitySelectionUiActions {
 
@@ -111,7 +111,9 @@ class FacilitySelectionScreen :
 
   override fun createInit() = FacilitySelectionInit()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<FacilitySelectionViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = FacilitySelectionViewEffectHandler(this)
 
   override fun bindView(
       layoutInflater: LayoutInflater,

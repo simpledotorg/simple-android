@@ -28,13 +28,15 @@ class DrugSearchEffectHandlerTest {
   private val facility = TestData.facility(uuid = UUID.fromString("6718d30a-a755-4422-b0a1-802c989c56ce"),
       name = "PHC Obvious")
 
+  private val viewEffectHandler = DrugSearchViewEffectHandler(uiActions)
+
   private val testCase = EffectHandlerTestCase(DrugSearchEffectHandler(
       schedulersProvider = TestSchedulersProvider.trampoline(),
       drugsRepository = repository,
       pagerFactory = pagerFactory,
       drugsSearchResultsPageSize = drugsSearchResultsPageSize,
       currentFacility = { facility },
-      uiActions = uiActions
+      viewEffectsConsumer = viewEffectHandler::handle
   ).build())
 
   @After

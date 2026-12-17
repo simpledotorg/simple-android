@@ -83,6 +83,11 @@ class CustomDrugEntrySheet : BaseBottomSheet<
   private var requestDosageFocus by mutableStateOf(false)
   private var clearDosageFocus by mutableStateOf(false)
 
+  companion object {
+    private const val KEY_DOSAGE_TEXT = "custom_drug_entry_dosage_text"
+    private const val KEY_FREQUENCY_LABEL = "custom_drug_entry_frequency_label"
+  }
+
   override fun defaultModel() = CustomDrugEntryModel.default(openAs, getString(R.string.custom_drug_entry_sheet_dosage_placeholder))
 
   override fun bindView(
@@ -129,10 +134,22 @@ class CustomDrugEntrySheet : BaseBottomSheet<
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
+    if (savedInstanceState != null) {
+      val savedDosage = savedInstanceState.getString(KEY_DOSAGE_TEXT).orEmpty()
+      dosage = TextFieldValue(text = savedDosage, selection = TextRange(savedDosage.length))
+      frequencyLabel = savedInstanceState.getString(KEY_FREQUENCY_LABEL)
+    }
+
     setFragmentResultListener(SelectDrugFrequency) { _, result ->
       if (result is Succeeded)
         hotEvents.onNext(FrequencyEdited(SelectDrugFrequencyDialog.readDrugFrequency(result)))
     }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_DOSAGE_TEXT, dosage.text)
+    outState.putString(KEY_FREQUENCY_LABEL, frequencyLabel)
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

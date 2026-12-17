@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -81,6 +83,25 @@ class FacilityPickerContentTest {
     val all = composeRule.activity.getString(R.string.facilitypicker_header_all_facilities).uppercase()
     composeRule.onNodeWithText(suggested).assertIsDisplayed()
     composeRule.onNodeWithText(all).assertIsDisplayed()
+  }
+
+  @Test
+  fun aNearbyFacilityShouldBeShownInBothTheSuggestedAndAllSections() {
+    val facility = TestData.facility(
+        uuid = UUID.fromString("4d8b0f5c-6e3a-4b9c-9a7f-8c0d2e4f6a13"),
+        name = "PHC Khardi",
+        streetAddress = null
+    )
+    setContent(
+        facilityItems = listOf(
+            Header.SuggestedFacilities(hasSpacingWithPreviousSection = false),
+            facilityOption(facility),
+            Header.AllFacilities(hasSpacingWithPreviousSection = true),
+            facilityOption(facility)
+        )
+    )
+
+    composeRule.onAllNodesWithText("PHC Khardi").assertCountEquals(2)
   }
 
   @Test

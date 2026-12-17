@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -209,6 +209,7 @@ private fun FacilityList(
     modifier: Modifier = Modifier,
 ) {
   val listState = rememberLazyListState()
+  val itemKeys = remember(facilityItems) { itemKeys(facilityItems) }
 
   LaunchedEffect(listState) {
     listState.interactionSource.interactions
@@ -223,11 +224,11 @@ private fun FacilityList(
       state = listState,
       contentPadding = PaddingValues(bottom = dimensionResource(R.dimen.spacing_8))
   ) {
-    items(
+    itemsIndexed(
         items = facilityItems,
-        key = ::itemKey,
-        contentType = { it::class.simpleName }
-    ) { item ->
+        key = { index, _ -> itemKeys[index] },
+        contentType = { _, item -> item::class.simpleName }
+    ) { _, item ->
       when (item) {
         is Header -> FacilityListHeader(header = item)
         is FacilityOption -> FacilityOptionItem(
@@ -239,10 +240,22 @@ private fun FacilityList(
   }
 }
 
-private fun itemKey(item: FacilityListItem): Any = when (item) {
-  is Header.SuggestedFacilities -> "suggested_facilities_header"
-  is Header.AllFacilities -> "all_facilities_header"
-  is FacilityOption -> item.facility.uuid
+private fun itemKeys(items: List<FacilityListItem>): List<Any> {
+  var isInSuggestedSection = false
+
+  return items.map { item ->
+    when (item) {
+      is Header.SuggestedFacilities -> {
+        isInSuggestedSection = true
+        "suggested_facilities_header"
+      }
+      is Header.AllFacilities -> {
+        isInSuggestedSection = false
+        "all_facilities_header"
+      }
+      is FacilityOption -> if (isInSuggestedSection) "suggested_${item.facility.uuid}" else item.facility.uuid
+    }
+  }
 }
 
 @Composable

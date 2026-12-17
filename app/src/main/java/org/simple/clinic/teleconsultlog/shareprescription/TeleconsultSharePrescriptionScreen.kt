@@ -52,7 +52,7 @@ class TeleconsultSharePrescriptionScreen :
         TeleconsultSharePrescriptionModel,
         TeleconsultSharePrescriptionEvent,
         TeleconsultSharePrescriptionEffect,
-        Unit>(),
+        TeleconsultSharePrescriptionViewEffect>(),
     TeleconsultSharePrescriptionUi, TeleconsultSharePrescriptionUiActions {
 
   private val composeView
@@ -130,7 +130,9 @@ class TeleconsultSharePrescriptionScreen :
 
   override fun createInit() = TeleconsultSharePrescriptionInit()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandler.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<TeleconsultSharePrescriptionViewEffect>) = effectHandler.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = TeleconsultSharePrescriptionViewEffectHandler(this)
 
   override fun onAttach(context: Context) {
     context.injector<Injector>().inject(this)

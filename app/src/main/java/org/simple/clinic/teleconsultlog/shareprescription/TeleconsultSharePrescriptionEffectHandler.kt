@@ -1,6 +1,7 @@
 package org.simple.clinic.teleconsultlog.shareprescription
 
 import com.f2prateek.rx.preferences2.Preference
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -20,14 +21,14 @@ class TeleconsultSharePrescriptionEffectHandler @AssistedInject constructor(
     private val patientRepository: PatientRepository,
     private val prescriptionRepository: PrescriptionRepository,
     private val signatureRepository: SignatureRepository,
-    @Assisted private val uiActions: TeleconsultSharePrescriptionUiActions,
+    @Assisted private val viewEffectsConsumer: Consumer<TeleconsultSharePrescriptionViewEffect>,
     @TypedPreference(MedicalRegistrationId) private val medicalRegistrationId: Preference<Optional<String>>,
     private val teleconsultSharePrescriptionRepository: TeleconsultSharePrescriptionRepository
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: TeleconsultSharePrescriptionUiActions): TeleconsultSharePrescriptionEffectHandler
+    fun create(viewEffectsConsumer: Consumer<TeleconsultSharePrescriptionViewEffect>): TeleconsultSharePrescriptionEffectHandler
   }
 
   fun build(): ObservableTransformer<TeleconsultSharePrescriptionEffect, TeleconsultSharePrescriptionEvent> {
@@ -35,17 +36,12 @@ class TeleconsultSharePrescriptionEffectHandler @AssistedInject constructor(
         .subtypeEffectHandler<TeleconsultSharePrescriptionEffect, TeleconsultSharePrescriptionEvent>()
         .addTransformer(LoadPatientMedicines::class.java, loadPatientMedicines())
         .addTransformer(LoadSignature::class.java, loadSignature())
-        .addConsumer(SetSignature::class.java, { uiActions.setSignatureBitmap(it.bitmap) }, schedulersProvider.ui())
         .addTransformer(LoadMedicalRegistrationId::class.java, loadMedicalRegistrationID())
-        .addConsumer(SetMedicalRegistrationId::class.java, { uiActions.setMedicalRegistrationId(it.medicalRegistrationId) }, schedulersProvider.ui())
         .addTransformer(SaveBitmapInExternalStorage::class.java, saveBitmapInExternalStorage())
-        .addAction(GoToHomeScreen::class.java, { uiActions.openHomeScreen() }, schedulersProvider.ui())
         .addTransformer(LoadPatientProfile::class.java, loadPatientProfile())
         .addTransformer(SharePrescriptionAsImage::class.java, saveBitmapInExternalStorageForSharing())
         .addTransformer(RetrievePrescriptionImageUri::class.java, loadPrescriptionImageUri())
-        .addConsumer(OpenSharingDialog::class.java, { uiActions.sharePrescriptionAsImage(it.imageUri) }, schedulersProvider.ui())
-        .addAction(GoBack::class.java, { uiActions.goToPreviousScreen() }, schedulersProvider.ui())
-        .addAction(ShowImageSavedToast::class.java, uiActions::showImageSavedToast, schedulersProvider.ui())
+        .addConsumer(TeleconsultSharePrescriptionViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
         .build()
   }
 

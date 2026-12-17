@@ -40,6 +40,8 @@ import io.reactivex.disposables.Disposable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
 import io.reactivex.subjects.PublishSubject
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
@@ -473,9 +475,16 @@ class PatientSummaryScreen :
 
     LaunchedEffect(medicalHistoryErrorDialog) {
       if (medicalHistoryErrorDialog != null) {
-        scrollState.animateScrollTo(medicalHistorySummaryTop)
-        medicalHistoryErrorDialog()
-        pendingMedicalHistoryErrorDialog = null
+        try {
+          try {
+            scrollState.animateScrollTo(medicalHistorySummaryTop)
+          } catch (e: CancellationException) {
+            ensureActive()
+          }
+          medicalHistoryErrorDialog()
+        } finally {
+          pendingMedicalHistoryErrorDialog = null
+        }
       }
     }
 

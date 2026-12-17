@@ -44,7 +44,7 @@ class TeleconsultRecordScreen :
         TeleconsultRecordModel,
         TeleconsultRecordEvent,
         TeleconsultRecordEffect,
-        Unit>(),
+        TeleconsultRecordViewEffect>(),
     TeleconsultRecordUi,
     UiActions,
     HandlesBack {
@@ -100,7 +100,9 @@ class TeleconsultRecordScreen :
 
   override fun createInit() = TeleconsultRecordInit()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<TeleconsultRecordViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = TeleconsultRecordViewEffectHandler(this)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)

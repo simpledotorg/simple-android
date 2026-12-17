@@ -119,7 +119,7 @@ class AddPhoneNumberDialogLogicTest {
         uuidGenerator = uuidGenerator,
         validator = validator,
         schedulersProvider = TestSchedulersProvider.trampoline(),
-        uiActions = uiActions
+        viewEffectsConsumer = AddPhoneNumberViewEffectHandler(uiActions)::handle
     )
     val uiRenderer = AddPhoneNumberUiRender(ui)
 

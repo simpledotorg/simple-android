@@ -6,6 +6,8 @@ sealed class AddPhoneNumberEffect
 
 data class AddPhoneNumber(val patientUuid: UUID, val newNumber: String) : AddPhoneNumberEffect()
 
-data object CloseDialog : AddPhoneNumberEffect()
-
 data class ValidatePhoneNumber(val newNumber: String) : AddPhoneNumberEffect()
+
+sealed class AddPhoneNumberViewEffect : AddPhoneNumberEffect()
+
+data object CloseDialog : AddPhoneNumberViewEffect()

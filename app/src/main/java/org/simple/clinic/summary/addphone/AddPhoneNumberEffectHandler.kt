@@ -1,5 +1,6 @@
 package org.simple.clinic.summary.addphone
 
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -17,18 +18,18 @@ class AddPhoneNumberEffectHandler @AssistedInject constructor(
     private val repository: PatientRepository,
     private val uuidGenerator: UuidGenerator,
     private val validator: PhoneNumberValidator,
-    @Assisted private val uiActions: UiActions
+    @Assisted private val viewEffectsConsumer: Consumer<AddPhoneNumberViewEffect>
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: UiActions): AddPhoneNumberEffectHandler
+    fun create(viewEffectsConsumer: Consumer<AddPhoneNumberViewEffect>): AddPhoneNumberEffectHandler
   }
 
   fun build(): ObservableTransformer<AddPhoneNumberEffect, AddPhoneNumberEvent> = RxMobius
       .subtypeEffectHandler<AddPhoneNumberEffect, AddPhoneNumberEvent>()
       .addTransformer(AddPhoneNumber::class.java, addPhoneNumber())
-      .addAction(CloseDialog::class.java, uiActions::closeDialog, schedulersProvider.ui())
+      .addConsumer(AddPhoneNumberViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
       .addTransformer(ValidatePhoneNumber::class.java, validatePhoneNumber())
       .build()
 

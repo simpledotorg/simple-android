@@ -39,7 +39,7 @@ class FacilityChangeScreen :
         FacilityChangeModel,
         FacilityChangeEvent,
         FacilityChangeEffect,
-        Unit>(),
+        FacilityChangeViewEffect>(),
     FacilityChangeUi,
     FacilityChangeUiActions {
 
@@ -78,7 +78,9 @@ class FacilityChangeScreen :
 
   override fun uiRenderer() = FacilityChangeUiRenderer(this)
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<FacilityChangeViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = FacilityChangeViewEffectHandler(this)
 
   private val composeView
     get() = binding.composeView

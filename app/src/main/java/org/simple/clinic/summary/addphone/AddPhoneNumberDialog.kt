@@ -39,7 +39,7 @@ class AddPhoneNumberDialog : BaseDialog<
     AddPhoneNumberModel,
     AddPhoneNumberEvent,
     AddPhoneNumberEffect,
-    Nothing>(), AddPhoneNumberUi, UiActions {
+    AddPhoneNumberViewEffect>(), AddPhoneNumberUi, UiActions {
 
   companion object {
     private const val KEY_PHONE_NUMBER = "org.simple.clinic.summary.addphone.AddPhoneNumberDialog.KEY_PHONE_NUMBER"
@@ -69,9 +69,11 @@ class AddPhoneNumberDialog : BaseDialog<
 
   override fun createUpdate() = AddPhoneNumberUpdate()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Nothing>) = effectHandlerFactory
-      .create(this)
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<AddPhoneNumberViewEffect>) = effectHandlerFactory
+      .create(viewEffectsConsumer)
       .build()
+
+  override fun viewEffectHandler() = AddPhoneNumberViewEffectHandler(this)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)

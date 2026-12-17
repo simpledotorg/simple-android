@@ -46,7 +46,7 @@ class DrugsSearchScreen : BaseScreen<
     DrugSearchModel,
     DrugSearchEvent,
     DrugSearchEffect,
-    Unit>(), DrugSearchUi, UiActions {
+    DrugSearchViewEffect>(), DrugSearchUi, UiActions {
 
   @Inject
   lateinit var effectHandlerFactory: DrugSearchEffectHandler.Factory
@@ -81,7 +81,9 @@ class DrugsSearchScreen : BaseScreen<
 
   override fun createUpdate() = DrugSearchUpdate()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<DrugSearchViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = DrugSearchViewEffectHandler(this)
 
   override fun uiRenderer() = DrugSearchUiRenderer(this)
 

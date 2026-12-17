@@ -161,7 +161,7 @@ class UpdatePhoneNumberDialogLogicTest {
         patientRepository = repository,
         validator = validator,
         schedulersProvider = TestSchedulersProvider.trampoline(),
-        uiActions = uiActions
+        viewEffectsConsumer = UpdatePhoneNumberViewEffectHandler(uiActions)::handle
     )
 
     val uiRenderer = UpdatePhoneNumberUiRenderer(ui)

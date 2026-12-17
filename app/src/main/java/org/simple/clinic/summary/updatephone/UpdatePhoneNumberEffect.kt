@@ -4,17 +4,17 @@ import org.simple.clinic.patient.PatientUuid
 
 sealed class UpdatePhoneNumberEffect
 
-data class PrefillPhoneNumber(val phoneNumber: String) : UpdatePhoneNumberEffect()
+data class PrefillPhoneNumber(val phoneNumber: String) : UpdatePhoneNumberViewEffect()
 
 data class LoadPhoneNumber(val patientUuid: PatientUuid) : UpdatePhoneNumberEffect()
 
 data class ValidatePhoneNumber(val phoneNumber: String) : UpdatePhoneNumberEffect()
 
-data object ShowBlankPhoneNumberError : UpdatePhoneNumberEffect()
+data object ShowBlankPhoneNumberError : UpdatePhoneNumberViewEffect()
 
-data class ShowPhoneNumberTooShortError(val minimumAllowedNumberLength: Int) : UpdatePhoneNumberEffect()
+data class ShowPhoneNumberTooShortError(val minimumAllowedNumberLength: Int) : UpdatePhoneNumberViewEffect()
 
-data object CloseDialog : UpdatePhoneNumberEffect()
+data object CloseDialog : UpdatePhoneNumberViewEffect()
 
 data class SaveNewPhoneNumber(
     val patientUuid: PatientUuid,
@@ -22,3 +22,5 @@ data class SaveNewPhoneNumber(
 ) : UpdatePhoneNumberEffect()
 
 data class SaveExistingPhoneNumber(val patientUuid: PatientUuid) : UpdatePhoneNumberEffect()
+
+sealed class UpdatePhoneNumberViewEffect : UpdatePhoneNumberEffect()

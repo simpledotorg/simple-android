@@ -37,7 +37,7 @@ class TeleConsultSuccessScreen : BaseScreen<
     TeleConsultSuccessModel,
     TeleConsultSuccessEvent,
     TeleConsultSuccessEffect,
-    Unit>(), TeleConsultSuccessScreenUiActions, TeleConsultSuccessUi {
+    TeleConsultSuccessViewEffect>(), TeleConsultSuccessScreenUiActions, TeleConsultSuccessUi {
 
   private val composeView
     get() = binding.composeView
@@ -60,8 +60,10 @@ class TeleConsultSuccessScreen : BaseScreen<
   override fun bindView(layoutInflater: LayoutInflater, container: ViewGroup?) =
       ScreenTeleconsultSuccessBinding.inflate(layoutInflater, container, false)
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) =
-      effectHandler.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<TeleConsultSuccessViewEffect>) =
+      effectHandler.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = TeleConsultSuccessViewEffectHandler(this)
 
   override fun createUpdate() = TeleConsultSuccessUpdate()
 

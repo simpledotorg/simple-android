@@ -16,15 +16,27 @@ class BaselineProfileGenerator {
   @get:Rule
   val rule = BaselineProfileRule()
 
-  @Test
-  fun generate() {
-    val arguments = InstrumentationRegistry.getArguments()
-    val packageName = arguments.getString("targetAppId")
-        ?: throw IllegalStateException("targetAppId was not passed as an instrumentation runner argument")
-    val pin = arguments.getString("simplePin")
-        ?: throw IllegalStateException("simplePin was not passed as an instrumentation runner argument")
+  private val arguments = InstrumentationRegistry.getArguments()
 
+  private val packageName = arguments.getString("targetAppId")
+      ?: throw IllegalStateException("targetAppId was not passed as an instrumentation runner argument")
+
+  private val pin = arguments.getString("simplePin")
+      ?: throw IllegalStateException("simplePin was not passed as an instrumentation runner argument")
+
+  @Test
+  fun startup() {
     rule.collect(packageName = packageName, includeInStartupProfile = true) {
+      pressHome()
+      startActivityAndWait()
+
+      device.unlockApp(pin)
+    }
+  }
+
+  @Test
+  fun mainScreens() {
+    rule.collect(packageName = packageName) {
       pressHome()
       startActivityAndWait()
 

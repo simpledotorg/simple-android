@@ -22,7 +22,10 @@ android {
 
   flavorDimensions += "track"
   productFlavors {
-    create("security") { dimension = "track" }
+    create("security") {
+      dimension = "track"
+      testInstrumentationRunnerArguments["targetAppId"] = "org.simple.clinic.security"
+    }
   }
 
   compileOptions {

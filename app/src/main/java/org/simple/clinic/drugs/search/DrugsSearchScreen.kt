@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.LoadState
@@ -72,6 +73,10 @@ class DrugsSearchScreen : BaseScreen<
   private var scrollToTopRequests by mutableStateOf(0)
   private var requestKeyboard by mutableStateOf(false)
 
+  companion object {
+    private const val KEY_SEARCH_QUERY = "drugs_search_query"
+  }
+
   override fun defaultModel() = DrugSearchModel.create()
 
   override fun createUpdate() = DrugSearchUpdate()
@@ -106,6 +111,20 @@ class DrugsSearchScreen : BaseScreen<
       layoutInflater: LayoutInflater,
       container: ViewGroup?
   ) = ScreenDrugsSearchBinding.inflate(layoutInflater, container, false)
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      val savedQuery = savedInstanceState.getString(KEY_SEARCH_QUERY).orEmpty()
+      searchQuery = TextFieldValue(text = savedQuery, selection = TextRange(savedQuery.length))
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_SEARCH_QUERY, searchQuery.text)
+  }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)

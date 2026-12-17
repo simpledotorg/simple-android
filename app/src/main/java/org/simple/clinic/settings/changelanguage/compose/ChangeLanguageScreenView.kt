@@ -57,7 +57,7 @@ fun ChangeLanguageScreenView(
 ) {
   Surface(
       modifier = modifier.fillMaxSize(),
-      color = SimpleTheme.colors.material.surface
+      color = SimpleTheme.colors.material.background
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
       TopAppBar(

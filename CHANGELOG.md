@@ -7,6 +7,7 @@
 - Add `CLAUDE.md`, a Compose migration guide and plan, and a `migrate-screen-to-compose` skill for AI agents
 - Pass the PR body to the Jira reference check through an environment variable, so text in it is never run as shell
 - Remove the lint config entry for the deleted `GoogleAppIndexingWarning` issue, which intermittently failed CI lint with `UnknownIssueId`
+- Add the pitfalls found during the Compose migration to the migration guide
 
 ### Fixes
 

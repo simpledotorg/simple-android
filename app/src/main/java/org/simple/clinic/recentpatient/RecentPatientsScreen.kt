@@ -5,32 +5,32 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.paging.CombinedLoadStates
-import androidx.paging.LoadState.Loading
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.paging.cachedIn
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.RecentPatientItemViewBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenRecentPatientsBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.patient.RecentPatient
+import org.simple.clinic.recentpatient.compose.RecentPatientsScreenView
 import org.simple.clinic.summary.OpenIntention
 import org.simple.clinic.summary.PatientSummaryScreenKey
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.UtcClock
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.PagingItemAdapter
 import org.simple.clinic.widgets.UiEvent
-import org.simple.clinic.widgets.visibleOrGone
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -61,29 +61,20 @@ class RecentPatientsScreen : BaseScreen<
   @Inject
   lateinit var fullDateFormatter: DateTimeFormatter
 
-  private val appbar
-    get() = binding.appbarLayout
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
-  private val toolbar
-    get() = binding.toolbar
+  private val composeView
+    get() = binding.composeView
 
-  private val recyclerView
-    get() = binding.recyclerView
-
-  private val progressIndicator
-    get() = binding.progressIndicator
-
-  private val recentAdapter = PagingItemAdapter(
-      diffCallback = RecentPatientItemDiffCallback(),
-      bindings = mapOf(
-          R.layout.recent_patient_item_view to { layoutInflater, parent ->
-            RecentPatientItemViewBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private val submittedRecentPatients = MutableStateFlow<PagingData<RecentPatientItem>?>(null)
+  private val recentPatients by lazy {
+    submittedRecentPatients
+        .filterNotNull()
+        .cachedIn(lifecycleScope)
+  }
 
   override fun events(): Observable<AllRecentPatientsEvent> {
-    return adapterEvents()
+    return composeUiEvents
         .compose(ReportAnalyticsEvents())
         .cast()
   }
@@ -112,32 +103,19 @@ class RecentPatientsScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
-    setupScreen()
-  }
 
-  private fun setupScreen() {
-    toolbar.setNavigationOnClickListener {
-      router.pop()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RecentPatientsScreenView(
+              recentPatients = recentPatients.collectAsLazyPagingItems(),
+              onBackClick = { router.pop() },
+              onRecentPatientClick = { composeUiEvents.onNext(RecentPatientItemClicked(patientUuid = it)) }
+          )
+        }
+      }
     }
-
-    recyclerView.apply {
-      layoutManager = LinearLayoutManager(context)
-      adapter = recentAdapter
-    }
-
-    recentAdapter.addLoadStateListener(::loadStateListener)
-  }
-
-  override fun onDestroyView() {
-    super.onDestroyView()
-    recentAdapter.removeLoadStateListener(::loadStateListener)
-  }
-
-  private fun adapterEvents(): Observable<UiEvent> {
-    return recentAdapter
-        .itemEvents
-        .ofType()
   }
 
   override fun openPatientSummary(patientUuid: UUID) {
@@ -151,14 +129,7 @@ class RecentPatientsScreen : BaseScreen<
   }
 
   override fun showRecentPatients(recentPatients: PagingData<RecentPatient>) {
-    recentAdapter.submitData(lifecycle, RecentPatientItem.create(recentPatients, userClock, fullDateFormatter))
-  }
-
-  private fun loadStateListener(loadStates: CombinedLoadStates) {
-    val isLoading = loadStates.refresh is Loading
-
-    progressIndicator.visibleOrGone(isVisible = isLoading)
-    recyclerView.visibleOrGone(isVisible = !isLoading)
+    submittedRecentPatients.value = RecentPatientItem.create(recentPatients, userClock, fullDateFormatter)
   }
 
   interface Injector {

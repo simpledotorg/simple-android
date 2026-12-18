@@ -1,22 +1,28 @@
 package org.simple.clinic.patient.download.formatdialog
 
 import android.content.Context
+import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.checkedChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.DialogSelectLineListFormatBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseDialog
 import org.simple.clinic.patient.download.PatientLineListFileFormat
+import org.simple.clinic.patient.download.formatdialog.compose.SelectLineListFormatDialogView
+import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
 class SelectLineListFormatDialog : BaseDialog<
@@ -33,24 +39,9 @@ class SelectLineListFormatDialog : BaseDialog<
   @Inject
   lateinit var effectHandlerFactory: SelectLineListFormatEffectHandler.Factory
 
-  private val fileFormatToRadioButtonId = mapOf(
-      PatientLineListFileFormat.CSV to R.id.downloadAsCsvRadioButton,
-      PatientLineListFileFormat.PDF to R.id.downloadAsPdfRadioButton
-  )
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
-  private val radioButtonIdToFileFormat = mapOf(
-      R.id.downloadAsCsvRadioButton to PatientLineListFileFormat.CSV,
-      R.id.downloadAsPdfRadioButton to PatientLineListFileFormat.PDF
-  )
-
-  private val radioGroup
-    get() = binding.patientListDownloadFormatRadioGroup
-
-  private val downloadButton
-    get() = binding.downloadButton
-
-  private val cancelButton
-    get() = binding.cancelButton
+  private var selectedFileFormat by mutableStateOf<PatientLineListFileFormat?>(null)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -72,35 +63,42 @@ class SelectLineListFormatDialog : BaseDialog<
   override fun bindView(layoutInflater: LayoutInflater, container: ViewGroup?) = DialogSelectLineListFormatBinding
       .inflate(layoutInflater, container, false)
 
-  override fun events() = Observable
-      .merge(
-          downloadClicks(),
-          cancelClicks(),
-          patientLineListFormatChanges()
-      )
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          SelectLineListFormatDialogView(
+              selectedFileFormat = selectedFileFormat,
+              onFileFormatSelected = ::fileFormatSelected,
+              onCancelClick = { composeUiEvents.onNext(CancelButtonClicked) },
+              onDownloadClick = { composeUiEvents.onNext(DownloadButtonClicked) }
+          )
+        }
+      }
+    }
+  }
+
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<SelectLineListFormatEvent>()
 
   override fun setLineListFormat(fileFormat: PatientLineListFileFormat) {
-    radioGroup.check(fileFormatToRadioButtonId[fileFormat]!!)
+    selectedFileFormat = fileFormat
   }
 
   override fun dismiss() {
     router.pop()
   }
 
-  private fun downloadClicks() = downloadButton
-      .clicks()
-      .map { DownloadButtonClicked }
-
-  private fun cancelClicks() = cancelButton
-      .clicks()
-      .map { CancelButtonClicked }
-
-  private fun patientLineListFormatChanges() = radioGroup
-      .checkedChanges()
-      .skipInitialValue()
-      .map { DownloadFileFormatChanged(radioButtonIdToFileFormat[it]!!) }
+  private fun fileFormatSelected(fileFormat: PatientLineListFileFormat) {
+    if (fileFormat != selectedFileFormat) {
+      selectedFileFormat = fileFormat
+      composeUiEvents.onNext(DownloadFileFormatChanged(fileFormat))
+    }
+  }
 
   @Parcelize
   data class Key(

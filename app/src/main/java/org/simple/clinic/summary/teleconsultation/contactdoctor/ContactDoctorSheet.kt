@@ -4,18 +4,22 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.github.inflationx.viewpump.ViewPumpContextWrapper
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ClinicApp
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.ListContactDoctorBinding
-import org.simple.clinic.databinding.SheetContactDoctorBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.di.InjectorProviderContextWrapper
 import org.simple.clinic.feature.Features
 import org.simple.clinic.mobius.MobiusDelegate
 import org.simple.clinic.summary.PatientTeleconsultationInfo
+import org.simple.clinic.summary.teleconsultation.contactdoctor.compose.ContactDoctorSheetView
 import org.simple.clinic.summary.teleconsultation.messagebuilder.LongTeleconsultMessageBuilder
 import org.simple.clinic.summary.teleconsultation.messagebuilder.ShortTeleconsultMessageBuilder
 import org.simple.clinic.summary.teleconsultation.sync.MedicalOfficer
@@ -25,20 +29,12 @@ import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.util.withLocale
 import org.simple.clinic.util.wrap
 import org.simple.clinic.widgets.BottomSheetActivity
-import org.simple.clinic.widgets.DividerItemDecorator
-import org.simple.clinic.widgets.ItemAdapter
 import org.simple.clinic.widgets.UiEvent
-import org.simple.clinic.widgets.dp
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
 class ContactDoctorSheet : BottomSheetActivity(), ContactDoctorUi, ContactDoctorUiActions {
-
-  private lateinit var binding: SheetContactDoctorBinding
-
-  private val doctorsRecyclerView
-    get() = binding.doctorsRecyclerView
 
   companion object {
     private const val EXTRA_PATIENT_UUID = "patientUuid"
@@ -71,21 +67,12 @@ class ContactDoctorSheet : BottomSheetActivity(), ContactDoctorUi, ContactDoctor
   @Inject
   lateinit var features: Features
 
-  private val itemAdapter = ItemAdapter(
-      diffCallback = DoctorListItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.list_contact_doctor to { layoutInflater, parent ->
-            ListContactDoctorBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+
+  private var doctors by mutableStateOf(emptyList<DoctorListItem>())
 
   private val events by unsafeLazy {
-    Observable
-        .merge(
-            whatsAppButtonClicks(),
-            smsButtonClicks()
-        )
+    composeUiEvents
         .compose(ReportAnalyticsEvents())
   }
 
@@ -122,20 +109,28 @@ class ContactDoctorSheet : BottomSheetActivity(), ContactDoctorUi, ContactDoctor
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    binding = SheetContactDoctorBinding.inflate(layoutInflater)
-    setContentView(binding.root)
+    val composeView = ComposeView(this).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ContactDoctorSheetView(
+              doctors = doctors,
+              onWhatsAppClick = { doctor ->
+                composeUiEvents.onNext(WhatsAppButtonClicked(doctor.doctorId, doctor.number))
+              },
+              onSmsClick = { doctor ->
+                composeUiEvents.onNext(SmsButtonClicked(doctor.doctorId, doctor.number))
+              }
+          )
+        }
+      }
+    }
+    setContentView(composeView)
     delegate.onRestoreInstanceState(savedInstanceState)
-
-    doctorsRecyclerView.adapter = itemAdapter
-    doctorsRecyclerView.addItemDecoration(DividerItemDecorator(
-        context = this,
-        marginStart = 16.dp,
-        marginEnd = 16.dp
-    ))
   }
 
   override fun showMedicalOfficers(medicalOfficers: List<MedicalOfficer>) {
-    itemAdapter.submitList(DoctorListItem.from(medicalOfficers))
+    doctors = DoctorListItem.from(medicalOfficers)
   }
 
   override fun sendTeleconsultMessage(
@@ -171,20 +166,6 @@ class ContactDoctorSheet : BottomSheetActivity(), ContactDoctorUi, ContactDoctor
 
   override fun applyOverrideConfiguration(overrideConfiguration: Configuration) {
     super.applyOverrideConfiguration(overrideConfiguration.withLocale(locale, features))
-  }
-
-  private fun whatsAppButtonClicks(): Observable<UiEvent> {
-    return itemAdapter
-        .itemEvents
-        .ofType<DoctorListItem.Event.WhatsAppClicked>()
-        .map { WhatsAppButtonClicked(it.doctorId, it.phoneNumber) }
-  }
-
-  private fun smsButtonClicks(): Observable<UiEvent> {
-    return itemAdapter
-        .itemEvents
-        .ofType<DoctorListItem.Event.SmsClicked>()
-        .map { SmsButtonClicked(it.doctorId, it.phoneNumber) }
   }
 
   private fun setupDiGraph() {

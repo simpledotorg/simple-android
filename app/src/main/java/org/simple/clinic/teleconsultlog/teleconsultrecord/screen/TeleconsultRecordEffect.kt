@@ -6,9 +6,11 @@ import java.util.UUID
 
 sealed class TeleconsultRecordEffect
 
-data object GoBack : TeleconsultRecordEffect()
+sealed class TeleconsultRecordViewEffect : TeleconsultRecordEffect()
 
-data object NavigateToTeleconsultSuccess : TeleconsultRecordEffect()
+data object GoBack : TeleconsultRecordViewEffect()
+
+data object NavigateToTeleconsultSuccess : TeleconsultRecordViewEffect()
 
 data class LoadTeleconsultRecord(val teleconsultRecordId: UUID) : TeleconsultRecordEffect()
 
@@ -22,7 +24,7 @@ data class CreateTeleconsultRecord(
 
 data class LoadPatientDetails(val patientUuid: UUID) : TeleconsultRecordEffect()
 
-data object ShowTeleconsultNotRecordedWarning : TeleconsultRecordEffect()
+data object ShowTeleconsultNotRecordedWarning : TeleconsultRecordViewEffect()
 
 data class ValidateTeleconsultRecord(val teleconsultRecordId: UUID) : TeleconsultRecordEffect()
 

@@ -6,6 +6,8 @@ sealed class FacilityChangeEffect
 
 data object LoadCurrentFacility : FacilityChangeEffect()
 
-data class OpenConfirmFacilityChangeSheet(val facility: Facility) : FacilityChangeEffect()
+sealed class FacilityChangeViewEffect : FacilityChangeEffect()
 
-data object GoBack : FacilityChangeEffect()
+data class OpenConfirmFacilityChangeSheet(val facility: Facility) : FacilityChangeViewEffect()
+
+data object GoBack : FacilityChangeViewEffect()

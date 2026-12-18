@@ -6,17 +6,19 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.AnimationUtils
-import android.view.inputmethod.EditorInfo
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.fragment.app.Fragment
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
-import com.jakewharton.rxbinding3.widget.textChanges
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.toObservable
+import io.reactivex.subjects.BehaviorSubject
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
@@ -33,8 +35,10 @@ import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.ScreenType.BLOOD_
 import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.ScreenType.DATE_ENTRY
 import org.simple.clinic.bloodsugar.entry.OpenAs.New
 import org.simple.clinic.bloodsugar.entry.OpenAs.Update
+import org.simple.clinic.bloodsugar.entry.compose.BloodSugarEntrySheetView
 import org.simple.clinic.bloodsugar.entry.confirmremovebloodsugar.ConfirmRemoveBloodSugarDialog
 import org.simple.clinic.bloodsugar.unitselection.BloodSugarUnitSelectionDialog
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetBloodSugarEntryBinding
 import org.simple.clinic.di.DateFormatter
 import org.simple.clinic.di.DateFormatter.Type.Day
@@ -50,9 +54,6 @@ import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.UserInputDatePaddingCharacter
 import org.simple.clinic.util.setFragmentResultListener
 import org.simple.clinic.widgets.UiEvent
-import org.simple.clinic.widgets.displayedChildResId
-import org.simple.clinic.widgets.setTextAndCursor
-import org.simple.clinic.widgets.visibleOrGone
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -68,6 +69,13 @@ class BloodSugarEntrySheet : BaseBottomSheet<
     BloodSugarEntryEvent,
     BloodSugarEntryEffect,
     BloodSugarEntryViewEffect>(), BloodSugarEntryUi, BloodSugarEntryUiActions {
+
+  companion object {
+    private const val KEY_BLOOD_SUGAR_READING = "org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.KEY_BLOOD_SUGAR_READING"
+    private const val KEY_DAY = "org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.KEY_DAY"
+    private const val KEY_MONTH = "org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.KEY_MONTH"
+    private const val KEY_YEAR = "org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.KEY_YEAR"
+  }
 
   enum class ScreenType {
     BLOOD_SUGAR_ENTRY,
@@ -114,59 +122,30 @@ class BloodSugarEntrySheet : BaseBottomSheet<
   @Inject
   lateinit var router: Router
 
-  private val rootLayout
-    get() = binding.rootLayout
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+  private val bloodSugarTextChanges = PublishSubject.create<String>()
+  private val dayTextChanges = PublishSubject.create<String>()
+  private val monthTextChanges = PublishSubject.create<String>()
+  private val yearTextChanges = PublishSubject.create<String>()
+  private val screenTypeChanges = BehaviorSubject.createDefault(BLOOD_SUGAR_ENTRY)
 
-  private val bloodSugarReadingEditText
-    get() = binding.bloodSugarReadingEditText
-
-  private val dayEditText
-    get() = binding.dayEditText
-
-  private val monthEditText
-    get() = binding.monthEditText
-
-  private val yearEditText
-    get() = binding.yearEditText
-
-  private val bloodSugarDateTextView
-    get() = binding.bloodSugarDateTextView
-
-  private val changeDateButton
-    get() = binding.changeDateButton
-
-  private val backImageButton
-    get() = binding.backImageButton
-
-  private val viewFlipper
-    get() = binding.viewFlipper
-
-  private val removeBloodSugarButton
-    get() = binding.removeBloodSugarButton
-
-  private val bloodSugarErrorTextView
-    get() = binding.bloodSugarErrorTextView
-
-  private val dateErrorTextView
-    get() = binding.dateErrorTextView
-
-  private val enterBloodSugarTitleTextView
-    get() = binding.enterBloodSugarTitleTextView
-
-  private val editBloodSugarTitleTextView
-    get() = binding.editBloodSugarTitleTextView
-
-  private val progressLoader
-    get() = binding.progressLoader
-
-  private val bloodSugarReadingLayout
-    get() = binding.bloodSugarReadingLayout
-
-  private val bloodSugarReadingUnitButton
-    get() = binding.bloodSugarReadingUnitButton
-
-  private val bloodSugarReadingUnitLabel
-    get() = binding.bloodSugarReadingUnitLabel
+  private var activeScreen by mutableStateOf(BLOOD_SUGAR_ENTRY)
+  private var title by mutableStateOf("")
+  private var isEditing by mutableStateOf(false)
+  private var showRemoveButton by mutableStateOf(false)
+  private var bloodSugarReading by mutableStateOf(TextFieldValue(""))
+  private var isDecimalInput by mutableStateOf(false)
+  private var unitButtonText by mutableIntStateOf(R.string.bloodsugarentry_mg_dl)
+  private var unitLabelText by mutableIntStateOf(R.string.bloodsugarentry_mg_dl)
+  private var showUnitLabel by mutableStateOf(false)
+  private var showUnitButton by mutableStateOf(true)
+  private var bloodSugarError by mutableStateOf<String?>(null)
+  private var bloodSugarDate by mutableStateOf("")
+  private var showProgress by mutableStateOf(false)
+  private var day by mutableStateOf(TextFieldValue(""))
+  private var month by mutableStateOf(TextFieldValue(""))
+  private var year by mutableStateOf(TextFieldValue(""))
+  private var dateError by mutableStateOf<String?>(null)
 
   override fun defaultModel() = BloodSugarEntryModel
       .create(LocalDate.now(userClock).year, screenKey.openAs)
@@ -177,18 +156,13 @@ class BloodSugarEntrySheet : BaseBottomSheet<
   override fun uiRenderer() = BloodSugarEntryUiRenderer(this)
 
   override fun events() = Observable
-      .mergeArray(
+      .mergeArray<UiEvent>(
           bloodSugarTextChanges(),
-          imeDoneClicks(),
-          changeDateClicks(),
-          backClicks(),
-          hardwareBackPresses(),
-          screenTypeChanges(),
+          composeUiEvents,
+          screenTypeChanges.map(::ScreenChanged),
           dayTextChanges(),
           monthTextChanges(),
-          yearTextChanges(),
-          removeClicks(),
-          bloodSugarReadingUnitButtonClicks()
+          yearTextChanges()
       )
       .compose(ReportAnalyticsEvents())
       .cast<BloodSugarEntryEvent>()
@@ -211,6 +185,7 @@ class BloodSugarEntrySheet : BaseBottomSheet<
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    savedInstanceState?.let(::restoreTextFields)
     setFragmentResultListener(RemoveBloodSugar) { _, result ->
       if (result is Succeeded) {
         onBloodSugarRemoved()
@@ -218,76 +193,111 @@ class BloodSugarEntrySheet : BaseBottomSheet<
     }
   }
 
-  private fun bloodSugarTextChanges() = bloodSugarReadingEditText.textChanges()
-      .map(CharSequence::toString)
-      .map(::BloodSugarChanged)
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
 
-  private fun imeDoneClicks(): Observable<SaveClicked> {
-    return listOf(bloodSugarReadingEditText, dayEditText, monthEditText, yearEditText)
-        .map { it.editorActions { actionId -> actionId == EditorInfo.IME_ACTION_DONE } }
-        .toObservable()
-        .flatMap { it }
-        .map { SaveClicked }
-  }
-
-  private fun changeDateClicks(): Observable<UiEvent> = changeDateButton
-      .clicks()
-      .map { ChangeDateClicked }
-
-  private fun backClicks(): Observable<UiEvent> = backImageButton
-      .clicks()
-      .map { ShowBloodSugarEntryClicked }
-
-  private fun bloodSugarReadingUnitButtonClicks() = bloodSugarReadingUnitButton
-      .clicks()
-      .map { BloodSugarReadingUnitButtonClicked }
-
-  private fun hardwareBackPresses(): Observable<UiEvent> {
-    return Observable.create { emitter ->
-      val interceptor = {
-        emitter.onNext(BackPressed)
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BloodSugarEntrySheetView(
+              activeScreen = activeScreen,
+              title = title,
+              isEditing = isEditing,
+              showRemoveButton = showRemoveButton,
+              bloodSugarReading = bloodSugarReading,
+              isDecimalInput = isDecimalInput,
+              unitButtonText = if (showUnitButton) unitButtonText else null,
+              unitLabel = if (showUnitLabel) unitLabelText else null,
+              bloodSugarError = bloodSugarError,
+              bloodSugarDate = bloodSugarDate,
+              showProgress = showProgress,
+              day = day,
+              month = month,
+              year = year,
+              dateError = dateError,
+              onBloodSugarReadingChange = { bloodSugarReading = updateText(bloodSugarReading, it, bloodSugarTextChanges) },
+              onDayChange = { day = updateText(day, it, dayTextChanges) },
+              onMonthChange = { month = updateText(month, it, monthTextChanges) },
+              onYearChange = { year = updateText(year, it, yearTextChanges) },
+              onSaveClick = { composeUiEvents.onNext(SaveClicked) },
+              onUnitButtonClick = { composeUiEvents.onNext(BloodSugarReadingUnitButtonClicked) },
+              onChangeDateClick = { composeUiEvents.onNext(ChangeDateClicked) },
+              onDateBackClick = { composeUiEvents.onNext(ShowBloodSugarEntryClicked) },
+              onRemoveClick = { composeUiEvents.onNext(RemoveBloodSugarClicked) },
+              onHardwareBackPress = { composeUiEvents.onNext(BackPressed) }
+          )
+        }
       }
-      emitter.setCancellable { rootLayout.backKeyPressInterceptor = null }
-      rootLayout.backKeyPressInterceptor = interceptor
     }
   }
 
-  private fun screenTypeChanges(): Observable<UiEvent> =
-      viewFlipper
-          .displayedChildChanges
-          .map {
-            ScreenChanged(when (viewFlipper.displayedChildResId) {
-              R.id.bloodsugarentry_flipper_blood_sugar_entry -> BLOOD_SUGAR_ENTRY
-              R.id.bloodsugarentry_flipper_date_entry -> DATE_ENTRY
-              else -> throw AssertionError()
-            })
-          }
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_BLOOD_SUGAR_READING, bloodSugarReading.text)
+    outState.putString(KEY_DAY, day.text)
+    outState.putString(KEY_MONTH, month.text)
+    outState.putString(KEY_YEAR, year.text)
+  }
 
-  private fun dayTextChanges() = dayEditText
-      .textChanges()
-      .map(CharSequence::toString)
+  private fun restoreTextFields(savedInstanceState: Bundle) {
+    bloodSugarReading = textFieldValueWithCursorAtEnd(savedInstanceState.getString(KEY_BLOOD_SUGAR_READING).orEmpty())
+    day = textFieldValueWithCursorAtEnd(savedInstanceState.getString(KEY_DAY).orEmpty())
+    month = textFieldValueWithCursorAtEnd(savedInstanceState.getString(KEY_MONTH).orEmpty())
+    year = textFieldValueWithCursorAtEnd(savedInstanceState.getString(KEY_YEAR).orEmpty())
+  }
+
+  private fun bloodSugarTextChanges() = Observable
+      .defer { bloodSugarTextChanges.startWith(bloodSugarReading.text) }
+      .map(::BloodSugarChanged)
+
+  private fun dayTextChanges() = Observable
+      .defer { dayTextChanges.startWith(day.text) }
       .map(::DayChanged)
 
-  private fun monthTextChanges() = monthEditText
-      .textChanges()
-      .map(CharSequence::toString)
+  private fun monthTextChanges() = Observable
+      .defer { monthTextChanges.startWith(month.text) }
       .map(::MonthChanged)
 
-  private fun yearTextChanges() = yearEditText
-      .textChanges()
-      .map(CharSequence::toString)
+  private fun yearTextChanges() = Observable
+      .defer { yearTextChanges.startWith(year.text) }
       .map(::YearChanged)
 
-  private fun removeClicks() = removeBloodSugarButton
-      .clicks()
-      .map { RemoveBloodSugarClicked }
+  private fun updateText(
+      currentValue: TextFieldValue,
+      newValue: TextFieldValue,
+      textChanges: PublishSubject<String>
+  ): TextFieldValue {
+    if (newValue.text != currentValue.text) {
+      textChanges.onNext(newValue.text)
+    }
+    return newValue
+  }
+
+  private fun setTextAndCursor(
+      text: String,
+      textChanges: PublishSubject<String>
+  ): TextFieldValue {
+    textChanges.onNext(text)
+    return textFieldValueWithCursorAtEnd(text)
+  }
+
+  private fun textFieldValueWithCursorAtEnd(text: String) = TextFieldValue(
+      text = text,
+      selection = TextRange(text.length)
+  )
+
+  private fun changeScreen(screenType: ScreenType) {
+    activeScreen = screenType
+    screenTypeChanges.onNext(screenType)
+  }
 
   override fun setBloodSugarSavedResultAndFinish() {
     router.pop()
   }
 
   override fun hideBloodSugarErrorMessage() {
-    bloodSugarErrorTextView.visibleOrGone(false)
+    bloodSugarError = null
   }
 
   override fun showBloodSugarEmptyError() {
@@ -353,28 +363,11 @@ class BloodSugarEntrySheet : BaseBottomSheet<
   }
 
   override fun showBloodSugarEntryScreen() {
-    viewFlipper.inAnimation = AnimationUtils
-        .loadAnimation(requireContext(), R.anim.measurementinput_reading_entry_from_left)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.outAnimation = AnimationUtils
-        .loadAnimation(requireContext(), R.anim.measurementinput_date_exit_to_right)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.displayedChildResId = R.id.bloodsugarentry_flipper_blood_sugar_entry
+    changeScreen(BLOOD_SUGAR_ENTRY)
   }
 
   override fun showDateEntryScreen() {
-    viewFlipper.inAnimation = AnimationUtils
-        .loadAnimation(requireContext(), R.anim.measurementinput_date_entry_from_right)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.outAnimation = AnimationUtils
-        .loadAnimation(requireContext(), R.anim.measurementinput_reading_exit_to_left)
-        .apply { interpolator = FastOutSlowInInterpolator() }
-
-    viewFlipper.displayedChildResId = R.id.bloodsugarentry_flipper_date_entry
-    yearEditText.requestFocus()
+    changeScreen(DATE_ENTRY)
   }
 
   override fun showInvalidDateError() {
@@ -386,97 +379,89 @@ class BloodSugarEntrySheet : BaseBottomSheet<
   }
 
   override fun hideDateErrorMessage() {
-    dateErrorTextView.visibleOrGone(false)
+    dateError = null
   }
 
   override fun setDateOnInputFields(date: LocalDate) {
-    dayEditText.setTextAndCursor(dayDateFormatter.format(date))
-    monthEditText.setTextAndCursor(monthDateFormatter.format(date))
-    yearEditText.setTextAndCursor(fullYearDateFormatter.format(date))
+    day = setTextAndCursor(dayDateFormatter.format(date), dayTextChanges)
+    month = setTextAndCursor(monthDateFormatter.format(date), monthTextChanges)
+    year = setTextAndCursor(fullYearDateFormatter.format(date), yearTextChanges)
   }
 
   override fun showBloodSugarDate(date: LocalDate) {
-    bloodSugarDateTextView.text = dateFormatter.format(date)
+    bloodSugarDate = dateFormatter.format(date)
   }
 
   override fun showEntryTitle(measurementType: BloodSugarMeasurementType) {
-    enterBloodSugarTitleTextView.visibility = View.VISIBLE
-    editBloodSugarTitleTextView.visibility = View.GONE
+    isEditing = false
 
-    val title = when (measurementType) {
+    title = when (measurementType) {
       Random -> getString(R.string.bloodsugarentry_random_title)
       PostPrandial -> getString(R.string.bloodsugarentry_post_prandial_title)
       Fasting -> getString(R.string.bloodsugarentry_fasting_title)
       HbA1c -> getString(R.string.bloodsugarentry_hba1c_title)
       is Unknown -> measurementType.actualValue
     }
-    enterBloodSugarTitleTextView.text = title
   }
 
   override fun showEditTitle(measurementType: BloodSugarMeasurementType) {
-    enterBloodSugarTitleTextView.visibility = View.GONE
-    editBloodSugarTitleTextView.visibility = View.VISIBLE
+    isEditing = true
 
-    val title = when (measurementType) {
+    title = when (measurementType) {
       Random -> getString(R.string.bloodsugarentry_edit_random_title)
       PostPrandial -> getString(R.string.bloodsugarentry_edit_post_prandial_title)
       Fasting -> getString(R.string.bloodsugarentry_edit_fasting_title)
       HbA1c -> getString(R.string.bloodsugarentry_edit_hba1c_title)
       is Unknown -> measurementType.actualValue
     }
-    editBloodSugarTitleTextView.text = title
   }
 
   override fun showProgress() {
-    progressLoader.visibleOrGone(isVisible = true)
-    bloodSugarReadingLayout.visibleOrGone(isVisible = false)
-    changeDateButton.visibleOrGone(isVisible = false)
+    showProgress = true
   }
 
   override fun hideProgress() {
-    progressLoader.visibleOrGone(isVisible = false)
-    bloodSugarReadingLayout.visibleOrGone(isVisible = true)
-    changeDateButton.visibleOrGone(isVisible = true)
+    showProgress = false
   }
 
   override fun setBloodSugarUnitPreferenceLabelToMmol() {
-    bloodSugarReadingUnitButton.text = getString(R.string.bloodsugarentry_mmol_l)
+    unitButtonText = R.string.bloodsugarentry_mmol_l
   }
 
   override fun setBloodSugarUnitPreferenceLabelToMg() {
-    bloodSugarReadingUnitButton.text = getString(R.string.bloodsugarentry_mg_dl)
+    unitButtonText = R.string.bloodsugarentry_mg_dl
   }
 
   override fun showBloodSugarUnitPreferenceButton() {
-    bloodSugarReadingUnitButton.visibility = View.VISIBLE
+    showUnitButton = true
   }
 
   override fun hideBloodSugarUnitPreferenceButton() {
-    bloodSugarReadingUnitButton.visibility = View.GONE
+    showUnitButton = false
   }
 
   override fun showBloodSugarUnitPreferenceLabel() {
-    bloodSugarReadingUnitLabel.visibility = View.VISIBLE
+    showUnitLabel = true
   }
 
   override fun hideBloodSugarUnitPreferenceLabel() {
-    bloodSugarReadingUnitLabel.visibility = View.GONE
+    showUnitLabel = false
   }
 
   override fun decimalOrNumericBloodSugarInputType() {
-    bloodSugarReadingEditText.inputType = EditorInfo.TYPE_CLASS_NUMBER or EditorInfo.TYPE_NUMBER_FLAG_DECIMAL
+    isDecimalInput = true
   }
 
   override fun numericBloodSugarInputType() {
-    bloodSugarReadingEditText.inputType = EditorInfo.TYPE_CLASS_NUMBER
+    isDecimalInput = false
   }
 
   override fun setLabelForHbA1c() {
-    bloodSugarReadingUnitLabel.text = getString(R.string.bloodsugarentry_percentage)
+    unitLabelText = R.string.bloodsugarentry_percentage
   }
 
   override fun setLabelForUnknown() {
-    bloodSugarReadingUnitLabel.text = getString(R.string.bloodsugarentry_mg_dl)
+    unitLabelText = R.string.bloodsugarentry_mg_dl
   }
 
   override fun showBloodSugarUnitSelectionDialog(bloodSugarUnitPreference: BloodSugarUnitPreference) {
@@ -484,15 +469,15 @@ class BloodSugarEntrySheet : BaseBottomSheet<
   }
 
   override fun showRemoveButton() {
-    removeBloodSugarButton.visibility = View.VISIBLE
+    showRemoveButton = true
   }
 
   override fun hideRemoveButton() {
-    removeBloodSugarButton.visibility = View.GONE
+    showRemoveButton = false
   }
 
   override fun setBloodSugarReading(bloodSugarReading: String) {
-    bloodSugarReadingEditText.setTextAndCursor(bloodSugarReading)
+    this.bloodSugarReading = setTextAndCursor(bloodSugarReading, bloodSugarTextChanges)
   }
 
   override fun dismiss() {
@@ -508,17 +493,11 @@ class BloodSugarEntrySheet : BaseBottomSheet<
   }
 
   private fun showBloodSugarErrorMessage(message: String) {
-    with(bloodSugarErrorTextView) {
-      text = message
-      visibility = View.VISIBLE
-    }
+    bloodSugarError = message
   }
 
   private fun showDateErrorMessage(message: String) {
-    with(dateErrorTextView) {
-      text = message
-      visibility = View.VISIBLE
-    }
+    dateError = message
   }
 
   @Parcelize

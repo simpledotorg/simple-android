@@ -5,18 +5,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
-import com.jakewharton.rxbinding3.widget.textChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.appconfig.Country
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenRegistrationPhoneBinding
 import org.simple.clinic.deniedaccess.AccessDeniedScreenKey
 import org.simple.clinic.di.injector
@@ -24,13 +28,10 @@ import org.simple.clinic.login.pin.LoginPinScreenKey
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.registration.name.RegistrationNameScreenKey
+import org.simple.clinic.registration.phone.compose.RegistrationPhoneScreenView
 import org.simple.clinic.registration.phone.loggedout.LoggedOutOfDeviceDialog
 import org.simple.clinic.user.OngoingRegistrationEntry
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.uuid.UuidGenerator
-import org.simple.clinic.widgets.setTextAndCursor
-import org.simple.clinic.widgets.showKeyboard
 import javax.inject.Inject
 
 class RegistrationPhoneScreen :
@@ -56,26 +57,16 @@ class RegistrationPhoneScreen :
   @Inject
   lateinit var effectHandlerFactory: RegistrationPhoneEffectHandler.Factory
 
-  private val simpleLogo
-    get() = binding.simpleLogo
+  private val composeView
+    get() = binding.composeView
 
-  private val isdCodeEditText
-    get() = binding.isdCodeEditText
+  private val phoneNumberTextChanges = PublishSubject.create<String>()
+  private val doneClicks = PublishSubject.create<RegistrationPhoneDoneClicked>()
 
-  private val phoneNumberEditText
-    get() = binding.phoneNumberEditText
-
-  private val validationErrorTextView
-    get() = binding.validationErrorTextView
-
-  private val progressView
-    get() = binding.progressView
-
-  private val nextButtonFrame
-    get() = binding.nextButtonFrame
-
-  private val nextButton
-    get() = binding.nextButton
+  private var phoneNumber by mutableStateOf(TextFieldValue(""))
+  private var errorMessage by mutableStateOf<String?>(null)
+  private var showProgress by mutableStateOf(false)
+  private var showNextButton by mutableStateOf(true)
 
   @Inject
   lateinit var uuidGenerator: UuidGenerator
@@ -90,7 +81,7 @@ class RegistrationPhoneScreen :
   override fun events() = Observable
       .merge(
           phoneNumberTextChanges(),
-          doneClicks()
+          doneClicks
       )
       .compose(ReportAnalyticsEvents())
       .cast<RegistrationPhoneEvent>()
@@ -112,33 +103,43 @@ class RegistrationPhoneScreen :
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    simpleLogo.applyStatusBarPadding()
-    nextButtonFrame.applyInsetsBottomPadding()
+    val isdCode = getString(R.string.registrationphone_country_code, country.isdCode)
 
-    isdCodeEditText.setText(resources.getString(R.string.registrationphone_country_code, country.isdCode))
-    phoneNumberEditText.showKeyboard()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RegistrationPhoneScreenView(
+              isdCode = isdCode,
+              phoneNumber = phoneNumber,
+              errorMessage = errorMessage,
+              showProgress = showProgress,
+              showNextButton = showNextButton,
+              onPhoneNumberChange = ::updatePhoneNumber,
+              onDoneClick = { doneClicks.onNext(RegistrationPhoneDoneClicked()) }
+          )
+        }
+      }
+    }
   }
 
   private fun phoneNumberTextChanges() =
-      phoneNumberEditText
-          .textChanges()
-          .map(CharSequence::toString)
+      Observable
+          .defer { phoneNumberTextChanges.startWith(phoneNumber.text) }
           .map(::RegistrationPhoneNumberTextChanged)
 
-  private fun doneClicks(): Observable<RegistrationPhoneDoneClicked> {
-    val nextClicks = nextButton
-        .clicks()
-        .map { RegistrationPhoneDoneClicked() }
-
-    val imeActionClicks = phoneNumberEditText
-        .editorActions { it == EditorInfo.IME_ACTION_DONE }
-        .map { RegistrationPhoneDoneClicked() }
-
-    return imeActionClicks.mergeWith(nextClicks)
+  private fun updatePhoneNumber(newPhoneNumber: TextFieldValue) {
+    val hasTextChanged = newPhoneNumber.text != phoneNumber.text
+    phoneNumber = newPhoneNumber
+    if (hasTextChanged) {
+      phoneNumberTextChanges.onNext(newPhoneNumber.text)
+    }
   }
 
   override fun preFillUserDetails(ongoingEntry: OngoingRegistrationEntry) {
-    phoneNumberEditText.setTextAndCursor(ongoingEntry.phoneNumber)
+    val prefilledPhoneNumber = ongoingEntry.phoneNumber.orEmpty()
+    phoneNumber = TextFieldValue(text = prefilledPhoneNumber, selection = TextRange(prefilledPhoneNumber.length))
+    phoneNumberTextChanges.onNext(prefilledPhoneNumber)
   }
 
   override fun openRegistrationNameEntryScreen(currentRegistrationEntry: OngoingRegistrationEntry) {
@@ -158,28 +159,27 @@ class RegistrationPhoneScreen :
   }
 
   private fun showError(@StringRes errorResId: Int) {
-    validationErrorTextView.visibility = View.VISIBLE
-    validationErrorTextView.text = resources.getString(errorResId)
+    errorMessage = getString(errorResId)
   }
 
   override fun hideAnyError() {
-    validationErrorTextView.visibility = View.GONE
+    errorMessage = null
   }
 
   override fun showProgressIndicator() {
-    progressView.visibility = View.VISIBLE
+    showProgress = true
   }
 
   override fun hideProgressIndicator() {
-    progressView.visibility = View.GONE
+    showProgress = false
   }
 
   override fun showNextButton() {
-    nextButtonFrame.visibility = View.VISIBLE
+    showNextButton = true
   }
 
   override fun hideNextButton() {
-    nextButtonFrame.visibility = View.GONE
+    showNextButton = false
   }
 
   override fun openLoginPinEntryScreen() {

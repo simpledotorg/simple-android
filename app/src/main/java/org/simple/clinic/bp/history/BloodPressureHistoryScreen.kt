@@ -5,23 +5,28 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.lifecycleScope
 import androidx.paging.PagingData
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.paging.cachedIn
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
-import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet
 import org.simple.clinic.bp.history.adapter.BloodPressureHistoryListItem
-import org.simple.clinic.bp.history.adapter.Event.AddNewBpClicked
-import org.simple.clinic.bp.history.adapter.Event.BloodPressureHistoryItemClicked
-import org.simple.clinic.databinding.ListBpHistoryItemBinding
-import org.simple.clinic.databinding.ListNewBpButtonBinding
+import org.simple.clinic.bp.history.compose.BloodPressureHistoryScreenView
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenBpHistoryBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -34,10 +39,6 @@ import org.simple.clinic.patient.displayLetterRes
 import org.simple.clinic.summary.PatientSummaryConfig
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.UtcClock
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.DividerItemDecorator
-import org.simple.clinic.widgets.PagingItemAdapter
-import org.simple.clinic.widgets.dp
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import javax.inject.Inject
@@ -77,34 +78,22 @@ class BloodPressureHistoryScreen : BaseScreen<
   @Inject
   lateinit var screenKeyProvider: ScreenKeyProvider
 
-  private val bloodPressureHistoryAdapter = PagingItemAdapter(
-      diffCallback = BloodPressureHistoryListItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.list_new_bp_button to { layoutInflater, parent ->
-            ListNewBpButtonBinding.inflate(layoutInflater, parent, false)
-          },
-          R.layout.list_bp_history_item to { layoutInflater, parent ->
-            ListBpHistoryItemBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private val composeView
+    get() = binding.composeView
 
-  private val bpHistoryList
-    get() = binding.bpHistoryList
+  private val composeUiEvents = PublishSubject.create<BloodPressureHistoryScreenEvent>()
 
-  private val appbar
-    get() = binding.appbar
+  private val submittedBloodPressures = MutableStateFlow<PagingData<BloodPressureHistoryListItem>?>(null)
+  private val bloodPressures by lazy {
+    submittedBloodPressures
+        .filterNotNull()
+        .map(BloodPressureHistoryListItem::from)
+        .cachedIn(lifecycleScope)
+  }
 
-  private val toolbar
-    get() = binding.toolbar
+  private var title by mutableStateOf("")
 
-  private val disposable = CompositeDisposable()
-
-  override fun events() = Observable
-      .merge(
-          addNewBpClicked(),
-          bloodPressureClicked()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<BloodPressureHistoryScreenEvent>()
 
@@ -137,32 +126,20 @@ class BloodPressureHistoryScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
 
-    setupBloodPressureHistoryList()
-    handleToolbarBackClick()
-  }
-
-  override fun onDestroyView() {
-    super.onDestroyView()
-    disposable.dispose()
-  }
-
-  private fun setupBloodPressureHistoryList() {
-    val dividerMargin = 8.dp
-    val divider = DividerItemDecorator(context = requireContext(), marginStart = dividerMargin, marginEnd = dividerMargin)
-
-    bpHistoryList.apply {
-      setHasFixedSize(true)
-      layoutManager = LinearLayoutManager(requireContext())
-      addItemDecoration(divider)
-      adapter = bloodPressureHistoryAdapter
-    }
-  }
-
-  private fun handleToolbarBackClick() {
-    toolbar.setNavigationOnClickListener {
-      router.pop()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          BloodPressureHistoryScreenView(
+              title = title,
+              bloodPressures = bloodPressures.collectAsLazyPagingItems(),
+              onBackClick = { router.pop() },
+              onNewBpClick = { composeUiEvents.onNext(NewBloodPressureClicked) },
+              onBloodPressureClick = { composeUiEvents.onNext(BloodPressureClicked(it)) }
+          )
+        }
+      }
     }
   }
 
@@ -182,27 +159,12 @@ class BloodPressureHistoryScreen : BaseScreen<
   }
 
   override fun showBloodPressures(bloodPressures: PagingData<BloodPressureHistoryListItem>) {
-    bloodPressureHistoryAdapter.submitData(lifecycle, BloodPressureHistoryListItem.from(bloodPressures))
+    submittedBloodPressures.value = bloodPressures
   }
 
   private fun displayNameGenderAge(name: String, gender: Gender, age: Int) {
     val genderLetter = resources.getString(gender.displayLetterRes)
-    toolbar.title = resources.getString(R.string.bloodpressurehistory_toolbar_title, name, genderLetter, age.toString())
-  }
-
-  private fun addNewBpClicked(): Observable<BloodPressureHistoryScreenEvent> {
-    return bloodPressureHistoryAdapter
-        .itemEvents
-        .ofType<AddNewBpClicked>()
-        .map { NewBloodPressureClicked }
-  }
-
-  private fun bloodPressureClicked(): Observable<BloodPressureHistoryScreenEvent> {
-    return bloodPressureHistoryAdapter
-        .itemEvents
-        .ofType<BloodPressureHistoryItemClicked>()
-        .map { it.measurement }
-        .map(::BloodPressureClicked)
+    title = resources.getString(R.string.bloodpressurehistory_toolbar_title, name, genderLetter, age.toString())
   }
 
   @Parcelize

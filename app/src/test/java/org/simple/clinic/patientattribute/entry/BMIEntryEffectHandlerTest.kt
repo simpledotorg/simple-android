@@ -11,8 +11,10 @@ import org.simple.clinic.util.scheduler.TestSchedulersProvider
 class BMIEntryEffectHandlerTest {
   private val ui = mock<BMIEntryUi>()
 
+  private val viewEffectHandler = BMIEntryViewEffectHandler(ui)
+
   private val effectHandler = BMIEntryEffectHandler(
-      ui = ui,
+      viewEffectsConsumer = viewEffectHandler::handle,
       schedulersProvider = TestSchedulersProvider.trampoline(),
   ).build()
 

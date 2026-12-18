@@ -24,10 +24,11 @@ class ChangeLanguageEffectHandlerTest {
   private val uiActions = mock<UiActions>()
 
   private val dataSync = mock<DataSync>()
+  private val viewEffectHandler = ChangeLanguageViewEffectHandler(uiActions)
   private val effectHandler = ChangeLanguageEffectHandler(
       schedulersProvider = TrampolineSchedulersProvider(),
       settingsRepository = settingsRepository,
-      uiActions = uiActions,
+      viewEffectsConsumer = viewEffectHandler::handle,
       dataSync = dataSync
   ).build()
   private val testCase = EffectHandlerTestCase(effectHandler)

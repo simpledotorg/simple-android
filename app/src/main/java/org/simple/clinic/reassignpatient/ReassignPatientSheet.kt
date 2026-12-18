@@ -4,13 +4,18 @@ import android.content.Context
 import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetReassignPatientBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.mobius.DeferredEventSource
@@ -18,6 +23,7 @@ import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
+import org.simple.clinic.reassignpatient.compose.ReassignPatientSheetContent
 import org.simple.clinic.scheduleappointment.facilityselection.FacilitySelectionScreen
 import org.simple.clinic.util.setFragmentResultListener
 import java.util.UUID
@@ -41,14 +47,9 @@ class ReassignPatientSheet : BaseBottomSheet<
 
   private val additionalEvents = DeferredEventSource<ReassignPatientEvent>()
 
-  private val assignedFacilityName
-    get() = binding.assignedFacilityTextView
+  private val composeUiEvents = PublishSubject.create<ReassignPatientEvent>()
 
-  private val notNowButton
-    get() = binding.notNowButton
-
-  private val changeButton
-    get() = binding.changeButton
+  private var assignedFacilityName by mutableStateOf("")
 
   override fun defaultModel() = ReassignPatientModel.create(
       patientUuid = screenKey.patientId,
@@ -71,11 +72,7 @@ class ReassignPatientSheet : BaseBottomSheet<
       additionalEvents
   )
   
-  override fun events() = Observable
-      .mergeArray(
-          notNowClicks(),
-          changeClicks(),
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<ReassignPatientEvent>()
 
@@ -102,12 +99,25 @@ class ReassignPatientSheet : BaseBottomSheet<
     context.injector<Injector>().inject(this)
   }
 
-  private fun notNowClicks() = notNowButton.clicks().map { NotNowClicked }
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
 
-  private fun changeClicks() = changeButton.clicks().map { ChangeClicked }
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ReassignPatientSheetContent(
+              assignedFacilityName = assignedFacilityName,
+              onNotNowClick = { composeUiEvents.onNext(NotNowClicked) },
+              onChangeClick = { composeUiEvents.onNext(ChangeClicked) }
+          )
+        }
+      }
+    }
+  }
 
   override fun renderAssignedFacilityName(facilityName: String) {
-    assignedFacilityName.text = facilityName
+    assignedFacilityName = facilityName
   }
 
   override fun closeSheet(sheetClosedFrom: ReassignPatientSheetClosedFrom) {

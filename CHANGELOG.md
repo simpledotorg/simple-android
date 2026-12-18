@@ -7,10 +7,18 @@
 - Add `CLAUDE.md`, a Compose migration guide and plan, and a `migrate-screen-to-compose` skill for AI agents
 - Pass the PR body to the Jira reference check through an environment variable, so text in it is never run as shell
 - Remove the lint config entry for the deleted `GoogleAppIndexingWarning` issue, which intermittently failed CI lint with `UnknownIssueId`
+- Migrate XML screens, bottom sheets, dialogs and custom views to Jetpack Compose, one commit per screen
+- Add AndroidX Paging Compose
+- Remove the PinEntryEditText and itemanimators libraries
+- Expose the ids the Maestro login flow uses on the Compose select country, select state and patients screens
+- Add a baseline profile and its generator for app start-up, recent patients, the patient summary, the Overdue list and search
 
 ### Fixes
 
 - Fix the search screen sometimes not searching for an ID entered on the scan screen
+- Fix buttons and sheet results on the patient summary, schedule appointment, reassign patient and BMI screens being ignored after a language change or rotation
+- Fix a crash when saving a BMI reading after changing the language with the BMI sheet open
+- Fix crashes and ignored actions after a language change or rotation on the change language, drug search, facility selection, facility change, date picker, phone number, remove blood sugar and teleconsult screens
 
 ## 2026.12.01
 

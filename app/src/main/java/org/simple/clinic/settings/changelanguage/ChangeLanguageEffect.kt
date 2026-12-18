@@ -10,8 +10,10 @@ data object LoadSupportedLanguagesEffect : ChangeLanguageEffect()
 
 data class UpdateCurrentLanguageEffect(val newLanguage: Language) : ChangeLanguageEffect()
 
-data object GoBack : ChangeLanguageEffect()
+sealed class ChangeLanguageViewEffect : ChangeLanguageEffect()
 
-data object RestartActivity : ChangeLanguageEffect()
+data object GoBack : ChangeLanguageViewEffect()
+
+data object RestartActivity : ChangeLanguageViewEffect()
 
 data object TriggerSync : ChangeLanguageEffect()

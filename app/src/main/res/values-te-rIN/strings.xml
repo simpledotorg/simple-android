@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">తిరిగి ఫోన్ నంబర్ స్క్రీన్‌లోకి వెళ్లు</string>
 
   <!-- App lock -->
-  <string name="applock_logout">మీరు కాదా?</string>
   <string name="applock_reset_pin_alert_title">భద్రతా PIN రీసెట్ చేయాలా?</string>
   <string name="applock_reset_pin_alert_message">మీ భద్రతా PIN ఖచ్చితంగా రీసెట్ చేయాలా?</string>
   <string name="applock_reset_pin_alert_confirm">రీసెట్ చేయి</string>
@@ -610,10 +609,6 @@
   <string name="screen_teleconsult_success_no">కాదు</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">టెలికన్సల్ట్ రికార్డ్ చేయబడింది</string>
   <string name="screen_teleconsult_success_patient_information">%1$s, %2$s, %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">సేవ్ చేయి</string>
 
   <!-- Teleconsult Record Screen -->

@@ -5,23 +5,25 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.appconfig.State
-import org.simple.clinic.databinding.ListSelectstateStateViewBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenSelectStateBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.registration.phone.RegistrationPhoneScreenKey
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.ItemAdapter
+import org.simple.clinic.selectstate.compose.SelectStateScreenView
 import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
@@ -39,35 +41,14 @@ class SelectStateScreen : BaseScreen<
   @Inject
   lateinit var router: Router
 
-  private val simpleLogo
-    get() = binding.simpleLogo
+  private val composeView
+    get() = binding.composeView
 
-  private val statesListGroup
-    get() = binding.statesListGroup
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
-  private val errorGroup
-    get() = binding.errorGroup
-
-  private val errorMessageTextView
-    get() = binding.errorMessageTextView
-
-  private val statesList
-    get() = binding.statesList
-
-  private val progressBar
-    get() = binding.progressBar
-
-  private val retryButton
-    get() = binding.tryAgain
-
-  private val statesAdapter = ItemAdapter(
-      diffCallback = SelectableStateItem.SelectableStateItemDiffCallback(),
-      bindings = mapOf(
-          R.layout.list_selectstate_state_view to { layoutInflater, parent ->
-            ListSelectstateStateViewBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private var showProgress by mutableStateOf(false)
+  private var states by mutableStateOf<List<SelectableStateItem>?>(null)
+  private var errorMessage by mutableStateOf<Int?>(null)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -77,9 +58,20 @@ class SelectStateScreen : BaseScreen<
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    simpleLogo.applyStatusBarPadding()
-
-    statesList.adapter = statesAdapter
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          SelectStateScreenView(
+              showProgress = showProgress,
+              states = states,
+              errorMessage = errorMessage,
+              onStateClick = { composeUiEvents.onNext(StateChanged(it)) },
+              onRetryClick = { composeUiEvents.onNext(RetryButtonClicked) }
+          )
+        }
+      }
+    }
   }
 
   override fun defaultModel() = SelectStateModel.create()
@@ -102,48 +94,40 @@ class SelectStateScreen : BaseScreen<
           .create(viewEffectsConsumer)
           .build()
 
-  override fun events() = Observable
-      .mergeArray(
-          retryButtonClicks(),
-          stateSelectedEvents()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<SelectStateEvent>()
 
   override fun showStates(states: List<State>, selectedState: State?) {
-    statesListGroup.visibility = View.VISIBLE
-    statesAdapter.submitList(SelectableStateItem.from(states = states, selectedState = selectedState))
+    this.states = SelectableStateItem.from(states = states, selectedState = selectedState)
   }
 
   override fun hideStates() {
-    statesListGroup.visibility = View.GONE
+    states = null
   }
 
   override fun showNetworkErrorMessage() {
-    errorGroup.visibility = View.VISIBLE
-    errorMessageTextView.setText(R.string.select_state_networkerror)
+    errorMessage = R.string.select_state_networkerror
   }
 
   override fun showServerErrorMessage() {
-    errorGroup.visibility = View.VISIBLE
-    errorMessageTextView.setText(R.string.select_state_servererror)
+    errorMessage = R.string.select_state_servererror
   }
 
   override fun showGenericErrorMessage() {
-    errorGroup.visibility = View.VISIBLE
-    errorMessageTextView.setText(R.string.select_state_genericerror)
+    errorMessage = R.string.select_state_genericerror
   }
 
   override fun hideErrorView() {
-    errorGroup.visibility = View.GONE
+    errorMessage = null
   }
 
   override fun showProgress() {
-    progressBar.visibility = View.VISIBLE
+    showProgress = true
   }
 
   override fun hideProgress() {
-    progressBar.visibility = View.GONE
+    showProgress = false
   }
 
   override fun goToRegistrationScreen() {
@@ -152,18 +136,6 @@ class SelectStateScreen : BaseScreen<
 
   override fun replaceCurrentScreenToRegistrationScreen() {
     router.replaceTop(RegistrationPhoneScreenKey())
-  }
-
-  private fun stateSelectedEvents(): Observable<UiEvent> {
-    return statesAdapter
-        .itemEvents
-        .map { StateChanged(it.state) }
-  }
-
-  private fun retryButtonClicks(): Observable<UiEvent> {
-    return retryButton
-        .clicks()
-        .map { RetryButtonClicked }
   }
 
   @Parcelize

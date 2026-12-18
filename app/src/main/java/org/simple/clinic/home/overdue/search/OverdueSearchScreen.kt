@@ -4,36 +4,39 @@ import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
 import androidx.paging.PagingData
-import androidx.recyclerview.widget.RecyclerView
+import androidx.paging.cachedIn
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.jakewharton.rxbinding3.recyclerview.scrollStateChanges
-import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
-import io.reactivex.disposables.CompositeDisposable
-import io.reactivex.disposables.Disposable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.BehaviorSubject
 import io.reactivex.subjects.PublishSubject
-import kotlinx.coroutines.rx2.asObservable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.activity.permissions.RequestPermissions
 import org.simple.clinic.activity.permissions.RuntimePermissions
 import org.simple.clinic.appconfig.Country
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.ContactPatientBottomSheet
-import org.simple.clinic.databinding.ListItemOverduePatientBinding
-import org.simple.clinic.databinding.ListItemOverduePlaceholderBinding
-import org.simple.clinic.databinding.ListItemSearchOverdueSelectAllButtonBinding
 import org.simple.clinic.databinding.ScreenOverdueSearchBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.feature.Features
@@ -41,6 +44,7 @@ import org.simple.clinic.home.overdue.OverdueAppointment
 import org.simple.clinic.home.overdue.search.OverdueSearchProgressState.DONE
 import org.simple.clinic.home.overdue.search.OverdueSearchProgressState.IN_PROGRESS
 import org.simple.clinic.home.overdue.search.OverdueSearchProgressState.NO_RESULTS
+import org.simple.clinic.home.overdue.search.compose.OverdueSearchScreenView
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.ScreenResultBus
@@ -53,13 +57,8 @@ import org.simple.clinic.summary.OpenIntention
 import org.simple.clinic.summary.PatientSummaryScreenKey
 import org.simple.clinic.util.RuntimeNetworkStatus
 import org.simple.clinic.util.UserClock
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.lightStatusBar
-import org.simple.clinic.util.unsafeLazy
-import org.simple.clinic.widgets.PagingItemAdapter
 import org.simple.clinic.widgets.UiEvent
-import org.simple.clinic.widgets.hideKeyboard
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -73,6 +72,10 @@ class OverdueSearchScreen : BaseScreen<
     OverdueSearchEvent,
     OverdueSearchEffect,
     OverdueSearchViewEffect>(), OverdueSearchUi, OverdueSearchUiActions {
+
+  companion object {
+    private const val KEY_SEARCH_INPUTS = "org.simple.clinic.home.overdue.search.OverdueSearchScreen.KEY_SEARCH_INPUTS"
+  }
 
   @Inject
   lateinit var router: Router
@@ -98,69 +101,28 @@ class OverdueSearchScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: OverdueSearchEffectHandler.Factory
 
-  private val appbar
-    get() = binding.overdueSearchAppBar
-
-  private val overdueSearchToolbar
-    get() = binding.overdueSearchToolbar
-
-  private val overdueSearchRecyclerView
-    get() = binding.overdueSearchResults
-
-  private val overdueSearchProgressIndicator
-    get() = binding.overdueSearchProgressIndicator
-
-  private val noOverdueSearchResultsContainer
-    get() = binding.noOverdueSearchResultsContainer
-
-  private val downloadAndShareButtonFrame
-    get() = binding.downloadAndShareButtonFrame
-
-  private val selectedOverdueCountView
-    get() = binding.selectedOverdueCountView
-
-  private val selectedOverdueAppointmentsCountTextView
-    get() = binding.selectedOverdueAppointmentsTextView
-
-  private val clearSelectedOverdueAppointmentsButton
-    get() = binding.clearSelectedOverdueAppointmentsButton
-
-  private val downloadButton
-    get() = binding.downloadOverdueListButton
-
-  private val shareButton
-    get() = binding.shareOverdueListButton
-
-  private val overdueSearchChipInputTextView
-    get() = binding.overdueSearchChipInputTextView
+  private val composeView
+    get() = binding.composeView
 
   private val hotEvents = PublishSubject.create<UiEvent>()
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+  private val searchInputsChanges = BehaviorSubject.create<List<String>>()
 
-  private val disposable = CompositeDisposable()
-
-  private val overdueSearchListAdapter = PagingItemAdapter(
-      diffCallback = OverdueAppointmentSearchListItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.list_item_overdue_patient to { layoutInflater, parent ->
-            ListItemOverduePatientBinding.inflate(layoutInflater, parent, false)
-          },
-          R.layout.list_item_search_overdue_select_all_button to { layoutInflater, parent ->
-            ListItemSearchOverdueSelectAllButtonBinding.inflate(layoutInflater, parent, false)
-          }
-      ),
-      placeHolderBinding = R.layout.list_item_overdue_placeholder to { layoutInflater, parent ->
-        ListItemOverduePlaceholderBinding.inflate(layoutInflater, parent, false)
-      }
-  )
-
-  private val searchSuggestionsAdapter by unsafeLazy {
-    ArrayAdapter<String>(
-        requireContext(),
-        R.layout.view_overdue_search_suggestion,
-        R.id.suggestion_text_view,
-        mutableListOf()
-    )
+  private val submittedSearchResults = MutableStateFlow<PagingData<OverdueAppointmentSearchListItem>?>(null)
+  private val searchResults by lazy {
+    submittedSearchResults
+        .filterNotNull()
+        .cachedIn(lifecycleScope)
   }
+
+  private var searchInputs by mutableStateOf(emptyList<String>())
+  private var searchSuggestions by mutableStateOf(emptyList<String>())
+  private var showProgress by mutableStateOf(false)
+  private var showNoSearchResults by mutableStateOf(false)
+  private var showSearchResults by mutableStateOf(false)
+  private var showDownloadAndShareButtons by mutableStateOf(false)
+  private var selectedOverdueAppointmentsCount by mutableStateOf<Int?>(null)
+  private var hasSubmittedSearchResults by mutableStateOf(false)
 
   override fun defaultModel() = OverdueSearchModel.create()
 
@@ -186,29 +148,14 @@ class OverdueSearchScreen : BaseScreen<
 
   override fun events() = Observable
       .mergeArray(
-          overdueSearchListAdapter.itemEvents,
+          composeUiEvents,
           hotEvents,
-          clearSelectedOverdueAppointmentClicks(),
-          downloadButtonClicks(),
-          shareButtonClicks(),
           overdueSearchInputsChanges()
       )
       .compose(RequestPermissions(runtimePermissions, screenResults.streamResults().ofType()))
       .compose(runtimeNetworkStatus::apply)
       .compose(ReportAnalyticsEvents())
       .cast<OverdueSearchEvent>()
-
-  private fun clearSelectedOverdueAppointmentClicks() = clearSelectedOverdueAppointmentsButton
-      .clicks()
-      .map { ClearSelectedOverdueAppointmentsClicked }
-
-  private fun downloadButtonClicks(): Observable<UiEvent> = downloadButton
-      .clicks()
-      .map { DownloadButtonClicked() }
-
-  private fun shareButtonClicks(): Observable<UiEvent> = shareButton
-      .clicks()
-      .map { ShareButtonClicked() }
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -231,105 +178,113 @@ class OverdueSearchScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
-    downloadAndShareButtonFrame.applyInsetsBottomPadding()
 
-    overdueSearchToolbar.setNavigationOnClickListener {
-      router.pop()
+    val restoredSearchInputs = savedInstanceState?.getStringArrayList(KEY_SEARCH_INPUTS)
+    if (restoredSearchInputs != null && !searchInputsChanges.hasValue()) {
+      updateSearchInputs(restoredSearchInputs)
     }
 
-    overdueSearchRecyclerView.adapter = overdueSearchListAdapter
+    val allowedCharacters = getString(R.string.instantsearch_allowed_characters)
 
-    overdueSearchChipInputTextView.showKeyboard()
-    overdueSearchChipInputTextView.setDropdownAnchor(R.id.overdue_search_app_bar)
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          var searchQuery by remember { mutableStateOf(TextFieldValue("")) }
+          val lazySearchResults = searchResults.collectAsLazyPagingItems()
 
-    disposable.addAll(
-        hideKeyboardOnSearchResultsScroll(),
-        overdueSearchResultsLoadStateListener()
-    )
-  }
+          if (hasSubmittedSearchResults) {
+            LaunchedEffect(lazySearchResults) {
+              snapshotFlow { lazySearchResults.loadState to lazySearchResults.itemCount }
+                  .collect { (loadStates, itemCount) ->
+                    hotEvents.onNext(OverdueSearchLoadStateChanged(searchProgressState(loadStates, itemCount)))
+                  }
+            }
+          }
 
-  private fun overdueSearchResultsLoadStateListener() = overdueSearchListAdapter
-      .loadStateFlow
-      .asObservable()
-      .subscribe { combinedLoadStates ->
-        val isLoadingData = combinedLoadStates.refresh is LoadState.Loading
-        val endOfPaginationReached = combinedLoadStates.append.endOfPaginationReached
-        val hasNoAdapterItems = overdueSearchListAdapter.itemCount == 0
-        val showNoSearchResults = !isLoadingData && endOfPaginationReached && hasNoAdapterItems
-
-        when {
-          isLoadingData -> hotEvents.onNext(OverdueSearchLoadStateChanged(IN_PROGRESS))
-          showNoSearchResults -> hotEvents.onNext(OverdueSearchLoadStateChanged(NO_RESULTS))
-          else -> hotEvents.onNext(OverdueSearchLoadStateChanged(DONE))
+          OverdueSearchScreenView(
+              searchInputs = searchInputs,
+              searchQuery = searchQuery,
+              searchSuggestions = searchSuggestions,
+              allowedCharacters = allowedCharacters,
+              showProgress = showProgress,
+              showNoSearchResults = showNoSearchResults,
+              showSearchResults = showSearchResults,
+              searchResults = lazySearchResults,
+              showDownloadAndShareButtons = showDownloadAndShareButtons,
+              selectedOverdueAppointmentsCount = selectedOverdueAppointmentsCount,
+              onBackClick = { router.pop() },
+              onSearchQueryChange = { searchQuery = it },
+              onSearchInputsChange = ::updateSearchInputs,
+              onOverduePatientClick = { composeUiEvents.onNext(OverduePatientClicked(it)) },
+              onCallPatientClick = { composeUiEvents.onNext(CallPatientClicked(it)) },
+              onAppointmentCheckboxClick = { composeUiEvents.onNext(OverdueAppointmentCheckBoxClicked(it)) },
+              onSelectAllClick = { composeUiEvents.onNext(SelectAllButtonClicked) },
+              onClearSelectedClick = { composeUiEvents.onNext(ClearSelectedOverdueAppointmentsClicked) },
+              onDownloadClick = { composeUiEvents.onNext(DownloadButtonClicked()) },
+              onShareClick = { composeUiEvents.onNext(ShareButtonClicked()) }
+          )
         }
       }
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putStringArrayList(KEY_SEARCH_INPUTS, ArrayList(searchInputs))
+  }
 
   override fun showSearchResults() {
-    overdueSearchRecyclerView.visibility = VISIBLE
+    showSearchResults = true
   }
 
   override fun hideSearchResults() {
-    overdueSearchRecyclerView.visibility = GONE
+    showSearchResults = false
   }
 
   override fun setOverdueSearchResultsPagingData(
       overdueSearchResults: PagingData<OverdueAppointment>,
       selectedOverdueAppointments: Set<UUID>
   ) {
-    overdueSearchListAdapter.submitData(
-        lifecycle,
-        OverdueAppointmentSearchListItem.from(
-            appointments = overdueSearchResults,
-            selectedOverdueAppointments = selectedOverdueAppointments,
-            clock = userClock,
-            isOverdueSelectAndDownloadEnabled = country.isoCountryCode == Country.INDIA
-        )
+    submittedSearchResults.value = OverdueAppointmentSearchListItem.from(
+        appointments = overdueSearchResults,
+        selectedOverdueAppointments = selectedOverdueAppointments,
+        clock = userClock,
+        isOverdueSelectAndDownloadEnabled = country.isoCountryCode == Country.INDIA
     )
+    hasSubmittedSearchResults = true
   }
 
   override fun showDownloadAndShareButtons() {
-    downloadAndShareButtonFrame.visibility = VISIBLE
+    showDownloadAndShareButtons = true
   }
 
   override fun hideDownloadAndShareButtons() {
-    downloadAndShareButtonFrame.visibility = GONE
+    showDownloadAndShareButtons = false
   }
 
   override fun showSelectedOverdueAppointmentCount(selectedOverdueAppointments: Int) {
-    selectedOverdueCountView.visibility = VISIBLE
-    selectedOverdueAppointmentsCountTextView.text = getString(R.string.selected_overdue_count, selectedOverdueAppointments)
+    selectedOverdueAppointmentsCount = selectedOverdueAppointments
   }
 
   override fun hideSelectedOverdueAppointmentCount() {
-    selectedOverdueCountView.visibility = GONE
-  }
-
-  private fun hideKeyboardOnSearchResultsScroll(): Disposable {
-    return overdueSearchRecyclerView
-        .scrollStateChanges()
-        .filter { it == RecyclerView.SCROLL_STATE_DRAGGING }
-        .subscribe { hideKeyboard() }
-  }
-
-  fun hideKeyboard() {
-    binding.root.hideKeyboard()
+    selectedOverdueAppointmentsCount = null
   }
 
   override fun showProgress() {
-    overdueSearchProgressIndicator.visibility = VISIBLE
+    showProgress = true
   }
 
   override fun hideProgress() {
-    overdueSearchProgressIndicator.visibility = GONE
+    showProgress = false
   }
 
   override fun showNoSearchResults() {
-    noOverdueSearchResultsContainer.visibility = VISIBLE
+    showNoSearchResults = true
   }
 
   override fun hideNoSearchResults() {
-    noOverdueSearchResultsContainer.visibility = GONE
+    showNoSearchResults = false
   }
 
   override fun openPatientSummaryScreen(patientUuid: UUID) {
@@ -361,15 +316,28 @@ class OverdueSearchScreen : BaseScreen<
   }
 
   override fun setOverdueSearchSuggestions(searchSuggestions: List<String>) {
-    searchSuggestionsAdapter.clear()
-    searchSuggestionsAdapter.addAll(searchSuggestions)
+    this.searchSuggestions = searchSuggestions
+  }
 
-    overdueSearchChipInputTextView.setAdapter(searchSuggestionsAdapter)
+  private fun updateSearchInputs(searchInputs: List<String>) {
+    this.searchInputs = searchInputs
+    searchInputsChanges.onNext(searchInputs)
+  }
+
+  private fun searchProgressState(loadStates: CombinedLoadStates, itemCount: Int): OverdueSearchProgressState {
+    val isLoadingData = loadStates.refresh is LoadState.Loading
+    val endOfPaginationReached = loadStates.append.endOfPaginationReached
+    val showNoSearchResults = !isLoadingData && endOfPaginationReached && itemCount == 0
+
+    return when {
+      isLoadingData -> IN_PROGRESS
+      showNoSearchResults -> NO_RESULTS
+      else -> DONE
+    }
   }
 
   private fun overdueSearchInputsChanges(): Observable<UiEvent> {
-    return overdueSearchChipInputTextView
-        .inputChanges
+    return searchInputsChanges
         .debounce(500, TimeUnit.MILLISECONDS)
         .map(::OverdueSearchInputsChanged)
   }

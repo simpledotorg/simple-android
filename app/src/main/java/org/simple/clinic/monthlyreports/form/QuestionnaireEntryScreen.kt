@@ -5,10 +5,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.StringRes
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -16,13 +20,14 @@ import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenQuestionnaireEntryFormBinding
 import org.simple.clinic.di.DateFormatter
 import org.simple.clinic.di.DateFormatter.Type.FormSubmissionDateTime
 import org.simple.clinic.di.DateFormatter.Type.MonthAndYear
 import org.simple.clinic.di.injector
 import org.simple.clinic.monthlyreports.complete.MonthlyReportCompleteScreen
-import org.simple.clinic.monthlyreports.form.compose.QuestionnaireFormContainer
+import org.simple.clinic.monthlyreports.form.compose.QuestionnaireEntryScreenView
 import org.simple.clinic.monthlyreports.util.getMonthlyReportFormattedMonthString
 import org.simple.clinic.monthlyreports.util.getMonthlyReportSubmitStatus
 import org.simple.clinic.navigation.v2.HandlesBack
@@ -37,14 +42,11 @@ import org.simple.clinic.questionnaire.component.BaseComponentData
 import org.simple.clinic.questionnaire.component.ViewGroupComponentData
 import org.simple.clinic.questionnaireresponse.QuestionnaireResponse
 import org.simple.clinic.util.UserClock
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.scheduler.SchedulersProvider
 import org.simple.clinic.util.toLocalDateTimeAtZone
 import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.hideKeyboard
 import org.simple.clinic.widgets.montyeardatepicker.LocalUserClock
-import org.simple.clinic.widgets.visibleOrGone
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
@@ -80,32 +82,17 @@ class QuestionnaireEntryScreen : BaseScreen<
 
   var content = mutableMapOf<String, Any?>()
 
-  private val monthlyReportHeader
-    get() = binding.monthlyReportHeader
-
-  private val backButton
-    get() = binding.backButton
-
-  private val monthTextView
-    get() = binding.monthTextView
-
-  private val facilityTextView
-    get() = binding.facilityTextView
-
-  private val submittedDateAndTimeContainer
-    get() = binding.submittedDateAndTimeContainer
-
-  private val submittedDateAndTimeTextView
-    get() = binding.submittedDateAndTimeTextView
-
-  private val buttonFrame
-    get() = binding.buttonFrame
-
-  private val submitButton
-    get() = binding.submitButton
+  private val composeView
+    get() = binding.composeView
 
   private val hotEvents = PublishSubject.create<QuestionnaireEntryEvent>()
   private val hardwareBackClicks = PublishSubject.create<Unit>()
+  private val backClicks = PublishSubject.create<Unit>()
+  private val submitClicks = PublishSubject.create<Unit>()
+
+  private var facilityName by mutableStateOf("")
+
+  private var form by mutableStateOf<QuestionnaireForm?>(null)
 
   override fun defaultModel() = QuestionnaireEntryModel.from(questionnaireResponse = screenKey.questionnaireResponse)
 
@@ -143,11 +130,28 @@ class QuestionnaireEntryScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    monthlyReportHeader.applyStatusBarPadding()
-    buttonFrame.applyInsetsBottomPadding()
+    val titleRes = toolbarTitle(screenKey.questionnaireType)
+    val month = getMonthlyReportFormattedMonthString(screenKey.questionnaireResponse.content, monthAndYearDateFormatter)
+    val submittedDateAndTime = submittedDateAndTime(screenKey.questionnaireResponse)
 
-    setToolbarMonth(screenKey.questionnaireResponse)
-    setSubmittedView(screenKey.questionnaireResponse)
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          CompositionLocalProvider(LocalUserClock provides userClock) {
+            QuestionnaireEntryScreenView(
+                title = titleRes?.let { stringResource(it, month) }.orEmpty(),
+                facilityName = facilityName,
+                submittedDateAndTime = submittedDateAndTime,
+                formLayout = form?.layout,
+                content = form?.content ?: content,
+                onBackClick = { backClicks.onNext(Unit) },
+                onSubmitClick = { submitClicks.onNext(Unit) }
+            )
+          }
+        }
+      }
+    }
   }
 
   @Parcelize
@@ -161,46 +165,26 @@ class QuestionnaireEntryScreen : BaseScreen<
   }
 
   override fun setFacility(facilityName: String) {
-    facilityTextView.text = facilityName
+    this.facilityName = facilityName
   }
 
-  private fun setToolbarMonth(response: QuestionnaireResponse) {
-    val formatter = getMonthlyReportFormattedMonthString(response.content, monthAndYearDateFormatter)
-    monthTextView.text = when (screenKey.questionnaireType) {
-      is MonthlyScreeningReports -> {
-        context?.resources?.getString(
-            R.string.monthly_screening_reports_screening_report,
-            formatter
-        )
-      }
-
-      is MonthlySuppliesReports -> {
-        context?.resources?.getString(
-            R.string.monthly_supplies_report_supplies_report,
-            formatter
-        )
-      }
-
-      is DrugStockReports -> {
-        context?.resources?.getString(
-            R.string.monthly_drug_stock_reports_drug_stock_reports,
-            formatter
-        )
-      }
-
-      else -> ""
+  @StringRes
+  private fun toolbarTitle(questionnaireType: QuestionnaireType): Int? {
+    return when (questionnaireType) {
+      is MonthlyScreeningReports -> R.string.monthly_screening_reports_screening_report
+      is MonthlySuppliesReports -> R.string.monthly_supplies_report_supplies_report
+      is DrugStockReports -> R.string.monthly_drug_stock_reports_drug_stock_reports
+      else -> null
     }
   }
 
-  private fun setSubmittedView(response: QuestionnaireResponse) {
+  private fun submittedDateAndTime(response: QuestionnaireResponse): String? {
     val isSubmitted = getMonthlyReportSubmitStatus(response.content)
-    submittedDateAndTimeContainer.visibleOrGone(isSubmitted)
 
-    if (isSubmitted) {
-      val updatedAt = response.timestamps.updatedAt
-      submittedDateAndTimeTextView.text = context?.resources?.getString(
-          R.string.reports_submitted_with_date_and_time,
-          formSubmissionDateTimeFormatter.format(updatedAt.toLocalDateTimeAtZone(userClock.zone)))
+    return if (isSubmitted) {
+      formSubmissionDateTimeFormatter.format(response.timestamps.updatedAt.toLocalDateTimeAtZone(userClock.zone))
+    } else {
+      null
     }
   }
 
@@ -208,22 +192,12 @@ class QuestionnaireEntryScreen : BaseScreen<
     content = screenKey.questionnaireResponse.content.toMutableMap()
 
     if (layout is ViewGroupComponentData) {
-      binding.composeView.apply {
-        setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        setContent {
-          CompositionLocalProvider(LocalUserClock provides userClock) {
-            QuestionnaireFormContainer(
-                viewGroupComponentData = layout,
-                content = content
-            )
-          }
-        }
-      }
+      form = QuestionnaireForm(layout = layout, content = content)
     }
   }
 
   private fun backClicks(): Observable<UiEvent> {
-    return backButton.clicks()
+    return backClicks
         .mergeWith(hardwareBackClicks)
         .map {
           QuestionnaireEntryBackClicked
@@ -231,7 +205,7 @@ class QuestionnaireEntryScreen : BaseScreen<
   }
 
   private fun submitClicks(): Observable<UiEvent> {
-    return submitButton.clicks()
+    return submitClicks
         .map { SubmitButtonClicked(content) }
   }
 
@@ -258,6 +232,11 @@ class QuestionnaireEntryScreen : BaseScreen<
   interface Injector {
     fun inject(target: QuestionnaireEntryScreen)
   }
+
+  private class QuestionnaireForm(
+      val layout: ViewGroupComponentData,
+      val content: MutableMap<String, Any?>
+  )
 
   override fun onBackPressed(): Boolean {
     hardwareBackClicks.onNext(Unit)

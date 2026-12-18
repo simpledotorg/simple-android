@@ -3,8 +3,8 @@ package org.simple.clinic.mobius
 import com.spotify.mobius.EventSource
 import com.spotify.mobius.disposables.Disposable
 import com.spotify.mobius.functions.Consumer
-import java.util.concurrent.BlockingQueue
-import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.BlockingDeque
+import java.util.concurrent.LinkedBlockingDeque
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -12,18 +12,23 @@ import java.util.concurrent.atomic.AtomicBoolean
  **/
 class DeferredEventSource<E> : EventSource<E> {
 
-  private val events: BlockingQueue<E> = LinkedBlockingQueue()
+  private val events: BlockingDeque<E> = LinkedBlockingDeque()
 
   override fun subscribe(eventConsumer: Consumer<E>): Disposable {
     val run = AtomicBoolean(true)
+    val deliveryLock = Any()
 
     val thread = Thread {
       while (run.get()) {
         try {
           val event = events.take()
 
-          if (run.get()) {
-            eventConsumer.accept(event)
+          synchronized(deliveryLock) {
+            if (run.get()) {
+              eventConsumer.accept(event)
+            } else {
+              events.putFirst(event)
+            }
           }
 
         } catch (e: InterruptedException) {
@@ -35,7 +40,9 @@ class DeferredEventSource<E> : EventSource<E> {
     thread.start()
 
     return Disposable {
-      run.set(false)
+      synchronized(deliveryLock) {
+        run.set(false)
+      }
       thread.interrupt()
     }
   }

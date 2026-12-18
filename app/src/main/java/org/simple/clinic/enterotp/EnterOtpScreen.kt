@@ -5,35 +5,32 @@ import android.os.Bundle
 import android.os.CountDownTimer
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import androidx.transition.AutoTransition
-import androidx.transition.TransitionManager
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.LOGIN_OTP_LENGTH
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.appconfig.Country
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenEnterotpBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.enterotp.compose.EnterOtpScreenView
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.util.UtcClock
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.exhaustive
 import org.simple.clinic.widgets.UiEvent
-import org.simple.clinic.widgets.displayedChildResId
 import org.simple.clinic.widgets.hideKeyboard
-import org.simple.clinic.widgets.showKeyboard
 import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
@@ -67,41 +64,22 @@ class EnterOtpScreen : BaseScreen<
   @Inject
   lateinit var config: BruteForceOtpEntryProtectionConfig
 
-  private val otpEntryEditText
-    get() = binding.otpEntryEditText
+  private val composeView
+    get() = binding.composeView
 
-  private val enterOtpLogoContainer
-    get() = binding.enterotpLogoContainer
+  private val otpImeDoneClicks = PublishSubject.create<Unit>()
+  private val otpTextChanges = PublishSubject.create<String>()
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
-  private val backButton
-    get() = binding.backButton
-
-  private val resendSmsButton
-    get() = binding.resendSmsButton
-
-  private val userPhoneNumberTextView
-    get() = binding.userPhoneNumberTextView
-
-  private val smsSentTextView
-    get() = binding.smsSentTextView
-
-  private val errorTextView
-    get() = binding.errorTextView
-
-  private val validateOtpProgressBar
-    get() = binding.validateOtpProgressBar
-
-  private val otpEntryContainer
-    get() = binding.otpEntryContainer
-
-  private val rootLayout
-    get() = binding.rootLayout
-
-  private val otpEntryAndLockViewFlipper
-    get() = binding.OtpEntryAndLockViewFlipper
-
-  private val timeRemainingTillUnlockTextView
-    get() = binding.timeRemainingTillUnlockTextView
+  private var phoneNumber by mutableStateOf("")
+  private var otp by mutableStateOf(TextFieldValue(""))
+  private var isOtpEntryLocked by mutableStateOf(false)
+  private var timeRemainingTillUnlock by mutableStateOf("")
+  private var errorMessage by mutableStateOf<String?>(null)
+  private var showSmsSentMessage by mutableStateOf(false)
+  private var showProgress by mutableStateOf(false)
+  private var showResendSmsButton by mutableStateOf(true)
+  private var requestKeyboard by mutableStateOf(false)
 
   private var otpEntryLockedCountdown: CountDownTimer? = null
     set(value) {
@@ -121,7 +99,7 @@ class EnterOtpScreen : BaseScreen<
   override fun events() = Observable
       .mergeArray(
           otpSubmits(),
-          resendSmsClicks()
+          composeUiEvents
       )
       .compose(ReportAnalyticsEvents())
       .cast<EnterOtpEvent>()
@@ -145,25 +123,51 @@ class EnterOtpScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    enterOtpLogoContainer.applyStatusBarPadding()
-    backButton.setOnClickListener { goBack() }
+
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          EnterOtpScreenView(
+              phoneNumber = phoneNumber,
+              otp = otp,
+              otpLength = LOGIN_OTP_LENGTH,
+              isOtpEntryLocked = isOtpEntryLocked,
+              timeRemainingTillUnlock = timeRemainingTillUnlock,
+              errorMessage = errorMessage,
+              showSmsSentMessage = showSmsSentMessage,
+              showProgress = showProgress,
+              showResendSmsButton = showResendSmsButton,
+              requestKeyboard = requestKeyboard,
+              onKeyboardRequested = { requestKeyboard = false },
+              onBackClick = ::goBack,
+              onOtpChange = ::updateOtp,
+              onOtpDone = { otpImeDoneClicks.onNext(Unit) },
+              onResendSmsClick = { composeUiEvents.onNext(EnterOtpResendSmsClicked()) }
+          )
+        }
+      }
+    }
+  }
+
+  private fun updateOtp(newOtp: TextFieldValue) {
+    val hasTextChanged = newOtp.text != otp.text
+    otp = newOtp
+    if (hasTextChanged) {
+      otpTextChanges.onNext(newOtp.text)
+    }
   }
 
   private fun otpSubmits(): Observable<UiEvent> {
-    val otpFromImeClicks: Observable<UiEvent> = otpEntryEditText
-        .editorActions() { it == EditorInfo.IME_ACTION_DONE }
-        .map { EnterOtpSubmitted(otpEntryEditText.text.toString()) }
+    val otpFromImeClicks: Observable<UiEvent> = otpImeDoneClicks
+        .map { EnterOtpSubmitted(otp.text) }
 
-    val otpFromTextChanges: Observable<UiEvent> = otpEntryEditText
-        .textChanges()
+    val otpFromTextChanges: Observable<UiEvent> = otpTextChanges
         .filter { it.length == LOGIN_OTP_LENGTH }
-        .map { EnterOtpSubmitted(it.toString()) }
+        .map { EnterOtpSubmitted(it) }
 
     return otpFromImeClicks.mergeWith(otpFromTextChanges)
   }
-
-  private fun resendSmsClicks() =
-      resendSmsButton.clicks().map { EnterOtpResendSmsClicked() }
 
   override fun showUserPhoneNumber(phoneNumber: String) {
     val phoneNumberWithCountryCode = resources.getString(
@@ -172,11 +176,11 @@ class EnterOtpScreen : BaseScreen<
         phoneNumber
     )
 
-    userPhoneNumberTextView.text = phoneNumberWithCountryCode
+    this.phoneNumber = phoneNumberWithCountryCode
   }
 
   override fun goBack() {
-    rootLayout.hideKeyboard()
+    binding.root.hideKeyboard()
     router.pop()
   }
 
@@ -193,47 +197,32 @@ class EnterOtpScreen : BaseScreen<
   }
 
   private fun showError(error: String) {
-    smsSentTextView.visibility = View.GONE
-    errorTextView.text = error
-    errorTextView.visibility = VISIBLE
+    showSmsSentMessage = false
+    errorMessage = error
   }
 
   override fun hideError() {
-    errorTextView.visibility = View.GONE
+    errorMessage = null
   }
 
   override fun showProgress() {
-    TransitionManager.beginDelayedTransition(rootLayout)
-    validateOtpProgressBar.visibility = VISIBLE
-    otpEntryContainer.visibility = View.INVISIBLE
+    showProgress = true
   }
 
   override fun hideProgress() {
-    TransitionManager.beginDelayedTransition(rootLayout)
-    validateOtpProgressBar.visibility = View.INVISIBLE
-    otpEntryContainer.visibility = VISIBLE
+    showProgress = false
   }
 
   override fun showSmsSentMessage() {
-    smsSentTextView.visibility = VISIBLE
+    showSmsSentMessage = true
   }
 
   override fun showOtpEntryMode(mode: OtpEntryMode) {
-    val transition = AutoTransition()
-        .setOrdering(AutoTransition.ORDERING_TOGETHER)
-        .setDuration(200)
-        .setInterpolator(FastOutSlowInInterpolator())
-        .removeTarget(errorTextView)
-    TransitionManager.beginDelayedTransition(rootLayout, transition)
-
-    otpEntryAndLockViewFlipper.displayedChildResId = when (mode) {
-      is OtpEntryMode.BruteForceOtpEntryLocked -> R.id.otpentry_bruteforcelock
-      OtpEntryMode.OtpEntry -> R.id.otpEntryEditText
-    }
+    isOtpEntryLocked = mode is OtpEntryMode.BruteForceOtpEntryLocked
 
     when (mode) {
-      is OtpEntryMode.OtpEntry -> otpEntryEditText.showKeyboard()
-      is OtpEntryMode.BruteForceOtpEntryLocked -> rootLayout.hideKeyboard()
+      is OtpEntryMode.OtpEntry -> requestKeyboard = true
+      is OtpEntryMode.BruteForceOtpEntryLocked -> binding.root.hideKeyboard()
     }.exhaustive()
 
     if (mode is OtpEntryMode.BruteForceOtpEntryLocked) {
@@ -245,15 +234,15 @@ class EnterOtpScreen : BaseScreen<
 
   override fun showLimitReachedError(attemptsMade: Int) {
     showError(resources.getString(R.string.otpentry_error_incorrect_otp_attempts_limit_reached, attemptsMade.toString()))
-    rootLayout.hideKeyboard()
+    binding.root.hideKeyboard()
   }
 
   override fun showResendSmsButton() {
-    resendSmsButton.visibility = VISIBLE
+    showResendSmsButton = true
   }
 
   override fun hideResendSmsButton() {
-    resendSmsButton.visibility = GONE
+    showResendSmsButton = false
   }
 
   override fun showFailedAttemptOtpError(attemptsRemaining: Int) {
@@ -261,7 +250,7 @@ class EnterOtpScreen : BaseScreen<
   }
 
   override fun clearPin() {
-    otpEntryEditText.text = null
+    updateOtp(TextFieldValue(""))
   }
 
   private fun startTimerCountdown(until: Instant): CountDownTimer {
@@ -282,7 +271,7 @@ class EnterOtpScreen : BaseScreen<
         val minutesWithPadding = minutes.padStart(2, padChar = '0')
         val secondsWithPadding = seconds.padStart(2, padChar = '0')
 
-        timeRemainingTillUnlockTextView.text = resources.getString(
+        timeRemainingTillUnlock = resources.getString(
             R.string.otpentry_bruteforcelock_timer,
             minutesWithPadding,
             secondsWithPadding

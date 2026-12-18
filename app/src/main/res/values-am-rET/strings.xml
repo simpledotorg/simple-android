@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">ወደ ስልክ ቁጥር ማያ ገጽ ይመለሱ</string>
 
   <!-- App lock -->
-  <string name="applock_logout">አርስዎ አይደሉም?</string>
   <string name="applock_reset_pin_alert_title">የደህንነት PIN ዳግም ይጀመር?</string>
   <string name="applock_reset_pin_alert_message">እርግጠኛ ነዎት የደህንነት ፒንዎን ዳግም ማስጀመር ይፈልጋሉ?</string>
   <string name="applock_reset_pin_alert_confirm">ዳግም አስጀምር</string>
@@ -615,10 +614,6 @@
   <string name="screen_teleconsult_success_no">አይ</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">በስልክ ማማከር ተመዝግቧል</string>
   <string name="screen_teleconsult_success_patient_information">%1$s ፣ %2$s ፣ %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">ሴቭ</string>
 
   <!-- Teleconsult Record Screen -->
@@ -930,7 +925,6 @@
   <string name="purge_notification_desc">ዳታ ቤዝ ጥገና በሂደት ላይ ነው፤ ይህ አንድ ደቂቃ ብቻ ይወስዳል።</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">ቢ ምአ ይ</string>
   <string name="bmi_entry_height_in_cm">ቁመት (ሴሜ)</string>
   <string name="bmi_entry_weight_in_kg">ከብደት (ኪግ)</string>
   <string name="bmi_x">ቢ ምአ ይ: %s</string>

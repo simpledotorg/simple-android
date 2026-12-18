@@ -20,9 +20,10 @@ class TextInputDatePickerEffectHandlerTest {
 
   private val userClock = TestUserClock()
   private val uiActions = mock<TextInputDatePickerUiActions>()
+  private val viewEffectHandler = TextInputDatePickerViewEffectHandler(uiActions)
   private val effectHandler = TextInputDatePickerEffectHandler(
       schedulersProvider = TestSchedulersProvider.trampoline(),
-      uiActions = uiActions,
+      viewEffectsConsumer = viewEffectHandler::handle,
       userClock = userClock
   ).build()
 

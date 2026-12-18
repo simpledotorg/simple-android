@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -26,7 +27,8 @@ fun PatientStatusView(
     icon: Painter,
     modifier: Modifier = Modifier,
     iconTint: Color = MaterialTheme.colors.onError,
-    textColor: Color = MaterialTheme.colors.onError
+    textColor: Color = MaterialTheme.colors.onError,
+    textStyle: TextStyle = MaterialTheme.typography.h6
 ) {
   Card(
       modifier = modifier.fillMaxWidth(),
@@ -45,7 +47,7 @@ fun PatientStatusView(
       )
       Text(
           text = text,
-          style = MaterialTheme.typography.h6,
+          style = textStyle,
           color = textColor
       )
     }
@@ -59,6 +61,30 @@ private fun PatientStatusDiedPreview() {
     PatientStatusView(
         text = stringResource(id = R.string.patient_status_died),
         icon = painterResource(id = R.drawable.ic_patient_dead_32dp)
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun PatientStatusDiedSmallPreview() {
+  SimpleTheme {
+    PatientStatusView(
+        text = stringResource(id = R.string.patient_status_died),
+        icon = painterResource(id = R.drawable.ic_patient_dead_24dp),
+        textStyle = SimpleTheme.typography.body0Medium
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun PatientStatusLongTextPreview() {
+  SimpleTheme {
+    PatientStatusView(
+        text = "This patient has been marked as died and will no longer appear in the overdue list",
+        icon = painterResource(id = R.drawable.ic_patient_dead_24dp),
+        textStyle = SimpleTheme.typography.body0Medium
     )
   }
 }

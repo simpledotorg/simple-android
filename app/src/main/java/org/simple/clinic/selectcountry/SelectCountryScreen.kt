@@ -6,33 +6,30 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.appconfig.AppConfigRepository
 import org.simple.clinic.appconfig.Country
 import org.simple.clinic.appconfig.displayname.CountryDisplayNameFetcher
-import org.simple.clinic.databinding.ListSelectcountryCountryViewBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenSelectcountryBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.selectcountry.adapter.Event
 import org.simple.clinic.selectcountry.adapter.SelectableCountryItem
-import org.simple.clinic.selectcountry.adapter.SelectableCountryItemDiffCallback
+import org.simple.clinic.selectcountry.compose.SelectCountryContent
+import org.simple.clinic.selectcountry.compose.SelectCountryScreenView
 import org.simple.clinic.selectstate.SelectStateScreen
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.scheduler.SchedulersProvider
-import org.simple.clinic.util.unsafeLazy
-import org.simple.clinic.widgets.ItemAdapter
-import org.simple.clinic.widgets.indexOfChildId
 import javax.inject.Inject
 
 class SelectCountryScreen : BaseScreen<
@@ -61,41 +58,12 @@ class SelectCountryScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: SelectCountryEffectHandler.Factory
 
-  private val simpleLogo
-    get() = binding.simpleLogo
+  private val composeView
+    get() = binding.composeView
 
-  private val countrySelectionViewFlipper
-    get() = binding.countrySelectionViewFlipper
+  private val composeUiEvents = PublishSubject.create<SelectCountryEvent>()
 
-  private val supportedCountriesList
-    get() = binding.supportedCountriesList
-
-  private val tryAgain
-    get() = binding.tryAgain
-
-  private val errorMessageTextView
-    get() = binding.errorMessageTextView
-
-  private val supportedCountriesAdapter = ItemAdapter(
-      diffCallback = SelectableCountryItemDiffCallback(),
-      bindings = mapOf(
-          R.layout.list_selectcountry_country_view to { layoutInflater, parent ->
-            ListSelectcountryCountryViewBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
-
-  private val progressBarViewIndex: Int by unsafeLazy {
-    countrySelectionViewFlipper.indexOfChildId(R.id.progressBar)
-  }
-
-  private val countryListViewIndex: Int by unsafeLazy {
-    countrySelectionViewFlipper.indexOfChildId(R.id.countryListContainer)
-  }
-
-  private val errorViewIndex: Int by unsafeLazy {
-    countrySelectionViewFlipper.indexOfChildId(R.id.errorContainer)
-  }
+  private var content by mutableStateOf<SelectCountryContent>(SelectCountryContent.Progress)
 
   override fun bindView(layoutInflater: LayoutInflater, container: ViewGroup?) = ScreenSelectcountryBinding.inflate(layoutInflater,
       container,
@@ -103,11 +71,7 @@ class SelectCountryScreen : BaseScreen<
 
   override fun defaultModel() = SelectCountryModel.FETCHING
 
-  override fun events() = Observable
-      .merge(
-          retryClicks(),
-          countrySelectionChanges()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<SelectCountryEvent>()
 
@@ -131,54 +95,38 @@ class SelectCountryScreen : BaseScreen<
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    simpleLogo.applyStatusBarPadding()
-
-    setupCountriesList()
-  }
-
-  private fun setupCountriesList() {
-    supportedCountriesList.apply {
-      setHasFixedSize(false)
-      layoutManager = LinearLayoutManager(context)
-      adapter = supportedCountriesAdapter
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          SelectCountryScreenView(
+              content = content,
+              onCountryClick = { composeUiEvents.onNext(CountryChosen(it)) },
+              onRetryClick = { composeUiEvents.onNext(RetryClicked) }
+          )
+        }
+      }
     }
   }
 
-  private fun countrySelectionChanges(): Observable<CountryChosen> {
-    return supportedCountriesAdapter
-        .itemEvents
-        .ofType<Event.CountryClicked>()
-        .map { CountryChosen(it.country) }
-  }
-
-  private fun retryClicks(): Observable<RetryClicked> {
-    return tryAgain
-        .clicks()
-        .map { RetryClicked }
-  }
-
   override fun showProgress() {
-    countrySelectionViewFlipper.displayedChild = progressBarViewIndex
+    content = SelectCountryContent.Progress
   }
 
   override fun displaySupportedCountries(countries: List<Country>, chosenCountry: Country?) {
-    supportedCountriesAdapter.submitList(SelectableCountryItem.from(countries, chosenCountry, countryDisplayNameFetcher))
-    countrySelectionViewFlipper.displayedChild = countryListViewIndex
+    content = SelectCountryContent.Countries(SelectableCountryItem.from(countries, chosenCountry, countryDisplayNameFetcher))
   }
 
   override fun displayNetworkErrorMessage() {
-    errorMessageTextView.setText(R.string.selectcountry_networkerror)
-    countrySelectionViewFlipper.displayedChild = errorViewIndex
+    content = SelectCountryContent.Error(R.string.selectcountry_networkerror)
   }
 
   override fun displayServerErrorMessage() {
-    errorMessageTextView.setText(R.string.selectcountry_servererror)
-    countrySelectionViewFlipper.displayedChild = errorViewIndex
+    content = SelectCountryContent.Error(R.string.selectcountry_servererror)
   }
 
   override fun displayGenericErrorMessage() {
-    errorMessageTextView.setText(R.string.selectcountry_genericerror)
-    countrySelectionViewFlipper.displayedChild = errorViewIndex
+    content = SelectCountryContent.Error(R.string.selectcountry_genericerror)
   }
 
   override fun goToStateSelectionScreen() {

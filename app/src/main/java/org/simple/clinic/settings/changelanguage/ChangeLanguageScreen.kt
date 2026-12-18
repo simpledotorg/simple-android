@@ -5,15 +5,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.ListChangeLanguageViewBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenChangeLanguageBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.main.TheActivity
@@ -21,11 +23,8 @@ import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.settings.Language
-import org.simple.clinic.settings.changelanguage.ChangeLanguageListItem.Event.ListItemClicked
-import org.simple.clinic.util.applyInsetsBottomMargin
-import org.simple.clinic.util.applyStatusBarPadding
+import org.simple.clinic.settings.changelanguage.compose.ChangeLanguageScreenView
 import org.simple.clinic.util.lightStatusBar
-import org.simple.clinic.widgets.ItemAdapter
 import javax.inject.Inject
 
 class ChangeLanguageScreen : BaseScreen<
@@ -34,7 +33,7 @@ class ChangeLanguageScreen : BaseScreen<
     ChangeLanguageModel,
     ChangeLanguageEvent,
     ChangeLanguageEffect,
-    Unit>(), ChangeLanguageUi, UiActions {
+    ChangeLanguageViewEffect>(), ChangeLanguageUi, UiActions {
 
   @Inject
   lateinit var router: Router
@@ -42,26 +41,13 @@ class ChangeLanguageScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: ChangeLanguageEffectHandler.Factory
 
-  private val appbar
-    get() = binding.appbar
+  private val composeView
+    get() = binding.composeView
 
-  private val toolbar
-    get() = binding.toolbar
+  private val composeUiEvents = PublishSubject.create<ChangeLanguageEvent>()
 
-  private val languagesList
-    get() = binding.languagesList
-
-  private val doneButton
-    get() = binding.doneButton
-
-  private val languagesAdapter = ItemAdapter(
-      diffCallback = ChangeLanguageListItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.list_change_language_view to { layoutInflater, parent ->
-            ListChangeLanguageViewBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private var languages by mutableStateOf(emptyList<ChangeLanguageListItem>())
+  private var isDoneButtonEnabled by mutableStateOf(false)
 
   override fun defaultModel() = ChangeLanguageModel.FETCHING_LANGUAGES
 
@@ -69,16 +55,14 @@ class ChangeLanguageScreen : BaseScreen<
 
   override fun createUpdate() = ChangeLanguageUpdate()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) =
-      effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<ChangeLanguageViewEffect>) =
+      effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = ChangeLanguageViewEffectHandler(this)
 
   override fun uiRenderer() = ChangeLanguageUiRenderer(this)
 
-  override fun events() = Observable
-      .merge(
-          doneButtonClicks(),
-          languageSelections()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<ChangeLanguageEvent>()
 
@@ -104,49 +88,33 @@ class ChangeLanguageScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
-    doneButton.applyInsetsBottomMargin()
 
-    setupLanguagesList()
-    toolbar.setNavigationOnClickListener { router.pop() }
-  }
-
-  override fun onDestroyView() {
-    languagesList.adapter = null
-    super.onDestroyView()
-  }
-
-  private fun setupLanguagesList() {
-    languagesList.apply {
-      setHasFixedSize(true)
-      adapter = languagesAdapter
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ChangeLanguageScreenView(
+              languages = languages,
+              isDoneButtonEnabled = isDoneButtonEnabled,
+              onBackClick = { router.pop() },
+              onLanguageClick = { composeUiEvents.onNext(SelectLanguageEvent(it)) },
+              onDoneClick = { composeUiEvents.onNext(SaveCurrentLanguageEvent) }
+          )
+        }
+      }
     }
   }
 
-  private fun languageSelections(): Observable<SelectLanguageEvent> {
-    return languagesAdapter
-        .itemEvents
-        .ofType<ListItemClicked>()
-        .map { it.language }
-        .map(::SelectLanguageEvent)
-  }
-
-  private fun doneButtonClicks(): Observable<SaveCurrentLanguageEvent> {
-    return doneButton
-        .clicks()
-        .map { SaveCurrentLanguageEvent }
-  }
-
   override fun displayLanguages(supportedLanguages: List<Language>, selectedLanguage: Language?) {
-    languagesAdapter.submitList(ChangeLanguageListItem.from(supportedLanguages, selectedLanguage))
+    languages = ChangeLanguageListItem.from(supportedLanguages, selectedLanguage)
   }
 
   override fun setDoneButtonDisabled() {
-    doneButton.isEnabled = false
+    isDoneButtonEnabled = false
   }
 
   override fun setDoneButtonEnabled() {
-    doneButton.isEnabled = true
+    isDoneButtonEnabled = true
   }
 
   override fun goBackToPreviousScreen() {

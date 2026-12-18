@@ -14,7 +14,6 @@ import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.RadioGroup
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.ViewFlipper
 import androidx.annotation.ColorRes
@@ -25,9 +24,7 @@ import androidx.annotation.StyleRes
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.DrawableCompat
-import androidx.core.view.doOnDetach
 import androidx.core.view.isGone
-import androidx.core.widget.NestedScrollView
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.DynamicAnimation.ALPHA
 import androidx.dynamicanimation.animation.DynamicAnimation.ROTATION
@@ -47,23 +44,9 @@ import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.fragment.app.FragmentManager
 import androidx.viewpager2.widget.ViewPager2
-import com.jakewharton.rxbinding3.widget.textChanges
-import io.reactivex.Observable
 import org.simple.clinic.R
 import timber.log.Timber
 import java.time.Duration
-
-fun EditText.showKeyboard() {
-  val openKeyboard = Runnable {
-    requestFocus()
-    val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
-  }
-
-  postDelayed(openKeyboard, 100)
-
-  doOnDetach { removeCallbacks(openKeyboard) }
-}
 
 fun ViewGroup.hideKeyboard() {
   post {
@@ -92,14 +75,6 @@ fun EditText.setTextWithWatcher(textToSet: CharSequence?, textWatcher: TextWatch
   addTextChangedListener(textWatcher)
 }
 
-fun EditText.setTextAndCursor(textToSet: CharSequence?) {
-  setText(textToSet)
-
-  // Cannot rely on textToSet. It's possible that the
-  // EditText modifies the text using InputFilters.
-  setSelection(text.length)
-}
-
 fun View.setPadding(@DimenRes paddingRes: Int) {
   val padding = resources.getDimensionPixelSize(paddingRes)
   setPaddingRelative(padding, padding, padding, padding)
@@ -118,12 +93,6 @@ fun View.setPaddingTop(@DimenRes paddingRes: Int) {
 fun View.setHorizontalPadding(@DimenRes paddingRes: Int) {
   val padding = resources.getDimensionPixelSize(paddingRes)
   setPaddingRelative(padding, paddingTop, padding, paddingBottom)
-}
-
-fun View.setTopMarginRes(@DimenRes topMarginRes: Int) {
-  val marginLayoutParams = layoutParams as ViewGroup.MarginLayoutParams
-  marginLayoutParams.topMargin = resources.getDimensionPixelSize(topMarginRes)
-  layoutParams = marginLayoutParams
 }
 
 fun View.setBottomMarginRes(@DimenRes bottomMarginRes: Int) {
@@ -210,28 +179,6 @@ fun View.executeOnNextMeasure(runnable: () -> Unit) {
   })
 }
 
-/**
- * Like [View.getTop], but works even when a View is not the immediate child of [superParent].
- */
-fun View.topRelativeTo(superParent: ViewGroup): Int {
-  var totalDistance = 0
-  var nextView = this
-
-  while (true) {
-    totalDistance += nextView.top
-    if (nextView.parent == superParent) {
-      break
-    }
-    nextView = nextView.parent as View
-
-    if ((nextView.parent as ViewGroup).id == android.R.id.content) {
-      throw AssertionError("${resources.getResourceEntryName(superParent.id)} isn't the parent of ${resources.getResourceEntryName(id)}")
-    }
-  }
-
-  return totalDistance
-}
-
 @Suppress("FoldInitializerAndIfToElvis")
 fun ViewGroup.indexOfChildId(@IdRes childId: Int): Int {
   val child = findViewById<View>(childId)
@@ -286,32 +233,6 @@ fun TextView.setTextAppearanceCompat(@StyleRes resourceId: Int) {
   setTextAppearance(resourceId)
 }
 
-fun ScrollView.scrollToChild(view: View, onScrollComplete: () -> Unit = {}) {
-  val runnable = Runnable { onScrollComplete() }
-  post {
-    val distanceToScrollFromTop = view.topRelativeTo(this)
-
-    smoothScrollTo(0, distanceToScrollFromTop)
-
-    postDelayed(runnable, 400)
-  }
-
-  doOnDetach { removeCallbacks(runnable) }
-}
-
-fun NestedScrollView.scrollToChild(view: View, onScrollComplete: () -> Unit = {}) {
-  val runnable = Runnable { onScrollComplete() }
-  post {
-    val distanceToScrollFromTop = view.topRelativeTo(this)
-
-    smoothScrollTo(0, distanceToScrollFromTop)
-
-    postDelayed(runnable, 400)
-  }
-
-  doOnDetach { removeCallbacks(runnable) }
-}
-
 var ViewFlipper.displayedChildResId: Int
   @IdRes
   get() = getChildAt(displayedChild).id
@@ -324,12 +245,6 @@ var ViewFlipper.displayedChildResId: Int
       displayedChild = childIndex
     }
   }
-
-fun <T> EditText.textChanges(mapper: (String) -> T): Observable<T> {
-  return this.textChanges()
-      .map { it.toString() }
-      .map(mapper)
-}
 
 fun View.visibleOrGone(isVisible: Boolean) {
   visibility = if (isVisible) View.VISIBLE else View.GONE

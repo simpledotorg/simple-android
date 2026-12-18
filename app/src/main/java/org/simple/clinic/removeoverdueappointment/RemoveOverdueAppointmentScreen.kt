@@ -6,18 +6,20 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.RemoveAppointmentReason
 import org.simple.clinic.contactpatient.views.RemoveAppointmentReasonItem
-import org.simple.clinic.databinding.RemoveappointmentReasonitemBinding
 import org.simple.clinic.databinding.ScreenRemoveOverdueAppointmentBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -25,8 +27,7 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.overdue.Appointment
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.ItemAdapter
+import org.simple.clinic.removeoverdueappointment.compose.RemoveOverdueAppointmentScreenView
 import javax.inject.Inject
 
 class RemoveOverdueAppointmentScreen : BaseScreen<
@@ -43,26 +44,16 @@ class RemoveOverdueAppointmentScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: RemoveOverdueEffectHandler.Factory
 
-  private val removalReasonsAdapter = ItemAdapter(
-      diffCallback = RemoveAppointmentReasonItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.removeappointment_reasonitem to { layoutInflater, parent ->
-            RemoveappointmentReasonitemBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private val composeView
+    get() = binding.composeView
 
-  private val doneButton
-    get() = binding.removeAppointmentDone
+  private val removeAppointmentReasonClicks = PublishSubject.create<RemoveAppointmentReason>()
 
-  private val appbar
-    get() = binding.removeAppointmentAppBar
+  private val doneClicks = PublishSubject.create<Unit>()
 
-  private val toolbar
-    get() = binding.removeAppointmentToolbar
+  private var reasons by mutableStateOf(emptyList<RemoveAppointmentReasonItem>())
 
-  private val removalReasonsRecyclerView
-    get() = binding.removalReasonsRecyclerView
+  private var isDoneButtonEnabled by mutableStateOf(false)
 
   override fun defaultModel() = RemoveOverdueModel.create(screenKey.appointment)
 
@@ -93,25 +84,35 @@ class RemoveOverdueAppointmentScreen : BaseScreen<
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    appbar.applyStatusBarPadding()
-    toolbar.setNavigationOnClickListener { router.pop() }
-
-    removalReasonsRecyclerView.adapter = removalReasonsAdapter
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RemoveOverdueAppointmentScreenView(
+              reasons = reasons,
+              isDoneButtonEnabled = isDoneButtonEnabled,
+              onBackClick = { router.pop() },
+              onReasonClick = removeAppointmentReasonClicks::onNext,
+              onDoneClick = { doneClicks.onNext(Unit) }
+          )
+        }
+      }
+    }
   }
 
   override fun renderAppointmentRemoveReasons(
       reasons: List<RemoveAppointmentReason>,
       selectedReason: RemoveAppointmentReason?
   ) {
-    removalReasonsAdapter.submitList(RemoveAppointmentReasonItem.from(reasons, selectedReason))
+    this.reasons = RemoveAppointmentReasonItem.from(reasons, selectedReason)
   }
 
   override fun disableDoneButton() {
-    doneButton.isEnabled = false
+    isDoneButtonEnabled = false
   }
 
   override fun enableDoneButton() {
-    doneButton.isEnabled = true
+    isDoneButtonEnabled = true
   }
 
   override fun goBackAfterAppointmentRemoval() {
@@ -119,16 +120,12 @@ class RemoveOverdueAppointmentScreen : BaseScreen<
   }
 
   private fun removeAppointmentReasonClicks(): Observable<RemoveOverdueEvent> {
-    return removalReasonsAdapter
-        .itemEvents
-        .ofType<RemoveAppointmentReasonItem.Event.Clicked>()
-        .map { it.reason }
+    return removeAppointmentReasonClicks
         .map(::RemoveAppointmentReasonSelected)
   }
 
   private fun doneClicks(): Observable<RemoveOverdueEvent> {
-    return doneButton
-        .clicks()
+    return doneClicks
         .map { DoneClicked }
   }
 

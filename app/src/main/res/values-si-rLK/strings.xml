@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">දුරකතන අංක තිරයට ආපසු යන්න</string>
 
   <!-- App lock -->
-  <string name="applock_logout">ඔබ නොවේද?</string>
   <string name="applock_reset_pin_alert_title">ඔබගේ පුද්ගලික හඳුනා ගැනීමේ අංකය (PIN) නැවත සැකසීම අවශ්‍යද?</string>
   <string name="applock_reset_pin_alert_message">ඔබට ඔබගේ පුද්ගලික හඳුනා ගැනීමේ අංකය (PIN) නැවත සැකසීමට අවශ්‍ය බවට විශ්වාස ද?</string>
   <string name="applock_reset_pin_alert_confirm">නැවත සකසන්න</string>
@@ -615,10 +614,6 @@
   <string name="screen_teleconsult_success_no">නැත</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">ටෙලි උපදේශනය පටිගත කරන ලදී</string>
   <string name="screen_teleconsult_success_patient_information">%1$s, %2$s, %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">සුරකින්න</string>
 
   <!-- Teleconsult Record Screen -->
@@ -932,7 +927,6 @@
   <string name="purge_notification_desc">දත්ත සංචිතය නඩත්තුවකට ලක්වෙමින් පවතී. මේ සඳහා විනාඩි කිහිපයක් ගත වේ.</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">බීඑම්අයි (BMI)</string>
   <string name="bmi_entry_height_in_cm">උස (සෙ.මී.)</string>
   <string name="bmi_entry_weight_in_kg">බර (කි.ග්රෑ.)</string>
   <string name="bmi_x">බීඑම්අයි: %s</string>

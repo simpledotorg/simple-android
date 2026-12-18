@@ -1,33 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-  <!-- colorSurface and colorOnSurface from main theme -->
-  <style name="ThemeOverlay.Simple.SurfacePrimary" parent="">
-    <item name="colorPrimary">?attr/colorSurface</item>
-    <item name="colorOnPrimary">?attr/colorOnSurface</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.Blue1Primary" parent="">
-    <item name="colorPrimary">@color/simple_light_blue_500</item>
-    <item name="colorOnPrimary">@color/white</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.Blue2Primary" parent="">
-    <item name="colorPrimary">@color/simple_light_blue_100</item>
-    <item name="colorOnPrimary">@color/simple_light_blue_500</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.Green1Primary" parent="">
-    <item name="colorPrimary">@color/simple_green_500</item>
-  </style>
-
   <style name="ThemeOverlay.Simple.Red1Primary" parent="">
     <item name="colorPrimary">@color/simple_red_500</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.Red2Primary" parent="">
-    <item name="colorPrimary">@color/simple_red_100</item>
-    <item name="colorOnPrimary">@color/simple_red_500</item>
   </style>
 
   <style name="ThemeOverlay.Simple.OnSurface34Primary" parent="">
@@ -94,32 +69,9 @@
     <item name="colorSecondary">@color/simple_light_blue_500</item>
   </style>
 
-  <style name="ThemeOverlay.Simple.TextField.Large" parent="">
-    <item name="colorSecondary">@color/simple_light_blue_500</item>
-    <item name="editTextStyle">@style/Widget.Simple.TextField.Large</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.TextField.Large.MeasurementInput">
-    <item name="colorSurface">@android:color/transparent</item>
-    <item name="editTextStyle">@style/Widget.Simple.TextField.Large.MeasurementInput</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.TextField.Large.MeasurementInput.Date">
-    <item name="editTextStyle">@style/Widget.Simple.TextField.Large.MeasurementInput.Date</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.TextField.Flat" parent="">
-    <item name="colorSecondary">@color/simple_light_blue_500</item>
-    <item name="editTextStyle">@style/Widget.Simple.TextField.Search</item>
-  </style>
-
   <style name="ThemeOverlay.Simple.TextField" parent="">
     <item name="colorSecondary">@color/simple_light_blue_500</item>
     <item name="editTextStyle">@style/Widget.Simple.TextField</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.TextField.AutoComplete">
-    <item name="autoCompleteTextViewStyle">@style/Widget.Simple.TextField.AutoComplete</item>
   </style>
 
   <style name="ThemeOverlay.Simple.TabLayout" parent="">
@@ -131,39 +83,6 @@
   <style name="ThemeOverlay.Simple.AppBarLayout" parent="">
     <item name="colorPrimary">?attr/colorToolbarPrimary</item>
     <item name="colorOnPrimary">@color/white</item>
-  </style>
-
-  <!-- Screen Specific Theme Overlays -->
-  <style name="ThemeOverlay.Simple.DeletePatient" parent="">
-    <item name="android:colorBackground">@color/white</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.IntroVideoScreen" parent="">
-    <item name="android:colorBackground">@color/simple_dark_blue_800</item>
-    <item name="colorOnBackground">@color/white</item>
-    <item name="colorOnSurface">@color/white</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.ToolbarButton" parent="">
-    <item name="colorPrimary">@color/black_24</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.UserApprovalSnackbar" parent="">
-    <item name="colorSurface">@color/simple_dark_grey</item>
-    <item name="colorOnSurface">@color/white</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.UserApprovalSnackbar.Action" parent="">
-    <item name="colorPrimary">@color/simple_green_200</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.LogTeleconsultButtonFrame" parent="">
-    <item name="colorPrimary">@color/simple_green_500</item>
-    <item name="colorPrimaryVariant">@color/simple_green_100</item>
-  </style>
-
-  <style name="ThemeOverlay.Simple.TextField.Large.DateInput">
-    <item name="editTextStyle">@style/Widget.Simple.TextField.Large.DateInput</item>
   </style>
 
 </resources>

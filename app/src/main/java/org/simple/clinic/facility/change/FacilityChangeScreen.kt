@@ -6,15 +6,20 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenFacilityChangeBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.facility.Facility
 import org.simple.clinic.facility.change.confirm.ConfirmFacilityChangeSheet
+import org.simple.clinic.facilitypicker.FacilityPicker
+import org.simple.clinic.facilitypicker.FacilityPickerLoop
+import org.simple.clinic.facilitypicker.PickFrom
 import org.simple.clinic.feature.Features
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
@@ -34,7 +39,7 @@ class FacilityChangeScreen :
         FacilityChangeModel,
         FacilityChangeEvent,
         FacilityChangeEffect,
-        Unit>(),
+        FacilityChangeViewEffect>(),
     FacilityChangeUi,
     FacilityChangeUiActions {
 
@@ -53,12 +58,17 @@ class FacilityChangeScreen :
   @Inject
   lateinit var router: Router
 
+  @Inject
+  lateinit var facilityPickerLoopFactory: FacilityPickerLoop.Factory
+
+  private val facilityClicks = PublishSubject.create<UiEvent>()
+
   override fun defaultModel() = FacilityChangeModel.create()
 
   override fun bindView(layoutInflater: LayoutInflater, container: ViewGroup?) =
       ScreenFacilityChangeBinding.inflate(layoutInflater, container, false)
 
-  override fun events() = facilityClicks()
+  override fun events() = facilityClicks
       .compose(ReportAnalyticsEvents())
       .cast<FacilityChangeEvent>()
 
@@ -68,10 +78,12 @@ class FacilityChangeScreen :
 
   override fun uiRenderer() = FacilityChangeUiRenderer(this)
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<FacilityChangeViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
 
-  private val facilityPickerView
-    get() = binding.facilityPickerView
+  override fun viewEffectHandler() = FacilityChangeViewEffectHandler(this)
+
+  private val composeView
+    get() = binding.composeView
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -112,12 +124,18 @@ class FacilityChangeScreen :
   }
 
   private fun setupUiComponents() {
-    facilityPickerView.backClicked = { router.pop() }
-  }
-
-  private fun facilityClicks(): Observable<UiEvent> {
-    return Observable.create { emitter ->
-      facilityPickerView.facilitySelectedCallback = { emitter.onNext(FacilityChangeClicked(it)) }
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          FacilityPicker(
+              loopFactory = facilityPickerLoopFactory,
+              pickFrom = PickFrom.InCurrentGroup,
+              onFacilitySelected = { facilityClicks.onNext(FacilityChangeClicked(it)) },
+              onBackClick = { router.pop() }
+          )
+        }
+      }
     }
   }
 

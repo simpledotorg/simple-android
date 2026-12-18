@@ -3,24 +3,30 @@ package org.simple.clinic.overdue.download.formatdialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.checkedChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.DialogSelectOverdueDownloadFormatBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseDialog
 import org.simple.clinic.overdue.download.OverdueListFileFormat
+import org.simple.clinic.overdue.download.formatdialog.compose.SelectOverdueDownloadFormatDialogView
 import org.simple.clinic.util.unsafeLazy
+import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
 class SelectOverdueDownloadFormatDialog : BaseDialog<
@@ -39,30 +45,15 @@ class SelectOverdueDownloadFormatDialog : BaseDialog<
 
   private val openAs by unsafeLazy { screenKey.openAs }
 
-  private val fileFormatToRadioButtonId = mapOf(
-      OverdueListFileFormat.CSV to R.id.downloadAsCsvRadioButton,
-      OverdueListFileFormat.PDF to R.id.downloadAsPdfRadioButton
-  )
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
-  private val radioButtonIdToFileFormat = mapOf(
-      R.id.downloadAsCsvRadioButton to OverdueListFileFormat.CSV,
-      R.id.downloadAsPdfRadioButton to OverdueListFileFormat.PDF
-  )
-
-  private val dialogTitleTextView
-    get() = binding.dialogTitleTextView
-
-  private val radioGroup
-    get() = binding.overdueDownloadFormatRadioGroup
-
-  private val progressIndicator
-    get() = binding.progressIndicator
-
-  private val downloadOrShareButton
-    get() = binding.downloadOrShareButton
-
-  private val cancelButton
-    get() = binding.cancelButton
+  private var titleRes by mutableStateOf<Int?>(null)
+  private var showTitle by mutableStateOf(true)
+  private var selectedFileFormat by mutableStateOf<OverdueListFileFormat?>(null)
+  private var showContent by mutableStateOf(true)
+  private var showProgress by mutableStateOf(false)
+  private var positiveButtonLabelRes by mutableStateOf<Int?>(null)
+  private var showPositiveButton by mutableStateOf(true)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -75,12 +66,7 @@ class SelectOverdueDownloadFormatDialog : BaseDialog<
 
   override fun createInit() = SelectOverdueDownloadFormatInit()
 
-  override fun events() = Observable
-      .merge(
-          downloadOrShareClicks(),
-          cancelClicks(),
-          overdueListFormatChanges()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<SelectOverdueDownloadFormatEvent>()
 
@@ -95,58 +81,82 @@ class SelectOverdueDownloadFormatDialog : BaseDialog<
   override fun bindView(layoutInflater: LayoutInflater, container: ViewGroup?) = DialogSelectOverdueDownloadFormatBinding
       .inflate(layoutInflater, container, false)
 
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          SelectOverdueDownloadFormatDialogView(
+              titleRes = titleRes,
+              showTitle = showTitle,
+              selectedFileFormat = selectedFileFormat,
+              showContent = showContent,
+              showProgress = showProgress,
+              positiveButtonLabelRes = positiveButtonLabelRes,
+              showPositiveButton = showPositiveButton,
+              onFileFormatSelected = ::fileFormatSelected,
+              onCancelClick = { composeUiEvents.onNext(CancelClicked) },
+              onPositiveClick = { composeUiEvents.onNext(DownloadOrShareClicked) }
+          )
+        }
+      }
+    }
+  }
+
   override fun setOverdueListFormat(overdueListFileFormat: OverdueListFileFormat) {
-    radioGroup.check(fileFormatToRadioButtonId[overdueListFileFormat]!!)
+    selectedFileFormat = overdueListFileFormat
   }
 
   override fun setDownloadTitle() {
-    dialogTitleTextView.setText(R.string.select_overdue_download_format_dialog_title_download)
+    titleRes = R.string.select_overdue_download_format_dialog_title_download
   }
 
   override fun setDownloadButtonLabel() {
-    downloadOrShareButton.setText(R.string.select_overdue_download_format_dialog_action_positive_download)
+    positiveButtonLabelRes = R.string.select_overdue_download_format_dialog_action_positive_download
   }
 
   override fun setShareTitle() {
-    dialogTitleTextView.setText(R.string.select_overdue_download_format_dialog_title_share)
+    titleRes = R.string.select_overdue_download_format_dialog_title_share
   }
 
   override fun setShareButtonLabel() {
-    downloadOrShareButton.setText(R.string.select_overdue_download_format_dialog_action_positive_share)
+    positiveButtonLabelRes = R.string.select_overdue_download_format_dialog_action_positive_share
   }
 
   override fun hideTitle() {
-    dialogTitleTextView.visibility = View.GONE
+    showTitle = false
   }
 
   override fun hideContent() {
-    radioGroup.visibility = View.GONE
+    showContent = false
   }
 
   override fun showProgress() {
-    progressIndicator.visibility = View.VISIBLE
+    showProgress = true
     isCancelable = false
   }
 
   override fun hideDownloadOrShareButton() {
-    downloadOrShareButton.visibility = View.GONE
+    showPositiveButton = false
   }
 
   override fun showTitle() {
-    dialogTitleTextView.visibility = View.VISIBLE
+    showTitle = true
   }
 
   override fun showContent() {
-    radioGroup.visibility = View.VISIBLE
+    showContent = true
   }
 
   override fun hideProgress() {
-    progressIndicator.visibility = View.GONE
+    showProgress = false
     isCancelable = true
   }
 
   override fun showDownloadOrShareButton() {
-    downloadOrShareButton.visibility = View.VISIBLE
+    showPositiveButton = true
   }
 
   override fun shareDownloadedFile(downloadedUri: Uri, mimeType: String) {
@@ -176,18 +186,12 @@ class SelectOverdueDownloadFormatDialog : BaseDialog<
     router.replaceTop(DownloadFailedErrorDialog.Key())
   }
 
-  private fun downloadOrShareClicks() = downloadOrShareButton
-      .clicks()
-      .map { DownloadOrShareClicked }
-
-  private fun cancelClicks() = cancelButton
-      .clicks()
-      .map { CancelClicked }
-
-  private fun overdueListFormatChanges() = radioGroup
-      .checkedChanges()
-      .skipInitialValue()
-      .map { DownloadFormatChanged(radioButtonIdToFileFormat[it]!!) }
+  private fun fileFormatSelected(fileFormat: OverdueListFileFormat) {
+    if (fileFormat != selectedFileFormat) {
+      selectedFileFormat = fileFormat
+      composeUiEvents.onNext(DownloadFormatChanged(fileFormat))
+    }
+  }
 
   @Parcelize
   data class Key(

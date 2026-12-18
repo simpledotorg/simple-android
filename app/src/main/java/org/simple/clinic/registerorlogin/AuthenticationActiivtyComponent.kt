@@ -4,7 +4,6 @@ import androidx.appcompat.app.AppCompatActivity
 import dagger.BindsInstance
 import dagger.Subcomponent
 import org.simple.clinic.deniedaccess.AccessDeniedScreenInjector
-import org.simple.clinic.facilitypicker.FacilityPickerView
 import org.simple.clinic.introvideoscreen.IntroVideoScreen
 import org.simple.clinic.login.pin.LoginPinScreen
 import org.simple.clinic.navigation.v2.Router
@@ -17,7 +16,6 @@ import org.simple.clinic.registration.phone.loggedout.LoggedOutOfDeviceDialog
 import org.simple.clinic.registration.pin.RegistrationPinScreen
 import org.simple.clinic.registration.register.RegistrationLoadingScreen
 import org.simple.clinic.navigation.v2.ScreenResultBus
-import org.simple.clinic.security.pin.PinEntryCardView
 import org.simple.clinic.selectcountry.SelectCountryScreenInjector
 import org.simple.clinic.selectstate.SelectStateScreen
 
@@ -33,10 +31,8 @@ interface AuthenticationActivityComponent :
     RegistrationFacilitySelectionScreen.Injector,
     IntroVideoScreen.Injector,
     RegistrationLoadingScreen.Injector,
-    PinEntryCardView.Injector,
     LoggedOutOfDeviceDialog.Injector,
     SelectCountryScreenInjector,
-    FacilityPickerView.Injector,
     SelectStateScreen.Injector {
   fun inject(target: AuthenticationActivity)
 

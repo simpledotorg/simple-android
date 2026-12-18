@@ -22,7 +22,7 @@ class ConfirmRemoveBloodSugarEffectHandlerTest {
   private val effectHandler = ConfirmRemoveBloodSugarEffectHandler(
       patientRepository,
       bloodSugarRepository,
-      uiActions,
+      ConfirmRemoveBloodSugarViewEffectHandler(uiActions)::handle,
       TrampolineSchedulersProvider()
   ).build()
   private val testCase = EffectHandlerTestCase(effectHandler)

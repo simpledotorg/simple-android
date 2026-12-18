@@ -1,5 +1,6 @@
 package org.simple.clinic.bloodsugar.entry.confirmremovebloodsugar
 
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -14,20 +15,20 @@ import org.simple.clinic.util.scheduler.SchedulersProvider
 class ConfirmRemoveBloodSugarEffectHandler @AssistedInject constructor(
     private val patientRepository: PatientRepository,
     private val bloodSugarRepository: BloodSugarRepository,
-    @Assisted private val uiActions: ConfirmRemoveBloodSugarUiActions,
+    @Assisted private val viewEffectsConsumer: Consumer<ConfirmRemoveBloodSugarViewEffect>,
     private val schedulersProvider: SchedulersProvider
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: ConfirmRemoveBloodSugarUiActions): ConfirmRemoveBloodSugarEffectHandler
+    fun create(viewEffectsConsumer: Consumer<ConfirmRemoveBloodSugarViewEffect>): ConfirmRemoveBloodSugarEffectHandler
   }
 
   fun build(): ObservableTransformer<ConfirmRemoveBloodSugarEffect, ConfirmRemoveBloodSugarEvent> {
     return RxMobius
         .subtypeEffectHandler<ConfirmRemoveBloodSugarEffect, ConfirmRemoveBloodSugarEvent>()
         .addTransformer(MarkBloodSugarAsDeleted::class.java, markBloodSugarAsDeleted(schedulersProvider.io()))
-        .addAction(CloseConfirmRemoveBloodSugarDialog::class.java, { uiActions.closeDialog() }, schedulersProvider.ui())
+        .addConsumer(ConfirmRemoveBloodSugarViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
         .build()
   }
 

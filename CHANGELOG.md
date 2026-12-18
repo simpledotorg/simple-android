@@ -18,7 +18,7 @@
 - Fix the search screen sometimes not searching for an ID entered on the scan screen
 - Fix buttons and sheet results on the patient summary, schedule appointment, reassign patient and BMI screens being ignored after a language change or rotation
 - Fix a crash when saving a BMI reading after changing the language with the BMI sheet open
-- Fix crashes and ignored actions after a language change or rotation on the change language, drug search, facility selection, facility change, date picker, phone number and teleconsult screens
+- Fix crashes and ignored actions after a language change or rotation on the change language, drug search, facility selection, facility change, date picker, phone number, remove blood sugar and teleconsult screens
 
 ## 2026.12.01
 

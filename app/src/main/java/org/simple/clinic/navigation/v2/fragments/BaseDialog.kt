@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.get
@@ -94,6 +95,10 @@ abstract class BaseDialog<K : ScreenKey, B : ViewBinding, M : Parcelable, E, F, 
       eventSource.subscribe { viewModel.dispatchEvent(it!!) }
     }
 
+    if (_binding == null) {
+      observeViewEffects(this)
+    }
+
     return _binding?.root
   }
 
@@ -108,9 +113,13 @@ abstract class BaseDialog<K : ScreenKey, B : ViewBinding, M : Parcelable, E, F, 
     val uiRenderer = uiRenderer()
     viewModel.models.observe(viewLifecycleOwner, uiRenderer::render)
 
+    observeViewEffects(viewLifecycleOwner)
+  }
+
+  private fun observeViewEffects(lifecycleOwner: LifecycleOwner) {
     val viewEffectHandler = viewEffectHandler()
     viewModel.viewEffects.setObserver(
-        viewLifecycleOwner,
+        lifecycleOwner,
         { liveViewEffect -> viewEffectHandler.handle(liveViewEffect) },
         { pausedViewEffects -> pausedViewEffects.forEach(viewEffectHandler::handle) }
     )

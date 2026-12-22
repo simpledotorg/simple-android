@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,7 +22,9 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -108,10 +109,12 @@ private fun MonthlyReportListItem(
       Column(modifier = Modifier.weight(1f)) {
         Text(
             text = stringResource(R.string.reports_report, item.month),
-            style = SimpleTheme.typography.material.subtitle1,
+            style = SimpleTheme.typography.material.subtitle1.copy(
+                lineHeight = TextUnit.Unspecified,
+                platformStyle = PlatformTextStyle(includeFontPadding = true)
+            ),
             color = SimpleTheme.colors.material.primary
         )
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_4)))
         Text(
             text = stringResource(
                 if (isSubmitted) R.string.reports_submitted

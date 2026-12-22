@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.textPrimary
 import androidx.compose.foundation.layout.PaddingValues
 import org.simple.clinic.common.ui.components.FilledButtonWithFrame
 
@@ -47,7 +48,7 @@ fun MonthlyReportCompleteScreenView(
       Text(
           text = stringResource(R.string.reports_complete),
           style = SimpleTheme.typography.material.h6,
-          color = SimpleTheme.colors.material.onSurface
+          color = SimpleTheme.colors.textPrimary
       )
 
       Text(
@@ -82,12 +83,12 @@ private fun MonthlyReportCompleteScreenViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn")
 @Composable
 private fun MonthlyReportCompleteScreenViewLongTextPreview() {
   SimpleTheme {
     MonthlyReportCompleteScreenView(
-        submittedMonth = "A very long month name that will not fit on a single line 2022",
+        submittedMonth = "অক্টোবর ২০২২",
         onDoneClick = {}
     )
   }

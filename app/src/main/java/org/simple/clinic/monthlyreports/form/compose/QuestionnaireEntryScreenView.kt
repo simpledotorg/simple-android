@@ -149,7 +149,7 @@ private fun QuestionnaireEntryScreenViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn")
 @Composable
 private fun QuestionnaireEntryScreenViewSubmittedLongTextPreview() {
   SimpleTheme {
@@ -158,6 +158,22 @@ private fun QuestionnaireEntryScreenViewSubmittedLongTextPreview() {
         facilityName = "Community Health Centre with a very long facility name, District Hospital Bathinda",
         submittedDateAndTime = "Nov 27, 06:24pm",
         formLayout = previewFormLayout,
+        content = mutableMapOf(),
+        onBackClick = {},
+        onSubmitClick = {}
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun QuestionnaireEntryScreenViewLoadingPreview() {
+  SimpleTheme {
+    QuestionnaireEntryScreenView(
+        title = "Oct 2022 screening report",
+        facilityName = "DH Arigar Anna",
+        submittedDateAndTime = null,
+        formLayout = null,
         content = mutableMapOf(),
         onBackClick = {},
         onSubmitClick = {}

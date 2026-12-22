@@ -1,9 +1,11 @@
 package org.simple.clinic.patient.form.compose
 
+import android.os.Parcelable
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import kotlinx.parcelize.Parcelize
 
 @Immutable
 data class PatientFormTextFields(
@@ -20,6 +22,7 @@ data class PatientFormTextFields(
 )
 
 @Immutable
+@Parcelize
 data class PatientFormFieldErrors(
     val fullName: String? = null,
     val phoneNumber: String? = null,
@@ -28,7 +31,7 @@ data class PatientFormFieldErrors(
     val colonyOrVillage: String? = null,
     val district: String? = null,
     val state: String? = null,
-)
+) : Parcelable
 
 @Immutable
 data class PatientFormFieldVisibility(

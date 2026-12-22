@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.core.os.BundleCompat
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.input.TextFieldValue
@@ -106,6 +107,10 @@ class EditPatientScreen : BaseScreen<
     EditPatientEvent,
     EditPatientEffect,
     EditPatientViewEffect>(), EditPatientUi, HandlesBack {
+
+  companion object {
+    private const val KEY_FIELD_ERRORS = "org.simple.clinic.editpatient.EditPatientScreen.KEY_FIELD_ERRORS"
+  }
 
   @Inject
   lateinit var router: Router
@@ -222,6 +227,17 @@ class EditPatientScreen : BaseScreen<
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     handleScanIdentifierResult()
+
+    if (savedInstanceState != null) {
+      BundleCompat
+          .getParcelable(savedInstanceState, KEY_FIELD_ERRORS, PatientFormFieldErrors::class.java)
+          ?.let { errors = it }
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putParcelable(KEY_FIELD_ERRORS, errors)
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.patient.Gender
+import org.simple.clinic.patient.form.compose.PatientFormFieldErrors
 import org.simple.clinic.patient.form.compose.PatientFormFieldLabels
 
 fun PatientEntryFieldLabels() = PatientFormFieldLabels(
@@ -44,4 +45,6 @@ data class PatientEntryFormInput(
     val state: String,
     val gender: Gender?,
     val isConsentGranted: Boolean,
+    val errors: PatientFormFieldErrors,
+    val showGenderError: Boolean,
 ) : Parcelable

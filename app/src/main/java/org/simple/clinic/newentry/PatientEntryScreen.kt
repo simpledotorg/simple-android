@@ -310,7 +310,9 @@ class PatientEntryScreen : BaseScreen<
       district = textFields.district.text,
       state = textFields.state.text,
       gender = selectedGender,
-      isConsentGranted = isConsentGranted
+      isConsentGranted = isConsentGranted,
+      errors = errors,
+      showGenderError = showGenderError
   )
 
   private fun restoreFormInput(input: PatientEntryFormInput) {
@@ -328,6 +330,8 @@ class PatientEntryScreen : BaseScreen<
     )
     selectedGender = input.gender
     isConsentGranted = input.isConsentGranted
+    errors = input.errors
+    showGenderError = input.showGenderError
   }
 
   private fun textFieldValue(text: String) = TextFieldValue(text = text, selection = TextRange(text.length))

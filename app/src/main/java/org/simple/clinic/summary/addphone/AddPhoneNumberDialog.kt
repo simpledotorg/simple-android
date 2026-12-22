@@ -43,6 +43,7 @@ class AddPhoneNumberDialog : BaseDialog<
 
   companion object {
     private const val KEY_PHONE_NUMBER = "org.simple.clinic.summary.addphone.AddPhoneNumberDialog.KEY_PHONE_NUMBER"
+    private const val KEY_ERROR_MESSAGE = "org.simple.clinic.summary.addphone.AddPhoneNumberDialog.KEY_ERROR_MESSAGE"
   }
 
   @Inject
@@ -85,11 +86,13 @@ class AddPhoneNumberDialog : BaseDialog<
     savedInstanceState?.getString(KEY_PHONE_NUMBER)?.let { savedPhoneNumber ->
       phoneNumber = TextFieldValue(text = savedPhoneNumber, selection = TextRange(savedPhoneNumber.length))
     }
+    errorMessage = savedInstanceState?.getString(KEY_ERROR_MESSAGE)
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
     outState.putString(KEY_PHONE_NUMBER, phoneNumber.text)
+    outState.putString(KEY_ERROR_MESSAGE, errorMessage)
   }
 
   override fun onCreateView(

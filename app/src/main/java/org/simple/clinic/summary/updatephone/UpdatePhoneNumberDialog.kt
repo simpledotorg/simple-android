@@ -44,6 +44,7 @@ class UpdatePhoneNumberDialog : BaseDialog<
 
   companion object {
     private const val KEY_PHONE_NUMBER = "org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog.KEY_PHONE_NUMBER"
+    private const val KEY_ERROR_MESSAGE = "org.simple.clinic.summary.updatephone.UpdatePhoneNumberDialog.KEY_ERROR_MESSAGE"
   }
 
   @Inject
@@ -90,11 +91,13 @@ class UpdatePhoneNumberDialog : BaseDialog<
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     savedInstanceState?.getString(KEY_PHONE_NUMBER)?.let(::setPhoneNumber)
+    errorMessage = savedInstanceState?.getString(KEY_ERROR_MESSAGE)
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
     outState.putString(KEY_PHONE_NUMBER, phoneNumber.text)
+    outState.putString(KEY_ERROR_MESSAGE, errorMessage)
   }
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

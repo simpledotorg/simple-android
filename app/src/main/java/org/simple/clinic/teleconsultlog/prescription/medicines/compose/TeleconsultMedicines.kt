@@ -12,14 +12,14 @@ import androidx.compose.material.Card
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -59,8 +59,8 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import org.simple.clinic.common.ui.components.TextButton
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import org.simple.clinic.common.ui.components.ErrorText
 
 const val TELECONSULT_MEDICINES_EDIT_TEST_TAG = "TELECONSULT_MEDICINES_EDIT"
@@ -217,14 +217,11 @@ fun TeleconsultMedicinesContent(
 
         TextButton(
             modifier = Modifier
-                .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
+                .centeredWithoutHeight()
                 .testTag(TELECONSULT_MEDICINES_EDIT_TEST_TAG),
             onClick = onEditClick
         ) {
-          Text(
-              text = stringResource(editButtonTextRes).uppercase(),
-              style = SimpleTheme.typography.buttonBig
-          )
+          Text(text = stringResource(editButtonTextRes).uppercase())
         }
       }
 
@@ -285,6 +282,13 @@ fun TeleconsultMedicinesContent(
         )
       }
     }
+  }
+}
+
+private fun Modifier.centeredWithoutHeight() = layout { measurable, constraints ->
+  val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+  layout(placeable.width, 0) {
+    placeable.place(0, -placeable.height / 2)
   }
 }
 

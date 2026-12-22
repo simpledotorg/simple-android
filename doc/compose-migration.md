@@ -6,10 +6,10 @@ This guide is for people and AI agents migrating a screen from XML layouts + Vie
 
 ## Principles
 
-- **Only the view layer changes.** `XModel`, `XEvent`, `XEffect`, `XInit`, `XUpdate`, `XEffectHandler` and their tests stay as they are. If a migration seems to need a change there, make it in its own commit first.
+- **Only the view layer changes.** `XModel`, `XEvent`, `XEffect`, `XInit`, `XUpdate`, `XEffectHandler` and their tests stay as they are. If a migration seems to need a change there, make it in its own commit first. The one expected change is moving UI-only effects into an `XViewEffect` and `XViewEffectHandler` (see "UI effects" under Pitfalls): each moved effect must call the same `XUiActions` method with the same arguments.
 - **The screen looks and behaves the same, with no redesign.** Spacing, colours, text, strings and keyboard behaviour should match the XML version. Visual changes are separate work.
 - **One migration branch, one commit per screen.** The whole migration is done on a single branch and merged as one PR. Each screen (or shared component) is its own commit, so it can be reviewed commit by commit and reverted on its own. Don't mix two screens in one commit.
-- **Reuse before you create.** Use `SimpleTheme` and the components in `common-ui` (`components/`) and existing string, dimension and drawable resources. If a component is needed by more than one screen, add it to `common-ui` in its own commit first.
+- **Reuse before you create.** Use `SimpleTheme` and the components in `common-ui` (`components/`) and existing string, dimension and drawable resources. If a component is needed by more than one screen, add it to `common-ui` in its own commit first. A shared composable that needs app resources goes in `org.simple.clinic.widgets.compose` instead. If copies turn up after the screens are migrated, merge them in their own commit.
 - **Delete the XML.** A migration is done when the old layout, its binding usages and any custom view used only by that screen are removed.
 
 ## Reference screens
@@ -77,7 +77,9 @@ Keep the screen as a `BaseScreen` so navigation (`Router`, screen keys, results)
 
 - Put them in a `compose` package next to the screen, e.g. `home/overdue/compose/XScreenView.kt`.
 - Keep composables stateless: pass plain values in and callbacks (`onXClick: () -> Unit`) out. They shouldn't know about Mobius, Rx, Dagger or the `Router`.
+  - The exception is a child view that had its own Mobius loop inside a screen, such as the patient summary cards, the sync indicator, the facility picker or the PIN entry card. Keep the loop in a thin wrapper composable that takes the Dagger factory (see `MobiusLoopEffect`), keep its state saveable, and put the UI in a separate stateless `XContent` composable that the tests use.
 - Use `stringResource(R.string.…)` with the existing string ids. Don't add new copies of existing strings, because translations already exist for them.
+- Don't hard-code sizes, colours or text sizes. Use `dimensionResource(R.dimen.…)` with the `common-ui` dimens, `SimpleTheme.shapes`, `SimpleTheme.colors` and `SimpleTheme.typography`. If no dimen matches, add one to `common-ui`. Raw values are fine inside `@Preview` functions.
 - Use `SimpleTheme.colors` and `SimpleTheme.typography`. The theme is currently Material 2 (`androidx.compose.material`). Don't add `material3` in screen code until the Material 3 decision below is made.
 - Add `@Preview` functions wrapped in `SimpleTheme`, including one with long text (Bangla strings are often longer than English).
 - Add a `Modifier.testTag(...)` to elements that tests need to find.
@@ -152,12 +154,14 @@ A screen-by-screen comparison with master found these mistakes on the migration 
 
 - **Text the XML restored on its own.** An `EditText` with an id keeps its text across a language change, rotation or process death. Compose state held in the screen doesn't. Save the text in `onSaveInstanceState` and restore it in `onCreate`, before `events()` subscribes.
   - RxBinding's `textChanges()` sends the current text when it subscribes. If you copy that with `startWith(state.text)` but don't restore the text, the screen sends an empty value that clears the restored model.
-  - If the old stream used `skipInitialValue()`, restore the text without sending an event.
+  - `skipInitialValue()` doesn't change this: the fragment restores view state after `events()` subscribes, so the XML text watcher still sent the restored text. If the screen needs that event to load something, such as search results, send the restored text once when the stream subscribes.
+  - The same goes for text kept in a composable: use `rememberSaveable`, and start any loop that uses it with the saved value, so an older load with the empty value can't replace the result.
 - **Duplicate `LazyColumn` keys crash.** RecyclerView diffing put up with two rows that had the same id; `LazyColumn` throws as soon as it composes. Lists that show an item in two sections (for example a nearby facility under both "Suggested" and "All facilities") need keys that include the section.
 - **Don't swap a list for a spinner.** `if (loading) Spinner() else LazyColumn()` throws away the list's scroll position every time paging refreshes, for example after a sync. Hoist `rememberLazyListState()` above the `if`, or draw the spinner over the list.
 - **Animations can be cancelled by the user.** `animateScrollTo` throws `CancellationException` when the user touches the scroll area. If something has to happen after the scroll, such as showing a dialog, catch the cancellation and still do it (use `ensureActive()` to tell it apart from the screen going away).
 - **Ids for Maestro and UiAutomator.** A `testTag` only shows up as a resource id with `Modifier.semantics { testTagsAsResourceId = true }`. Keep the ids the flows in `maestroUiFlows/` use (for example `select_country_title`, `enterCodeButton`).
 - **UI effects.** `BaseScreen`, `BaseBottomSheet` and `BaseDialog` keep the Mobius loop in a ViewModel that survives a language change or rotation. An effect handler built with the screen itself keeps calling the old, destroyed screen, which crashes or does nothing. Send UI-only effects to `viewEffectsConsumer` and handle them in an `XViewEffectHandler`, which always runs on the current screen (see `BMIEntryViewEffectHandler`).
+- **Additional event sources live as long as the view.** `BaseScreen`, `BaseBottomSheet` and `BaseDialog` subscribe `additionalEventSources()` in `onViewCreated` and dispose them in `onDestroyView`, like `events()`. A source that receives events while the view is gone, such as a screen result, must queue them (`DeferredEventSource` does), or they are dropped.
 - **Material `TextField` error labels.** With `isError = true`, the label stays grey while the field is empty and unfocused, while the XML `TextInputLayout` showed it in red. Set `unfocusedLabelColor` to the error colour when there's an error.
 
 ## Open decisions (SIMPLE-505)

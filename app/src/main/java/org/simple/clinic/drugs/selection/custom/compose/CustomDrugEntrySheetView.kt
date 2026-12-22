@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.Surface
@@ -36,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -72,7 +69,6 @@ fun CustomDrugEntrySheetView(
     onDosageFocusClearHandled: () -> Unit,
     onDosageChange: (TextFieldValue) -> Unit,
     onDosageFocusChange: (Boolean) -> Unit,
-    onDosageImeDone: () -> Unit,
     onFrequencyClick: () -> Unit,
     onRemoveClick: () -> Unit,
     onSaveClick: () -> Unit,
@@ -115,8 +111,7 @@ fun CustomDrugEntrySheetView(
             onFocusRequestHandled = onDosageFocusRequestHandled,
             onFocusClearHandled = onDosageFocusClearHandled,
             onDosageChange = onDosageChange,
-            onFocusChange = onDosageFocusChange,
-            onImeDone = onDosageImeDone
+            onFocusChange = onDosageFocusChange
         )
 
         Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
@@ -196,7 +191,6 @@ private fun DosageField(
     onFocusClearHandled: () -> Unit,
     onDosageChange: (TextFieldValue) -> Unit,
     onFocusChange: (Boolean) -> Unit,
-    onImeDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
   val focusRequester = remember { FocusRequester() }
@@ -228,11 +222,8 @@ private fun DosageField(
       value = dosage,
       onValueChange = onDosageChange,
       label = { Text(text = hint, style = SimpleTheme.typography.material.body2) },
-      singleLine = true,
       textStyle = SimpleTheme.typography.material.body1,
-      colors = textFieldColors(),
-      keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-      keyboardActions = KeyboardActions(onDone = { onImeDone() })
+      colors = textFieldColors()
   )
 }
 
@@ -301,7 +292,6 @@ private fun CustomDrugEntrySheetViewPreview() {
           onDosageFocusClearHandled = {},
           onDosageChange = {},
           onDosageFocusChange = {},
-          onDosageImeDone = {},
           onFrequencyClick = {},
           onRemoveClick = {},
           onSaveClick = {}
@@ -330,7 +320,6 @@ private fun CustomDrugEntrySheetViewUpdatingPreview() {
           onDosageFocusClearHandled = {},
           onDosageChange = {},
           onDosageFocusChange = {},
-          onDosageImeDone = {},
           onFrequencyClick = {},
           onRemoveClick = {},
           onSaveClick = {}
@@ -359,7 +348,6 @@ private fun CustomDrugEntrySheetViewLoadingPreview() {
           onDosageFocusClearHandled = {},
           onDosageChange = {},
           onDosageFocusChange = {},
-          onDosageImeDone = {},
           onFrequencyClick = {},
           onRemoveClick = {},
           onSaveClick = {}
@@ -388,7 +376,6 @@ private fun CustomDrugEntrySheetViewLongTextPreview() {
           onDosageFocusClearHandled = {},
           onDosageChange = {},
           onDosageFocusChange = {},
-          onDosageImeDone = {},
           onFrequencyClick = {},
           onRemoveClick = {},
           onSaveClick = {}

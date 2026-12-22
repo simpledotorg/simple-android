@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.input.TextFieldValue
 import com.google.common.truth.Truth.assertThat
@@ -68,13 +67,13 @@ class CustomDrugEntrySheetViewTest {
   }
 
   @Test
-  fun pressingDoneOnTheKeyboardShouldNotifyTheSheet() {
-    var imeDoneClicks = 0
-    setContent(onDosageImeDone = { imeDoneClicks++ })
+  fun theDosageShouldAcceptMultipleLines() {
+    var dosage by mutableStateOf(TextFieldValue(""))
+    setContent(dosage = { dosage }, onDosageChange = { dosage = it })
 
-    composeRule.onNodeWithTag(CUSTOM_DRUG_ENTRY_DOSAGE_TEST_TAG).performImeAction()
+    composeRule.onNodeWithTag(CUSTOM_DRUG_ENTRY_DOSAGE_TEST_TAG).performTextInput("20 mg\nafter food")
 
-    assertThat(imeDoneClicks).isEqualTo(1)
+    assertThat(dosage.text).isEqualTo("20 mg\nafter food")
   }
 
   @Test
@@ -134,7 +133,6 @@ class CustomDrugEntrySheetViewTest {
       isSaveInProgress: Boolean = false,
       onDosageChange: (TextFieldValue) -> Unit = {},
       onDosageFocusChange: (Boolean) -> Unit = {},
-      onDosageImeDone: () -> Unit = {},
       onFrequencyClick: () -> Unit = {},
       onRemoveClick: () -> Unit = {},
       onSaveClick: () -> Unit = {},
@@ -156,7 +154,6 @@ class CustomDrugEntrySheetViewTest {
             onDosageFocusClearHandled = {},
             onDosageChange = onDosageChange,
             onDosageFocusChange = onDosageFocusChange,
-            onDosageImeDone = onDosageImeDone,
             onFrequencyClick = onFrequencyClick,
             onRemoveClick = onRemoveClick,
             onSaveClick = onSaveClick

@@ -174,7 +174,6 @@ class CustomDrugEntrySheet : BaseBottomSheet<
               onDosageFocusClearHandled = { clearDosageFocus = false },
               onDosageChange = ::onDosageChanged,
               onDosageFocusChange = ::onDosageFocusChanged,
-              onDosageImeDone = { composeUiEvents.onNext(ImeActionDoneClicked) },
               onFrequencyClick = { composeUiEvents.onNext(EditFrequencyClicked) },
               onRemoveClick = { composeUiEvents.onNext(RemoveDrugButtonClicked) },
               onSaveClick = { composeUiEvents.onNext(AddMedicineButtonClicked(screenKey.patientUuid)) }

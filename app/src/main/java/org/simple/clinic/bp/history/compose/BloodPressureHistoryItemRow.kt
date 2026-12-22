@@ -18,8 +18,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.bp.BloodPressureMeasurement
 import org.simple.clinic.bp.BloodPressureReading
@@ -58,7 +64,7 @@ fun BloodPressureHistoryItemRow(
 
     Text(
         text = "${reading.systolic} / ${reading.diastolic}",
-        style = SimpleTheme.typography.material.body1,
+        style = SimpleTheme.typography.material.body1.withTextViewMetrics(),
         color = SimpleTheme.colors.material.onSurface
     )
 
@@ -85,21 +91,27 @@ fun BloodPressureHistoryItemRow(
     } else {
       item.bpDate
     }
-    val dateTimeStyle = if (item.bpTime != null) {
-      SimpleTheme.typography.material.caption
+    val captionStyle = SimpleTheme.typography.material.caption.toSpanStyle()
+    val dateTimeText = if (item.bpTime != null) {
+      buildAnnotatedString { withStyle(captionStyle) { append(dateTime) } }
     } else {
-      SimpleTheme.typography.material.body2
+      AnnotatedString(dateTime)
     }
 
     Text(
         modifier = Modifier.weight(1f),
-        text = dateTime,
-        style = dateTimeStyle,
+        text = dateTimeText,
+        style = SimpleTheme.typography.material.body2.withTextViewMetrics(),
         color = SimpleTheme.colors.onSurface67,
         textAlign = TextAlign.End
     )
   }
 }
+
+private fun TextStyle.withTextViewMetrics(): TextStyle = copy(
+    lineHeight = TextUnit.Unspecified,
+    platformStyle = PlatformTextStyle(includeFontPadding = true)
+)
 
 private fun previewItem(
     systolic: Int,

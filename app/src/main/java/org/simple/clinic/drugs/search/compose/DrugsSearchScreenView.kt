@@ -188,7 +188,8 @@ private fun DrugSearchResultsList(
         is NewCustomDrug -> DrugSearchItem(
             modifier = Modifier.testTag(DRUG_SEARCH_NEW_CUSTOM_DRUG_TEST_TAG),
             name = item.name,
-            onClick = { onNewCustomDrugClick(item.name) }
+            onClick = { onNewCustomDrugClick(item.name) },
+            showVerticalShadows = true
         )
 
         DrugSearchListItem.Divider -> DrugSearchDivider()
@@ -213,11 +214,16 @@ private fun DrugSearchItem(
     name: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showVerticalShadows: Boolean = false,
 ) {
   Surface(
       modifier = modifier
           .fillMaxWidth()
-          .clipGroupedCardItemShadow(shadowExtent = dimensionResource(R.dimen.spacing_8))
+          .clipGroupedCardItemShadow(
+              shadowExtent = dimensionResource(R.dimen.spacing_8),
+              showTopShadow = showVerticalShadows,
+              showBottomShadow = showVerticalShadows
+          )
           .clickable(onClick = onClick),
       shape = RectangleShape,
       elevation = dimensionResource(R.dimen.spacing_1)

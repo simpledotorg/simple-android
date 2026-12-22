@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,8 +38,6 @@ import io.reactivex.disposables.Disposable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
 import io.reactivex.subjects.PublishSubject
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ensureActive
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
@@ -109,6 +106,7 @@ import org.simple.clinic.summary.assignedfacility.AssignedFacilitySelected
 import org.simple.clinic.summary.assignedfacility.compose.AssignedFacilityCard
 import org.simple.clinic.summary.clinicaldecisionsupport.ui.ClinicalDecisionHighBpAlert
 import org.simple.clinic.summary.compose.PatientSummaryScreenView
+import org.simple.clinic.summary.compose.ScrollToOffsetThenRunEffect
 import org.simple.clinic.summary.compose.StatinNudge
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet.LinkIdWithPatientSheetKey
 import org.simple.clinic.summary.medicalhistory.MedicalHistorySummaryEffectHandler
@@ -471,24 +469,17 @@ class PatientSummaryScreen :
   private fun PatientSummaryContent() {
     val scrollState = rememberScrollState()
     var medicalHistorySummaryTop by remember { mutableIntStateOf(0) }
-    val medicalHistoryErrorDialog = pendingMedicalHistoryErrorDialog
 
-    LaunchedEffect(medicalHistoryErrorDialog) {
-      if (medicalHistoryErrorDialog != null) {
-        try {
-          try {
-            scrollState.animateScrollTo(medicalHistorySummaryTop)
-          } catch (e: CancellationException) {
-            ensureActive()
-          }
-          medicalHistoryErrorDialog()
-        } finally {
-          if (pendingMedicalHistoryErrorDialog === medicalHistoryErrorDialog) {
+    ScrollToOffsetThenRunEffect(
+        scrollState = scrollState,
+        targetOffset = { medicalHistorySummaryTop },
+        pendingAction = pendingMedicalHistoryErrorDialog,
+        onActionFinished = { action ->
+          if (pendingMedicalHistoryErrorDialog === action) {
             pendingMedicalHistoryErrorDialog = null
           }
         }
-      }
-    }
+    )
 
     val cardModifier = Modifier.padding(
         start = dimensionResource(R.dimen.spacing_8),

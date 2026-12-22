@@ -77,7 +77,7 @@ fun AssignedFacilityCard(
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun AssignedFacilityCardLongTextPreview() {
   SimpleTheme {

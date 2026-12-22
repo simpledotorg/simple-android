@@ -1,7 +1,6 @@
 package org.simple.clinic.summary.prescribeddrugs.compose
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,7 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.reactivex.rxkotlin.ofType
 import io.reactivex.subjects.Subject
 import org.simple.clinic.ReportAnalyticsEvents
@@ -38,7 +36,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-private val CARD_CORNER_RADIUS = 2.dp
 
 class DrugSummaryState : DrugSummaryUi {
 
@@ -111,7 +108,7 @@ fun DrugSummaryCardContent(
 ) {
   Card(
       modifier = modifier.fillMaxWidth(),
-      shape = RoundedCornerShape(CARD_CORNER_RADIUS)
+      shape = SimpleTheme.shapes.small
   ) {
     DrugSummary(
         prescribedDrugs = prescribedDrugs,
@@ -122,7 +119,7 @@ fun DrugSummaryCardContent(
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun DrugSummaryCardContentLongTextPreview() {
   SimpleTheme {
@@ -148,6 +145,19 @@ private fun DrugSummaryCardContentLongTextPreview() {
                 teleconsultationId = null
             )
         ),
+        drugDateFormatter = DateTimeFormatter.ISO_DATE,
+        userClock = RealUserClock(ZoneId.systemDefault()),
+        onEditMedicinesClick = {}
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun DrugSummaryCardContentEmptyPreview() {
+  SimpleTheme {
+    DrugSummaryCardContent(
+        prescribedDrugs = emptyList(),
         drugDateFormatter = DateTimeFormatter.ISO_DATE,
         userClock = RealUserClock(ZoneId.systemDefault()),
         onEditMedicinesClick = {}

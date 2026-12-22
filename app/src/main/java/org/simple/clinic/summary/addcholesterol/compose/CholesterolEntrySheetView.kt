@@ -169,7 +169,7 @@ private fun CholesterolEntrySheetViewProgressPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun CholesterolEntrySheetViewLongTextPreview() {
   SimpleTheme {
@@ -177,7 +177,7 @@ private fun CholesterolEntrySheetViewLongTextPreview() {
       CholesterolEntrySheetView(
           cholesterol = TextFieldValue("1000"),
           showProgress = false,
-          errorMessage = "A really long error message to check that the text wraps when the translated text does not fit on a single line.",
+          errorMessage = stringResource(R.string.cholesterol_error_upper_limit),
           onCholesterolChange = {},
           onSaveClick = {},
           onHardwareBackPress = {}

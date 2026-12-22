@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.f2prateek.rx.preferences2.Preference
 import com.spotify.mobius.Init
@@ -528,7 +527,11 @@ class PatientSummaryScreen :
 
       StatinNudge(
           statinInfo = statinInfo,
-          modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
+          modifier = Modifier.padding(
+              start = dimensionResource(R.dimen.spacing_8),
+              end = dimensionResource(R.dimen.spacing_8),
+              top = dimensionResource(R.dimen.spacing_8),
+          ),
           isNonLabBasedStatinNudgeEnabled = features.isEnabled(Feature.NonLabBasedStatinNudge),
           isLabBasedStatinNudgeEnabled = features.isEnabled(Feature.LabBasedStatinNudge),
           addTobaccoUseClicked = { additionalEvents.notify(AddTobaccoUseClicked) },

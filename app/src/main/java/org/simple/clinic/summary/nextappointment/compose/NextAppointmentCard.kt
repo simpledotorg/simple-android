@@ -129,7 +129,7 @@ fun NextAppointmentCard(
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun NextAppointmentCardLongTextPreview() {
   SimpleTheme {
@@ -140,6 +140,34 @@ private fun NextAppointmentCardLongTextPreview() {
             R.string.next_appointment_appointment_at_facility,
             "Community Health Centre Khardi, Shahapur Taluka, Thane District"
         ),
+        actionButtonText = stringResource(R.string.next_appointment_view_change),
+        onAction = {}
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun NextAppointmentCardNoAppointmentPreview() {
+  SimpleTheme {
+    NextAppointment(
+        state = NextAppointmentState.NoAppointment,
+        dateTimeFormatter = DateTimeFormatter.ofPattern("d-MMM-yyyy", Locale.ENGLISH),
+        facilityName = null,
+        actionButtonText = stringResource(R.string.next_appointment_view_add),
+        onAction = {}
+    )
+  }
+}
+
+@Preview(locale = "bn-rBD")
+@Composable
+private fun NextAppointmentCardOverduePreview() {
+  SimpleTheme {
+    NextAppointment(
+        state = NextAppointmentState.Overdue(LocalDate.parse("2026-12-01"), 21),
+        dateTimeFormatter = DateTimeFormatter.ofPattern("d-MMM-yyyy", Locale.ENGLISH),
+        facilityName = null,
         actionButtonText = stringResource(R.string.next_appointment_view_change),
         onAction = {}
     )

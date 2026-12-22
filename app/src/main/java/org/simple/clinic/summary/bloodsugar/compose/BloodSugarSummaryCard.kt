@@ -1,7 +1,6 @@
 package org.simple.clinic.summary.bloodsugar.compose
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,7 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.f2prateek.rx.preferences2.Preference
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.Subject
@@ -49,7 +47,6 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-private val CARD_CORNER_RADIUS = 2.dp
 
 class BloodSugarSummaryState(
     private val bloodSugarSummaryConfig: BloodSugarSummaryConfig,
@@ -195,7 +192,7 @@ fun BloodSugarSummaryCardContent(
 ) {
   Card(
       modifier = modifier.fillMaxWidth(),
-      shape = RoundedCornerShape(CARD_CORNER_RADIUS)
+      shape = SimpleTheme.shapes.small
   ) {
     BloodSugarSummary(
         summaryItems = summaryItems,
@@ -226,6 +223,20 @@ private fun BloodSugarSummaryCardContentLongTextPreview() {
             ),
         ),
         canShowSeeAllButton = true,
+        onSeeAllClick = {},
+        onAddBloodSugarClick = {},
+        onEditBloodSugarClick = { _, _ -> }
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun BloodSugarSummaryCardContentEmptyPreview() {
+  SimpleTheme {
+    BloodSugarSummaryCardContent(
+        summaryItems = emptyList(),
+        canShowSeeAllButton = false,
         onSeeAllClick = {},
         onAddBloodSugarClick = {},
         onEditBloodSugarClick = { _, _ -> }

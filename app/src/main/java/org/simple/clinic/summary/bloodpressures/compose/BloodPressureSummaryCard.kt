@@ -1,7 +1,6 @@
 package org.simple.clinic.summary.bloodpressures.compose
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,7 +10,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.Subject
 import org.simple.clinic.ReportAnalyticsEvents
@@ -44,7 +42,6 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-private val CARD_CORNER_RADIUS = 2.dp
 
 class BloodPressureSummaryState(
     private val bpEditableDuration: Duration,
@@ -197,7 +194,7 @@ fun BloodPressureSummaryCardContent(
 ) {
   Card(
       modifier = modifier.fillMaxWidth(),
-      shape = RoundedCornerShape(CARD_CORNER_RADIUS)
+      shape = SimpleTheme.shapes.small
   ) {
     BloodPressureSummary(
         summaryItems = summaryItems,
@@ -226,6 +223,20 @@ private fun BloodPressureSummaryCardContentLongTextPreview() {
             ),
         ),
         canShowSeeAllButton = true,
+        onSeeAllClick = {},
+        onAddBPClick = {},
+        onEditBPClick = {}
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun BloodPressureSummaryCardContentEmptyPreview() {
+  SimpleTheme {
+    BloodPressureSummaryCardContent(
+        summaryItems = emptyList(),
+        canShowSeeAllButton = false,
         onSeeAllClick = {},
         onAddBPClick = {},
         onEditBPClick = {}

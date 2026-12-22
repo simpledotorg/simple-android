@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -38,10 +40,14 @@ import org.simple.clinic.newentry.compose.PatientEntryScreenView
 import org.simple.clinic.newentry.compose.PatientEntryShrId
 import org.simple.clinic.patient.Gender
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_AGE_TEST_TAG
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_ALTERNATIVE_ID_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_DATE_OF_BIRTH_AND_AGE_SEPARATOR_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_DATE_OF_BIRTH_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_FULL_NAME_TEST_TAG
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_PHONE_NUMBER_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_STATE_TEST_TAG
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_ZONE_TEST_TAG
+import org.simple.clinic.patient.form.compose.PatientFormField
 import org.simple.clinic.patient.form.compose.PatientFormFieldErrors
 import org.simple.clinic.patient.form.compose.PatientFormFieldVisibility
 import org.simple.clinic.patient.form.compose.PatientFormTextFields
@@ -209,6 +215,97 @@ class PatientEntryScreenViewTest {
     assertThat(saveClicks).isEqualTo(0)
   }
 
+  @Test
+  fun onlyTheAllowedGendersShouldBeShown() {
+    composeRule.setContent {
+      SimpleTheme {
+        PatientEntryScreenViewForTest(visibility = PatientFormFieldVisibility(transgender = false))
+      }
+    }
+
+    composeRule.onNodeWithTag(patientFormGenderTestTag(Gender.Female)).performScrollTo().assertIsDisplayed()
+    composeRule.onNodeWithTag(patientFormGenderTestTag(Gender.Male)).assertIsDisplayed()
+    composeRule.onNodeWithTag(patientFormGenderTestTag(Gender.Transgender)).assertDoesNotExist()
+  }
+
+  @Test
+  fun theHiddenFieldsShouldNotBeShown() {
+    composeRule.setContent {
+      SimpleTheme {
+        PatientEntryScreenViewForTest(
+            visibility = PatientFormFieldVisibility(
+                phoneNumber = false,
+                gender = false,
+                alternativeId = false,
+                zone = false
+            )
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag(PATIENT_FORM_FULL_NAME_TEST_TAG).assertIsDisplayed()
+    composeRule.onNodeWithTag(PATIENT_FORM_PHONE_NUMBER_TEST_TAG).assertDoesNotExist()
+    composeRule.onNodeWithTag(PATIENT_FORM_ALTERNATIVE_ID_TEST_TAG).assertDoesNotExist()
+    composeRule.onNodeWithTag(PATIENT_FORM_ZONE_TEST_TAG).assertDoesNotExist()
+    listOf(Gender.Female, Gender.Male, Gender.Transgender).forEach { gender ->
+      composeRule.onNodeWithTag(patientFormGenderTestTag(gender)).assertDoesNotExist()
+    }
+  }
+
+  @Test
+  fun scrollingToTheFirstErrorShouldFocusTheFirstFieldWithAnErrorInFormOrder() {
+    var handledCount = 0
+    composeRule.setContent {
+      SimpleTheme {
+        PatientEntryScreenViewForTest(
+            errors = PatientFormFieldErrors(
+                phoneNumber = "Phone number error",
+                state = "State error"
+            ),
+            scrollToFirstError = true,
+            onScrollToFirstErrorHandled = { handledCount++ }
+        )
+      }
+    }
+
+    composeRule.waitUntil { handledCount == 1 }
+    composeRule.onNodeWithTag(PATIENT_FORM_PHONE_NUMBER_TEST_TAG).assertIsDisplayed().assertIsFocused()
+    composeRule.onNodeWithTag(PATIENT_FORM_STATE_TEST_TAG).assertIsNotFocused()
+  }
+
+  @Test
+  fun scrollingToTheFirstErrorShouldScrollToAFieldBelowTheFold() {
+    var handledCount = 0
+    composeRule.setContent {
+      SimpleTheme {
+        PatientEntryScreenViewForTest(
+            errors = PatientFormFieldErrors(state = "State error"),
+            scrollToFirstError = true,
+            onScrollToFirstErrorHandled = { handledCount++ }
+        )
+      }
+    }
+
+    composeRule.waitUntil { handledCount == 1 }
+    composeRule.onNodeWithTag(PATIENT_FORM_STATE_TEST_TAG).assertIsDisplayed().assertIsFocused()
+  }
+
+  @Test
+  fun theKeyboardFieldShouldBeFocusedWhenItIsVisible() {
+    var handledCount = 0
+    composeRule.setContent {
+      SimpleTheme {
+        PatientEntryScreenViewForTest(
+            fieldToShowKeyboardFor = PatientFormField.FullName,
+            onKeyboardShownForField = { handledCount++ }
+        )
+      }
+    }
+
+    composeRule.waitUntil { handledCount == 1 }
+    composeRule.onNodeWithTag(PATIENT_FORM_FULL_NAME_TEST_TAG).assertIsFocused()
+  }
+
   private fun setContent(
       textFields: PatientFormTextFields = PatientFormTextFields(),
       errors: PatientFormFieldErrors = PatientFormFieldErrors(),
@@ -266,12 +363,17 @@ class PatientEntryScreenViewTest {
       onGenderChange: (Gender) -> Unit = {},
       onConsentChange: (Boolean) -> Unit = {},
       onAddShrIdClick: () -> Unit = {},
-      onRemoveShrIdClick: () -> Unit = {}
+      onRemoveShrIdClick: () -> Unit = {},
+      visibility: PatientFormFieldVisibility = PatientFormFieldVisibility(zone = true),
+      scrollToFirstError: Boolean = false,
+      onScrollToFirstErrorHandled: () -> Unit = {},
+      fieldToShowKeyboardFor: PatientFormField? = null,
+      onKeyboardShownForField: () -> Unit = {}
   ) {
     PatientEntryScreenView(
         textFields = textFields,
         errors = errors,
-        visibility = PatientFormFieldVisibility(zone = true),
+        visibility = visibility,
         labels = PatientEntryFieldLabels(),
         gender = gender,
         showGenderError = showGenderError,
@@ -281,12 +383,12 @@ class PatientEntryScreenViewTest {
         isConsentGranted = isConsentGranted,
         consentLabel = R.string.patiententry_consent_sms_reminders,
         isSaving = isSaving,
-        scrollToFirstError = false,
-        onScrollToFirstErrorHandled = {},
+        scrollToFirstError = scrollToFirstError,
+        onScrollToFirstErrorHandled = onScrollToFirstErrorHandled,
         scrollToDateOfBirthAndAge = false,
         onScrollToDateOfBirthAndAgeHandled = {},
-        fieldToShowKeyboardFor = null,
-        onKeyboardShownForField = {},
+        fieldToShowKeyboardFor = fieldToShowKeyboardFor,
+        onKeyboardShownForField = onKeyboardShownForField,
         onBackClick = onBackClick,
         onSaveClick = onSaveClick,
         onFullNameChange = onFullNameChange,

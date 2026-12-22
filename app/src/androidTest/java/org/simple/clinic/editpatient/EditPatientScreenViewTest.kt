@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -33,8 +35,10 @@ import org.simple.clinic.editpatient.compose.EditPatientFieldLabels
 import org.simple.clinic.editpatient.compose.EditPatientScreenView
 import org.simple.clinic.editpatient.compose.EditPatientShrId
 import org.simple.clinic.patient.Gender
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_AGE_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_DATE_OF_BIRTH_AND_AGE_SEPARATOR_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_DATE_OF_BIRTH_TEST_TAG
+import org.simple.clinic.patient.form.compose.PATIENT_FORM_DISTRICT_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_FULL_NAME_TEST_TAG
 import org.simple.clinic.patient.form.compose.PATIENT_FORM_ZONE_TEST_TAG
 import org.simple.clinic.patient.form.compose.PatientFormFieldErrors
@@ -159,6 +163,44 @@ class EditPatientScreenViewTest {
     assertThat(saveClicks).isEqualTo(0)
   }
 
+  @Test
+  fun theAgeFieldShouldNotAcceptMoreThanThreeDigits() {
+    var age by mutableStateOf(TextFieldValue())
+    composeRule.setContent {
+      SimpleTheme {
+        EditPatientScreenViewForTest(
+            textFields = PatientFormTextFields(age = age),
+            onAgeChange = { age = it }
+        )
+      }
+    }
+
+    composeRule.onNodeWithTag(PATIENT_FORM_AGE_TEST_TAG).performTextInput("12345")
+
+    assertThat(age.text).isEqualTo("123")
+  }
+
+  @Test
+  fun scrollingToTheFirstErrorShouldFocusTheFirstFieldWithAnErrorInFormOrder() {
+    var handledCount = 0
+    composeRule.setContent {
+      SimpleTheme {
+        EditPatientScreenViewForTest(
+            errors = PatientFormFieldErrors(
+                district = "District error",
+                dateOfBirth = "Date of birth error"
+            ),
+            scrollToFirstError = true,
+            onScrollToFirstErrorHandled = { handledCount++ }
+        )
+      }
+    }
+
+    composeRule.waitUntil { handledCount == 1 }
+    composeRule.onNodeWithTag(PATIENT_FORM_DISTRICT_TEST_TAG).assertIsDisplayed().assertIsFocused()
+    composeRule.onNodeWithTag(PATIENT_FORM_DATE_OF_BIRTH_TEST_TAG).assertIsNotFocused()
+  }
+
   private fun setContent(
       textFields: PatientFormTextFields = PatientFormTextFields(),
       errors: PatientFormFieldErrors = PatientFormFieldErrors(),
@@ -213,7 +255,10 @@ class EditPatientScreenViewTest {
       onGenderChange: (Gender) -> Unit = {},
       onAddBpPassportClick: () -> Unit = {},
       onAddShrIdClick: () -> Unit = {},
-      onRemoveShrIdClick: () -> Unit = {}
+      onRemoveShrIdClick: () -> Unit = {},
+      onAgeChange: (TextFieldValue) -> Unit = {},
+      scrollToFirstError: Boolean = false,
+      onScrollToFirstErrorHandled: () -> Unit = {}
   ) {
     EditPatientScreenView(
         textFields = textFields,
@@ -225,14 +270,14 @@ class EditPatientScreenViewTest {
         shrId = shrId,
         villageSuggestions = emptyList(),
         isSaving = isSaving,
-        scrollToFirstError = false,
-        onScrollToFirstErrorHandled = {},
+        scrollToFirstError = scrollToFirstError,
+        onScrollToFirstErrorHandled = onScrollToFirstErrorHandled,
         onBackClick = onBackClick,
         onSaveClick = onSaveClick,
         onDeleteClick = onDeleteClick,
         onFullNameChange = onFullNameChange,
         onPhoneNumberChange = {},
-        onAgeChange = {},
+        onAgeChange = onAgeChange,
         onDateOfBirthChange = onDateOfBirthChange,
         onDateOfBirthFocusChange = {},
         onAlternativeIdChange = {},

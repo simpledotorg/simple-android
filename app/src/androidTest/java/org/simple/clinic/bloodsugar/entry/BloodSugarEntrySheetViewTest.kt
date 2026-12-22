@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -96,6 +98,13 @@ class BloodSugarEntrySheetViewTest {
     composeRule.onNodeWithTag(BLOOD_SUGAR_UNIT_BUTTON_TEST_TAG).performClick()
 
     assertThat(unitButtonClicks).isEqualTo(1)
+  }
+
+  @Test
+  fun theUnitButtonShouldHaveAMinimumTouchTargetHeight() {
+    setContent(unitButtonText = R.string.bloodsugarentry_mg_dl)
+
+    composeRule.onNodeWithTag(BLOOD_SUGAR_UNIT_BUTTON_TEST_TAG).assertHeightIsAtLeast(48.dp)
   }
 
   @Test

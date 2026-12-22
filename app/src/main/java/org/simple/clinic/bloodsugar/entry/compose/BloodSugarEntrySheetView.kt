@@ -8,6 +8,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +28,8 @@ import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
+import androidx.compose.material.minimumInteractiveComponentSize
+import androidx.compose.material.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -216,7 +220,7 @@ private fun BloodSugarReadingEntry(
       Column(
           modifier = Modifier.padding(
               top = dimensionResource(R.dimen.spacing_16),
-              bottom = dimensionResource(R.dimen.spacing_8)
+              bottom = if (unitButtonText != null) dimensionResource(R.dimen.spacing_0) else dimensionResource(R.dimen.spacing_8)
           ),
           horizontalAlignment = Alignment.CenterHorizontally
       ) {
@@ -254,7 +258,7 @@ private fun BloodSugarReadingEntry(
         if (unitButtonText != null) {
           UnitPreferenceButton(
               modifier = Modifier
-                  .padding(top = dimensionResource(R.dimen.spacing_16))
+                  .padding(top = dimensionResource(R.dimen.spacing_8))
                   .testTag(BLOOD_SUGAR_UNIT_BUTTON_TEST_TAG),
               text = stringResource(unitButtonText),
               onClick = onUnitButtonClick
@@ -358,35 +362,48 @@ private fun UnitPreferenceButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Surface(
-      modifier = modifier,
-      shape = RoundedCornerShape(percent = 50),
-      color = SimpleTheme.colors.material.primary,
-      contentColor = SimpleTheme.colors.material.onPrimary,
-      elevation = dimensionResource(R.dimen.spacing_2)
+  val interactionSource = remember { MutableInteractionSource() }
+
+  Box(
+      modifier = modifier
+          .minimumInteractiveComponentSize()
+          .clickable(
+              interactionSource = interactionSource,
+              indication = null,
+              role = Role.Button,
+              onClick = onClick
+          ),
+      contentAlignment = Alignment.Center
   ) {
-    Row(
-        modifier = Modifier
-            .clickable(role = Role.Button, onClick = onClick)
-            .defaultMinSize(minWidth = dimensionResource(R.dimen.spacing_64), minHeight = dimensionResource(R.dimen.spacing_32))
-            .padding(
-                horizontal = dimensionResource(R.dimen.spacing_16),
-                vertical = dimensionResource(R.dimen.spacing_4)
-            ),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        shape = RoundedCornerShape(percent = 50),
+        color = SimpleTheme.colors.material.primary,
+        contentColor = SimpleTheme.colors.material.onPrimary,
+        elevation = dimensionResource(R.dimen.spacing_2)
     ) {
-      Text(
-          text = text,
-          style = SimpleTheme.typography.material.body2
-      )
+      Row(
+          modifier = Modifier
+              .indication(interactionSource, ripple())
+              .defaultMinSize(minWidth = dimensionResource(R.dimen.spacing_64), minHeight = dimensionResource(R.dimen.spacing_32))
+              .padding(
+                  horizontal = dimensionResource(R.dimen.spacing_16),
+                  vertical = dimensionResource(R.dimen.spacing_4)
+              ),
+          verticalAlignment = Alignment.CenterVertically
+      ) {
+        Text(
+            text = text,
+            style = SimpleTheme.typography.material.body2
+        )
 
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_4)))
+        Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_4)))
 
-      Icon(
-          modifier = Modifier.size(dimensionResource(R.dimen.spacing_16)),
-          painter = painterResource(R.drawable.ic_keyboard_arrow_down_24dp),
-          contentDescription = null
-      )
+        Icon(
+            modifier = Modifier.size(dimensionResource(R.dimen.spacing_16)),
+            painter = painterResource(R.drawable.ic_keyboard_arrow_down_24dp),
+            contentDescription = null
+        )
+      }
     }
   }
 }
@@ -521,7 +538,7 @@ private fun BloodSugarEntrySheetViewPreview() {
     Surface {
       BloodSugarEntrySheetViewForPreview(
           activeScreen = ScreenType.BLOOD_SUGAR_ENTRY,
-          title = "Random blood sugar",
+          title = stringResource(R.string.bloodsugarentry_random_title),
           isEditing = false,
           bloodSugarError = null
       )
@@ -536,7 +553,7 @@ private fun BloodSugarEntrySheetViewEditPreview() {
     Surface {
       BloodSugarEntrySheetViewForPreview(
           activeScreen = ScreenType.BLOOD_SUGAR_ENTRY,
-          title = "Edit random blood sugar",
+          title = stringResource(R.string.bloodsugarentry_edit_random_title),
           isEditing = true,
           bloodSugarError = null
       )
@@ -544,16 +561,51 @@ private fun BloodSugarEntrySheetViewEditPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun BloodSugarEntrySheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
       BloodSugarEntrySheetViewForPreview(
           activeScreen = ScreenType.BLOOD_SUGAR_ENTRY,
-          title = "Edit post prandial blood sugar measurement taken two hours after a meal",
+          title = stringResource(R.string.bloodsugarentry_edit_post_prandial_title),
           isEditing = true,
-          bloodSugarError = "Blood sugar cannot be more than 1000 mg/dL. Check the reading and enter it again."
+          bloodSugarError = stringResource(R.string.bloodsugarentry_error_higher_limit)
+      )
+    }
+  }
+}
+
+@Preview
+@Composable
+private fun BloodSugarEntrySheetViewHbA1cPreview() {
+  SimpleTheme {
+    Surface {
+      BloodSugarEntrySheetViewForPreview(
+          activeScreen = ScreenType.BLOOD_SUGAR_ENTRY,
+          title = stringResource(R.string.bloodsugarentry_hba1c_title),
+          isEditing = false,
+          bloodSugarError = null,
+          bloodSugarReading = "6.5",
+          isDecimalInput = true,
+          unitButtonText = null,
+          unitLabel = R.string.bloodsugarentry_percentage
+      )
+    }
+  }
+}
+
+@Preview
+@Composable
+private fun BloodSugarEntrySheetViewProgressPreview() {
+  SimpleTheme {
+    Surface {
+      BloodSugarEntrySheetViewForPreview(
+          activeScreen = ScreenType.BLOOD_SUGAR_ENTRY,
+          title = stringResource(R.string.bloodsugarentry_edit_random_title),
+          isEditing = true,
+          bloodSugarError = null,
+          showProgress = true
       )
     }
   }
@@ -566,9 +618,25 @@ private fun BloodSugarEntrySheetViewDatePreview() {
     Surface {
       BloodSugarEntrySheetViewForPreview(
           activeScreen = ScreenType.DATE_ENTRY,
-          title = "Random blood sugar",
+          title = stringResource(R.string.bloodsugarentry_random_title),
           isEditing = false,
           bloodSugarError = null
+      )
+    }
+  }
+}
+
+@Preview(locale = "bn-rBD")
+@Composable
+private fun BloodSugarEntrySheetViewDateErrorPreview() {
+  SimpleTheme {
+    Surface {
+      BloodSugarEntrySheetViewForPreview(
+          activeScreen = ScreenType.DATE_ENTRY,
+          title = stringResource(R.string.bloodsugarentry_random_title),
+          isEditing = false,
+          bloodSugarError = null,
+          dateError = stringResource(R.string.bloodsugarentry_error_date_invalid_pattern)
       )
     }
   }
@@ -580,23 +648,29 @@ private fun BloodSugarEntrySheetViewForPreview(
     title: String,
     isEditing: Boolean,
     bloodSugarError: String?,
+    bloodSugarReading: String = "120",
+    isDecimalInput: Boolean = false,
+    @StringRes unitButtonText: Int? = R.string.bloodsugarentry_mg_dl,
+    @StringRes unitLabel: Int? = null,
+    showProgress: Boolean = false,
+    dateError: String? = null,
 ) {
   BloodSugarEntrySheetView(
       activeScreen = activeScreen,
       title = title,
       isEditing = isEditing,
       showRemoveButton = isEditing,
-      bloodSugarReading = TextFieldValue("120"),
-      isDecimalInput = false,
-      unitButtonText = R.string.bloodsugarentry_mg_dl,
-      unitLabel = null,
+      bloodSugarReading = TextFieldValue(bloodSugarReading),
+      isDecimalInput = isDecimalInput,
+      unitButtonText = unitButtonText,
+      unitLabel = unitLabel,
       bloodSugarError = bloodSugarError,
       bloodSugarDate = "13-Jul-2021",
-      showProgress = false,
+      showProgress = showProgress,
       day = TextFieldValue("13"),
       month = TextFieldValue("07"),
       year = TextFieldValue("2021"),
-      dateError = null,
+      dateError = dateError,
       onBloodSugarReadingChange = {},
       onDayChange = {},
       onMonthChange = {},

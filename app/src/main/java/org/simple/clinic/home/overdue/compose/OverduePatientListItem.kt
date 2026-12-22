@@ -2,6 +2,7 @@ package org.simple.clinic.home.overdue.compose
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +23,10 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -50,11 +54,15 @@ fun OverduePatientListItem(
     bucket: OverdueBucket?,
     onCallClicked: (UUID) -> Unit,
     onRowClicked: (UUID) -> Unit,
-    onCheckboxClicked: (UUID) -> Unit
+    onCheckboxClicked: (UUID) -> Unit,
+    variant: OverduePatientListItemVariant = OverduePatientListItemVariant.OverdueList,
 ) {
   val overdueText = pluralStringResource(
       id = R.plurals.overdue_list_item_appointment_overdue_days, count = overdueDays, overdueDays
   )
+  val isSearchResult = variant == OverduePatientListItemVariant.SearchResult
+  val cardPadding = dimensionResource(R.dimen.spacing_16)
+  val contentTopPadding = if (isSearchResult) cardPadding else dimensionResource(R.dimen.spacing_0)
 
   Card(
       modifier = modifier
@@ -64,42 +72,57 @@ fun OverduePatientListItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(all = dimensionResource(R.dimen.spacing_16))
+            .padding(
+                start = cardPadding,
+                top = cardPadding - contentTopPadding,
+                end = cardPadding,
+                bottom = cardPadding
+            )
     ) {
       Row(
           verticalAlignment = Alignment.Top,
           modifier = Modifier
               .fillMaxWidth()
       ) {
-        OverduePatientListLeftIcon(
-            isOverdueSelectAndDownloadEnabled = isOverdueSelectAndDownloadEnabled,
-            isAppointmentSelected = isAppointmentSelected,
-            gender = gender,
-            appointmentUuid = appointmentUuid,
-            onCheckboxClicked = onCheckboxClicked
-        )
+        Box(modifier = Modifier.padding(top = contentTopPadding)) {
+          OverduePatientListLeftIcon(
+              isOverdueSelectAndDownloadEnabled = isOverdueSelectAndDownloadEnabled,
+              isAppointmentSelected = isAppointmentSelected,
+              gender = gender,
+              appointmentUuid = appointmentUuid,
+              onCheckboxClicked = onCheckboxClicked
+          )
+        }
 
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = dimensionResource(R.dimen.spacing_12)),
+                .padding(
+                    start = dimensionResource(R.dimen.spacing_12),
+                    top = contentTopPadding,
+                    end = dimensionResource(R.dimen.spacing_12)
+                ),
         ) {
           Text(
               text = stringResource(R.string.overdue_list_item_name_age, name, age),
-              style = SimpleTheme.typography.body0Medium,
+              style = SimpleTheme.typography.body0Medium.forVariant(variant),
               color = SimpleTheme.colors.material.primary
           )
 
           EligibleForReassignmentView(isEligibleForReassignment)
 
-          PatientVillageView(villageName)
+          if (isSearchResult) {
+            SearchResultVillageView(villageName)
+          } else {
+            PatientVillageView(villageName)
+          }
 
           Text(
               modifier = Modifier
                   .padding(top = dimensionResource(R.dimen.spacing_12)),
               text = overdueText,
-              style = SimpleTheme.typography.material.body2,
-              color = SimpleTheme.colors.material.error,
+              style = SimpleTheme.typography.material.body2.forVariant(variant),
+              color = SimpleTheme.colors.material.error
           )
 
           if (showDebugValues) {
@@ -139,6 +162,41 @@ private fun EligibleForReassignmentView(
           text = stringResource(R.string.patient_facility_reassignment),
           style = SimpleTheme.typography.material.body2,
           color = colorResource(id = org.simple.clinic.common.R.color.simple_green_500)
+      )
+    }
+  }
+}
+
+enum class OverduePatientListItemVariant {
+  OverdueList,
+  SearchResult
+}
+
+private fun TextStyle.forVariant(variant: OverduePatientListItemVariant): TextStyle {
+  return when (variant) {
+    OverduePatientListItemVariant.OverdueList -> this
+    OverduePatientListItemVariant.SearchResult -> copy(
+        lineHeight = TextUnit.Unspecified,
+        platformStyle = PlatformTextStyle(includeFontPadding = true)
+    )
+  }
+}
+
+@Composable
+private fun SearchResultVillageView(villageName: String?) {
+  Row(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_12))) {
+    Text(
+        modifier = Modifier.padding(end = dimensionResource(R.dimen.spacing_8)),
+        text = stringResource(R.string.overdue_list_item_village),
+        style = SimpleTheme.typography.body2Bold.forVariant(OverduePatientListItemVariant.SearchResult),
+        color = SimpleTheme.colors.onSurface67
+    )
+
+    if (!villageName.isNullOrBlank()) {
+      Text(
+          text = villageName,
+          style = SimpleTheme.typography.material.body2.forVariant(OverduePatientListItemVariant.SearchResult),
+          color = SimpleTheme.colors.material.onSurface
       )
     }
   }
@@ -236,6 +294,33 @@ private fun DebugScoreView(
         text = "Score: ${"%.1f".format(returnScore)} | $bucketText",
         style = SimpleTheme.typography.material.caption,
         color = Color.Gray
+    )
+  }
+}
+
+@Preview
+@Composable
+private fun OverduePatientListItemSearchResultPreview() {
+  SimpleTheme {
+    OverduePatientListItem(
+        appointmentUuid = UUID.fromString("770895ad-0db8-42bf-ba3e-df78bf1b4706"),
+        patientUuid = UUID.fromString("c6c6b987-86c9-4334-aa30-06ca0f02a70e"),
+        name = "Ali",
+        gender = Gender.Male,
+        age = 44,
+        phoneNumber = "9876543210",
+        overdueDays = 43,
+        villageName = null,
+        isOverdueSelectAndDownloadEnabled = false,
+        isAppointmentSelected = false,
+        isEligibleForReassignment = false,
+        showDebugValues = false,
+        returnScore = null,
+        bucket = null,
+        onCallClicked = {},
+        onRowClicked = {},
+        onCheckboxClicked = {},
+        variant = OverduePatientListItemVariant.SearchResult
     )
   }
 }

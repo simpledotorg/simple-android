@@ -1,11 +1,9 @@
 package org.simple.clinic.home.overdue.search.compose
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,14 +28,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -47,8 +40,6 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.flowOf
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
-import org.simple.clinic.home.overdue.compose.OverduePatientListItemRightButton
-import org.simple.clinic.home.overdue.compose.OverduePatientListLeftIcon
 import org.simple.clinic.home.overdue.compose.OverdueScreenBottomActionView
 import org.simple.clinic.home.overdue.search.OverdueAppointmentSearchListItem
 import org.simple.clinic.home.overdue.search.OverdueAppointmentSearchListItem.OverdueAppointmentRow
@@ -57,6 +48,9 @@ import org.simple.clinic.patient.Gender
 import java.util.UUID
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.widgets.compose.SearchTopAppBar
+import org.simple.clinic.common.ui.components.EmptyStateMessage
+import org.simple.clinic.home.overdue.compose.OverduePatientListItemVariant
+import org.simple.clinic.home.overdue.compose.OverduePatientListItem
 
 const val OVERDUE_SEARCH_RESULTS_TEST_TAG = "OVERDUE_SEARCH_RESULTS"
 const val OVERDUE_SEARCH_NO_RESULTS_TEST_TAG = "OVERDUE_SEARCH_NO_RESULTS"
@@ -194,33 +188,12 @@ private fun OverdueSearchAppBar(
 
 @Composable
 private fun NoSearchResults() {
-  Column(
-      modifier = Modifier
-          .fillMaxWidth()
-          .padding(
-              top = dimensionResource(R.dimen.spacing_64),
-              start = dimensionResource(R.dimen.spacing_32),
-              end = dimensionResource(R.dimen.spacing_32)
-          )
-          .testTag(OVERDUE_SEARCH_NO_RESULTS_TEST_TAG),
-  ) {
-    Text(
-        modifier = Modifier.fillMaxWidth(),
-        text = stringResource(R.string.overdue_search_no_search_results_title),
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.h6,
-        color = SimpleTheme.colors.onSurface67
-    )
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = dimensionResource(R.dimen.spacing_12)),
-        text = stringResource(R.string.overdue_search_no_search_results_desc),
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.body1,
-        color = SimpleTheme.colors.onSurface67
-    )
-  }
+  EmptyStateMessage(
+      modifier = Modifier.testTag(OVERDUE_SEARCH_NO_RESULTS_TEST_TAG),
+      title = stringResource(R.string.overdue_search_no_search_results_title),
+      message = stringResource(R.string.overdue_search_no_search_results_desc),
+      topPadding = dimensionResource(R.dimen.spacing_64)
+  )
 }
 
 @Composable
@@ -258,12 +231,26 @@ private fun SearchResultsList(
         contentType = searchResults.itemContentType { it::class.simpleName }
     ) { index ->
       when (val item = searchResults[index]) {
-        is OverdueAppointmentRow -> OverdueSearchResultItem(
+        is OverdueAppointmentRow -> OverduePatientListItem(
             modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_8)),
-            item = item,
+            appointmentUuid = item.appointmentUuid,
+            patientUuid = item.patientUuid,
+            name = item.name,
+            gender = item.gender,
+            age = item.age,
+            phoneNumber = item.phoneNumber,
+            overdueDays = item.overdueDays,
+            villageName = item.villageName,
+            isOverdueSelectAndDownloadEnabled = item.isOverdueSelectAndDownloadEnabled,
+            isAppointmentSelected = item.isSelected,
+            isEligibleForReassignment = false,
+            showDebugValues = false,
+            returnScore = null,
+            bucket = null,
             onCallClicked = onCallPatientClick,
             onRowClicked = onOverduePatientClick,
-            onCheckboxClicked = onAppointmentCheckboxClick
+            onCheckboxClicked = onAppointmentCheckboxClick,
+            variant = OverduePatientListItemVariant.SearchResult
         )
 
         SelectAllOverdueAppointmentButton -> SelectAllButton(onClick = onSelectAllClick)
@@ -272,100 +259,6 @@ private fun SearchResultsList(
       }
     }
   }
-}
-
-@Composable
-private fun OverdueSearchResultItem(
-    item: OverdueAppointmentRow,
-    onCallClicked: (UUID) -> Unit,
-    onRowClicked: (UUID) -> Unit,
-    onCheckboxClicked: (UUID) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-  Card(
-      modifier = modifier
-          .fillMaxWidth()
-          .clickable { onRowClicked(item.patientUuid) }
-  ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = dimensionResource(R.dimen.spacing_16),
-                end = dimensionResource(R.dimen.spacing_16),
-                bottom = dimensionResource(R.dimen.spacing_16)
-            ),
-        verticalAlignment = Alignment.Top
-    ) {
-      Box(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_16))) {
-        OverduePatientListLeftIcon(
-            isOverdueSelectAndDownloadEnabled = item.isOverdueSelectAndDownloadEnabled,
-            isAppointmentSelected = item.isSelected,
-            appointmentUuid = item.appointmentUuid,
-            gender = item.gender,
-            onCheckboxClicked = onCheckboxClicked
-        )
-      }
-
-      Column(
-          modifier = Modifier
-              .weight(1f)
-              .padding(
-                  start = dimensionResource(R.dimen.spacing_12),
-                  top = dimensionResource(R.dimen.spacing_16),
-                  end = dimensionResource(R.dimen.spacing_12)
-              )
-      ) {
-        Text(
-            text = stringResource(R.string.overdue_list_item_name_age, item.name, item.age.toString()),
-            style = SimpleTheme.typography.body0Medium.withFontPadding(),
-            color = SimpleTheme.colors.material.primary
-        )
-
-        Row(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_12))) {
-          Text(
-              modifier = Modifier.padding(end = dimensionResource(R.dimen.spacing_8)),
-              text = stringResource(R.string.overdue_list_item_village),
-              style = SimpleTheme.typography.body2Bold.withFontPadding(),
-              color = SimpleTheme.colors.onSurface67
-          )
-
-          if (!item.villageName.isNullOrBlank()) {
-            Text(
-                text = item.villageName,
-                style = SimpleTheme.typography.material.body2.withFontPadding(),
-                color = SimpleTheme.colors.material.onSurface
-            )
-          }
-        }
-
-        Text(
-            modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_12)),
-            text = pluralStringResource(
-                R.plurals.overdue_list_item_appointment_overdue_days,
-                item.overdueDays,
-                item.overdueDays.toString()
-            ),
-            style = SimpleTheme.typography.material.body2.withFontPadding(),
-            color = SimpleTheme.colors.material.error
-        )
-      }
-
-      OverduePatientListItemRightButton(
-          modifier = Modifier.align(Alignment.CenterVertically),
-          patientUuid = item.patientUuid,
-          phoneNumber = item.phoneNumber,
-          onCallClicked = onCallClicked
-      )
-    }
-  }
-}
-
-private fun TextStyle.withFontPadding(): TextStyle {
-  return copy(
-      lineHeight = TextUnit.Unspecified,
-      platformStyle = PlatformTextStyle(includeFontPadding = true)
-  )
 }
 
 private fun itemKey(item: OverdueAppointmentSearchListItem): String {

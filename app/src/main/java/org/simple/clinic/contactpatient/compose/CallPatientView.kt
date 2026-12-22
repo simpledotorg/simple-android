@@ -30,9 +30,11 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleInverseTheme
@@ -47,6 +49,16 @@ const val CALL_PATIENT_SECURE_CALL_TEST_TAG = "CALL_PATIENT_SECURE_CALL"
 const val CALL_PATIENT_NO_PHONE_NUMBER_TEST_TAG = "CALL_PATIENT_NO_PHONE_NUMBER"
 const val CALL_PATIENT_DIED_STATUS_TEST_TAG = "CALL_PATIENT_DIED_STATUS"
 const val CALL_PATIENT_CALL_RESULT_OUTCOME_TEST_TAG = "CALL_PATIENT_CALL_RESULT_OUTCOME"
+
+private val viewLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Top,
+    trim = LineHeightStyle.Trim.LastLineBottom
+)
+
+private fun TextStyle.withViewLineHeight() = copy(
+    platformStyle = PlatformTextStyle(includeFontPadding = true),
+    lineHeightStyle = viewLineHeightStyle
+)
 
 enum class CallResultOutcomeType {
   AgreedToVisit,
@@ -109,7 +121,7 @@ fun CallPatientView(
                 top = dimensionResource(R.dimen.spacing_24)
             ),
         text = state.name,
-        style = SimpleTheme.typography.material.h6,
+        style = SimpleTheme.typography.material.h6.withViewLineHeight(),
         color = SimpleTheme.colors.material.onSurface
     )
 
@@ -124,7 +136,7 @@ fun CallPatientView(
               ),
           text = state.address,
           maxLines = 2,
-          style = SimpleTheme.typography.material.body2,
+          style = SimpleTheme.typography.material.body2.withViewLineHeight(),
           color = labelColor
       )
     }
@@ -185,7 +197,7 @@ fun CallPatientView(
                   top = dimensionResource(R.dimen.spacing_16)
               ),
           text = stringResource(state.resultOfCallLabel).uppercase(),
-          style = SimpleTheme.typography.tag,
+          style = SimpleTheme.typography.tag.withViewLineHeight(),
           color = labelColor
       )
     }
@@ -235,8 +247,7 @@ fun CallPatientView(
                 .fillMaxWidth()
                 .padding(
                     start = dimensionResource(R.dimen.spacing_16),
-                    end = dimensionResource(R.dimen.spacing_16),
-                    top = dimensionResource(R.dimen.spacing_8)
+                    end = dimensionResource(R.dimen.spacing_16)
                 ),
             text = stringResource(R.string.contactpatient_help_text),
             textAlign = TextAlign.Center,
@@ -291,7 +302,7 @@ private fun CallResultOutcomeCard(
           .padding(dimensionResource(R.dimen.spacing_16))
           .testTag(CALL_PATIENT_CALL_RESULT_OUTCOME_TEST_TAG),
       shape = RoundedCornerShape(dimensionResource(R.dimen.spacing_4)),
-      elevation = 0.dp,
+      elevation = dimensionResource(R.dimen.spacing_0),
       backgroundColor = backgroundColor,
       border = BorderStroke(dimensionResource(R.dimen.spacing_1), strokeColor)
   ) {
@@ -348,7 +359,7 @@ private fun PatientDetailRow(
     Text(
         text = label,
         maxLines = 1,
-        style = SimpleTheme.typography.body2Bold,
+        style = SimpleTheme.typography.body2Bold.withViewLineHeight(),
         color = SimpleTheme.colors.onSurface67
     )
     Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
@@ -356,7 +367,7 @@ private fun PatientDetailRow(
         modifier = Modifier.weight(1f),
         text = value,
         maxLines = 1,
-        style = SimpleTheme.typography.material.body2,
+        style = SimpleTheme.typography.material.body2.withViewLineHeight(),
         color = SimpleTheme.colors.onSurface67
     )
   }
@@ -406,7 +417,7 @@ private fun CallButtons(
           .padding(
               start = dimensionResource(R.dimen.spacing_16),
               end = dimensionResource(R.dimen.spacing_16),
-              top = dimensionResource(R.dimen.spacing_8),
+              top = if (secureCallingSectionVisible) dimensionResource(R.dimen.spacing_8) else dimensionResource(R.dimen.spacing_0),
               bottom = dimensionResource(R.dimen.spacing_12)
           ),
       horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_16))
@@ -574,6 +585,32 @@ private fun CallPatientViewLongTextPreview() {
               secureCallingSectionVisible = true,
               callResultOutcomeType = CallResultOutcomeType.RemindToCallLater,
               callResultOutcomeText = "Remind to call later on 29-Mar-2022, after the patient returns from their village",
+          ),
+          onAgreedToVisitClick = {},
+          onRemindToCallLaterClick = {},
+          onRemoveFromOverdueListClick = {},
+          onNormalCallClick = {},
+          onSecureCallClick = {}
+      )
+    }
+  }
+}
+
+@Preview(locale = "bn")
+@Composable
+private fun CallPatientViewBanglaPreview() {
+  SimpleTheme {
+    Surface {
+      CallPatientView(
+          state = previewState.copy(
+              name = "অনিশ কুমার বেঙ্কটনারসিংহরাজুভারিপেটা আচার্য, পু, ৪৩",
+              address = "বাড়ি নং ১৪, রাস্তা নং ১০/১১, গুরু গোবিন্দ সিং নগর, ভাটিন্ডা",
+              diagnosis = "উচ্চ রক্তচাপ, ডায়াবেটিস",
+              registeredFacility = "কমিউনিটি হেলথ সেন্টার কল্যাণ সুখা ধনৌলা বার্নালা জেলা হাসপাতাল",
+              secureCallingSectionVisible = true,
+              callResultOutcomeType = CallResultOutcomeType.RemindToCallLater,
+              callResultOutcomeText = "পরে কল করার কথা মনে করিয়ে দিন",
+              callResultLastUpdatedDate = "সংরক্ষিত ২৯-মার্চ-২০২২"
           ),
           onAgreedToVisitClick = {},
           onRemindToCallLaterClick = {},

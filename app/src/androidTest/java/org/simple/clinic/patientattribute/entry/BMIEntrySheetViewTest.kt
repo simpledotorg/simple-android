@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -107,6 +109,41 @@ class BMIEntrySheetViewTest {
     focusRequest = BMIEntryField.WEIGHT
 
     composeRule.onNodeWithTag(BMI_ENTRY_WEIGHT_TEST_TAG).assertIsFocused()
+  }
+
+  @Test
+  fun theHeightFieldShouldBeFocusedWhenTheSheetOpens() {
+    setContent()
+
+    composeRule.onNodeWithTag(BMI_ENTRY_HEIGHT_TEST_TAG).assertIsFocused()
+  }
+
+  @Test
+  fun theFocusedWeightFieldShouldStayFocusedAfterRecreation() {
+    val restorationTester = StateRestorationTester(composeRule)
+    restorationTester.setContent {
+      SimpleTheme {
+        BMIEntrySheetView(
+            height = TextFieldValue(""),
+            weight = TextFieldValue(""),
+            bmi = null,
+            focusRequest = null,
+            onFocusRequestHandled = {},
+            onHeightChange = {},
+            onWeightChange = {},
+            onWeightBackspace = {},
+            onSaveClick = {},
+            onBackClick = {},
+            onHardwareBackPress = {}
+        )
+      }
+    }
+    composeRule.onNodeWithTag(BMI_ENTRY_WEIGHT_TEST_TAG).performClick()
+
+    restorationTester.emulateSavedInstanceStateRestore()
+
+    composeRule.onNodeWithTag(BMI_ENTRY_WEIGHT_TEST_TAG).assertIsFocused()
+    composeRule.onNodeWithTag(BMI_ENTRY_HEIGHT_TEST_TAG).assertIsNotFocused()
   }
 
   private fun setContent(

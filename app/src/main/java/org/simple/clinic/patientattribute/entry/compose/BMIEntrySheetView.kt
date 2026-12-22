@@ -14,11 +14,16 @@ import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -67,9 +72,13 @@ fun BMIEntrySheetView(
   val heightFocusRequester = remember { FocusRequester() }
   val weightFocusRequester = remember { FocusRequester() }
   val keyboardController = LocalSoftwareKeyboardController.current
+  var focusedField by rememberSaveable { mutableStateOf(BMIEntryField.HEIGHT) }
 
   LaunchedEffect(Unit) {
-    heightFocusRequester.requestFocus()
+    when (focusedField) {
+      BMIEntryField.HEIGHT -> heightFocusRequester.requestFocus()
+      BMIEntryField.WEIGHT -> weightFocusRequester.requestFocus()
+    }
     keyboardController?.show()
   }
 
@@ -116,6 +125,9 @@ fun BMIEntrySheetView(
       LabelledMeasurementTextField(
           modifier = Modifier.alignByBaseline(),
           fieldModifier = Modifier
+              .onFocusChanged { state ->
+                if (state.isFocused) focusedField = BMIEntryField.HEIGHT
+              }
               .focusRequester(heightFocusRequester)
               .testTag(BMI_ENTRY_HEIGHT_TEST_TAG),
           value = height,
@@ -129,6 +141,9 @@ fun BMIEntrySheetView(
       LabelledMeasurementTextField(
           modifier = Modifier.alignByBaseline(),
           fieldModifier = Modifier
+              .onFocusChanged { state ->
+                if (state.isFocused) focusedField = BMIEntryField.WEIGHT
+              }
               .onPreviewKeyEvent { event ->
                 if (event.type == KeyEventType.KeyDown && event.key == Key.Backspace && weight.text.isEmpty()) {
                   onWeightBackspace()

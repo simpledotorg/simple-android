@@ -13,9 +13,9 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.facility.alertchange.compose.ALERT_FACILITY_CHANGE_CHANGE_TEST_TAG
 import org.simple.clinic.facility.alertchange.compose.ALERT_FACILITY_CHANGE_YES_TEST_TAG
-import org.simple.clinic.facility.alertchange.compose.AlertFacilityChangeSheetContent
+import org.simple.clinic.facility.alertchange.compose.AlertFacilityChangeSheetView
 
-class AlertFacilityChangeSheetContentTest {
+class AlertFacilityChangeSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -55,7 +55,7 @@ class AlertFacilityChangeSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        AlertFacilityChangeSheetContent(
+        AlertFacilityChangeSheetView(
             facilityName = facilityName,
             onChangeClick = onChangeClick,
             onYesClick = onYesClick

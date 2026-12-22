@@ -14,9 +14,9 @@ import org.simple.clinic.summary.linkId.compose.LINK_ID_ADD_PROGRESS_TEST_TAG
 import org.simple.clinic.summary.linkId.compose.LINK_ID_ADD_TEST_TAG
 import org.simple.clinic.summary.linkId.compose.LINK_ID_CANCEL_TEST_TAG
 import org.simple.clinic.summary.linkId.compose.LINK_ID_PATIENT_NAME_TEST_TAG
-import org.simple.clinic.summary.linkId.compose.LinkIdWithPatientSheetContent
+import org.simple.clinic.summary.linkId.compose.LinkIdWithPatientSheetView
 
-class LinkIdWithPatientSheetContentTest {
+class LinkIdWithPatientSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -67,7 +67,7 @@ class LinkIdWithPatientSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        LinkIdWithPatientSheetContent(
+        LinkIdWithPatientSheetView(
             patientName = patientName,
             isAddInProgress = isAddInProgress,
             onCancelClick = onCancelClick,

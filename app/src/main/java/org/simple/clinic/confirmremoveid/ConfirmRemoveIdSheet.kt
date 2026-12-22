@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.common.ui.theme.SimpleTheme
-import org.simple.clinic.confirmremoveid.compose.ConfirmRemoveIdSheetContent
+import org.simple.clinic.confirmremoveid.compose.ConfirmRemoveIdSheetView
 import org.simple.clinic.databinding.SheetConfirmRemoveIdBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -47,7 +47,7 @@ class ConfirmRemoveIdSheet : BaseBottomSheet<
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          ConfirmRemoveIdSheetContent(
+          ConfirmRemoveIdSheetView(
               onBackClick = { router.pop() },
               onRemoveClick = { router.popWithResult(Succeeded(RemoveIdConfirmed)) }
           )

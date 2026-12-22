@@ -12,9 +12,9 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.scanid.scannedqrcode.compose.SCANNED_QR_CODE_ADD_TO_EXISTING_PATIENT_TEST_TAG
 import org.simple.clinic.scanid.scannedqrcode.compose.SCANNED_QR_CODE_IDENTIFIER_TEST_TAG
 import org.simple.clinic.scanid.scannedqrcode.compose.SCANNED_QR_CODE_REGISTER_NEW_PATIENT_TEST_TAG
-import org.simple.clinic.scanid.scannedqrcode.compose.ScannedQrCodeSheetContent
+import org.simple.clinic.scanid.scannedqrcode.compose.ScannedQrCodeSheetView
 
-class ScannedQrCodeSheetContentTest {
+class ScannedQrCodeSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -53,7 +53,7 @@ class ScannedQrCodeSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        ScannedQrCodeSheetContent(
+        ScannedQrCodeSheetView(
             identifierText = identifierText,
             onRegisterNewPatientClick = onRegisterNewPatientClick,
             onAddToExistingPatientClick = onAddToExistingPatientClick

@@ -15,7 +15,7 @@ const val CONFIRM_REMOVE_ID_BACK_TEST_TAG = "CONFIRM_REMOVE_ID_BACK"
 const val CONFIRM_REMOVE_ID_REMOVE_TEST_TAG = "CONFIRM_REMOVE_ID_REMOVE"
 
 @Composable
-fun ConfirmRemoveIdSheetContent(
+fun ConfirmRemoveIdSheetView(
     onBackClick: () -> Unit,
     onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -41,10 +41,10 @@ fun ConfirmRemoveIdSheetContent(
 
 @Preview
 @Composable
-private fun ConfirmRemoveIdSheetContentPreview() {
+private fun ConfirmRemoveIdSheetViewPreview() {
   SimpleTheme {
     Surface {
-      ConfirmRemoveIdSheetContent(
+      ConfirmRemoveIdSheetView(
           onBackClick = {},
           onRemoveClick = {}
       )
@@ -54,10 +54,10 @@ private fun ConfirmRemoveIdSheetContentPreview() {
 
 @Preview
 @Composable
-private fun ConfirmRemoveIdSheetContentLongTextPreview() {
+private fun ConfirmRemoveIdSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      ConfirmRemoveIdSheetContent(
+      ConfirmRemoveIdSheetView(
           onBackClick = {},
           onRemoveClick = {},
           title = "Are you sure you want to remove this identifier from the patient record?",

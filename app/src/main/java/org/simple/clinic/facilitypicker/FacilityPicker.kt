@@ -10,7 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import org.simple.clinic.facility.Facility
-import org.simple.clinic.facilitypicker.compose.FacilityPickerContent
+import org.simple.clinic.facilitypicker.compose.FacilityPickerView
 
 @Composable
 fun FacilityPicker(
@@ -36,7 +36,7 @@ fun FacilityPicker(
     }
   }
 
-  FacilityPickerContent(
+  FacilityPickerView(
       modifier = modifier,
       searchQuery = loop.searchQuery,
       showProgress = loop.showProgress,

@@ -58,7 +58,7 @@ const val FACILITY_PICKER_PROGRESS_TEST_TAG = "FACILITY_PICKER_PROGRESS"
 const val FACILITY_PICKER_LIST_TEST_TAG = "FACILITY_PICKER_LIST"
 
 @Composable
-fun FacilityPickerContent(
+fun FacilityPickerView(
     searchQuery: String,
     showProgress: Boolean,
     facilityItems: List<FacilityListItem>,
@@ -293,9 +293,9 @@ private fun previewFacility(
 
 @Preview
 @Composable
-private fun FacilityPickerContentPreview() {
+private fun FacilityPickerViewPreview() {
   SimpleTheme {
-    FacilityPickerContent(
+    FacilityPickerView(
         searchQuery = "PHC",
         showProgress = false,
         facilityItems = listOf(
@@ -321,9 +321,9 @@ private fun FacilityPickerContentPreview() {
 
 @Preview
 @Composable
-private fun FacilityPickerContentLoadingPreview() {
+private fun FacilityPickerViewLoadingPreview() {
   SimpleTheme {
-    FacilityPickerContent(
+    FacilityPickerView(
         searchQuery = "",
         showProgress = true,
         facilityItems = emptyList(),
@@ -336,9 +336,9 @@ private fun FacilityPickerContentLoadingPreview() {
 
 @Preview
 @Composable
-private fun FacilityPickerContentLongTextPreview() {
+private fun FacilityPickerViewLongTextPreview() {
   SimpleTheme {
-    FacilityPickerContent(
+    FacilityPickerView(
         searchQuery = "",
         showProgress = false,
         facilityItems = listOf(

@@ -15,7 +15,7 @@ const val ALERT_FACILITY_CHANGE_CHANGE_TEST_TAG = "ALERT_FACILITY_CHANGE_CHANGE"
 const val ALERT_FACILITY_CHANGE_YES_TEST_TAG = "ALERT_FACILITY_CHANGE_YES"
 
 @Composable
-fun AlertFacilityChangeSheetContent(
+fun AlertFacilityChangeSheetView(
     facilityName: String,
     onChangeClick: () -> Unit,
     onYesClick: () -> Unit,
@@ -40,10 +40,10 @@ fun AlertFacilityChangeSheetContent(
 
 @Preview
 @Composable
-private fun AlertFacilityChangeSheetContentPreview() {
+private fun AlertFacilityChangeSheetViewPreview() {
   SimpleTheme {
     Surface {
-      AlertFacilityChangeSheetContent(
+      AlertFacilityChangeSheetView(
           facilityName = "PHC Obvious",
           onChangeClick = {},
           onYesClick = {}
@@ -54,10 +54,10 @@ private fun AlertFacilityChangeSheetContentPreview() {
 
 @Preview
 @Composable
-private fun AlertFacilityChangeSheetContentLongTextPreview() {
+private fun AlertFacilityChangeSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      AlertFacilityChangeSheetContent(
+      AlertFacilityChangeSheetView(
           facilityName = "Community Health Centre Kalyan Sukha Dhanaula Barnala District Hospital Annexe",
           onChangeClick = {},
           onYesClick = {}

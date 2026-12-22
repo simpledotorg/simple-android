@@ -13,9 +13,9 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.facility.change.confirm.compose.CONFIRM_FACILITY_CHANGE_CANCEL_TEST_TAG
 import org.simple.clinic.facility.change.confirm.compose.CONFIRM_FACILITY_CHANGE_YES_TEST_TAG
-import org.simple.clinic.facility.change.confirm.compose.ConfirmFacilityChangeSheetContent
+import org.simple.clinic.facility.change.confirm.compose.ConfirmFacilityChangeSheetView
 
-class ConfirmFacilityChangeSheetContentTest {
+class ConfirmFacilityChangeSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -55,7 +55,7 @@ class ConfirmFacilityChangeSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        ConfirmFacilityChangeSheetContent(
+        ConfirmFacilityChangeSheetView(
             facilityName = facilityName,
             onCancelClick = onCancelClick,
             onYesClick = onYesClick

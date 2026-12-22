@@ -24,7 +24,7 @@ const val SCANNED_QR_CODE_REGISTER_NEW_PATIENT_TEST_TAG = "SCANNED_QR_CODE_REGIS
 const val SCANNED_QR_CODE_ADD_TO_EXISTING_PATIENT_TEST_TAG = "SCANNED_QR_CODE_ADD_TO_EXISTING_PATIENT"
 
 @Composable
-fun ScannedQrCodeSheetContent(
+fun ScannedQrCodeSheetView(
     identifierText: String,
     onRegisterNewPatientClick: () -> Unit,
     onAddToExistingPatientClick: () -> Unit,
@@ -84,10 +84,10 @@ fun ScannedQrCodeSheetContent(
 
 @Preview
 @Composable
-private fun ScannedQrCodeSheetContentPreview() {
+private fun ScannedQrCodeSheetViewPreview() {
   SimpleTheme {
     Surface {
-      ScannedQrCodeSheetContent(
+      ScannedQrCodeSheetView(
           identifierText = stringResource(R.string.sheet_bp_passport_number, "123 4567"),
           onRegisterNewPatientClick = {},
           onAddToExistingPatientClick = {}
@@ -98,10 +98,10 @@ private fun ScannedQrCodeSheetContentPreview() {
 
 @Preview
 @Composable
-private fun ScannedQrCodeSheetContentLongTextPreview() {
+private fun ScannedQrCodeSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      ScannedQrCodeSheetContent(
+      ScannedQrCodeSheetView(
           identifierText = "Bangladesh national shared health record identifier 1234 5678 9012 3456 7890",
           onRegisterNewPatientClick = {},
           onAddToExistingPatientClick = {}

@@ -24,7 +24,7 @@ import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.patient.PatientUuid
 import org.simple.clinic.patient.businessid.Identifier
 import org.simple.clinic.summary.linkId.LinkIdWithPatientSheet.LinkIdWithPatientSheetKey
-import org.simple.clinic.summary.linkId.compose.LinkIdWithPatientSheetContent
+import org.simple.clinic.summary.linkId.compose.LinkIdWithPatientSheetView
 import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
@@ -85,7 +85,7 @@ class LinkIdWithPatientSheet : BaseBottomSheet<
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          LinkIdWithPatientSheetContent(
+          LinkIdWithPatientSheetView(
               patientName = patientName,
               isAddInProgress = isAddInProgress,
               onCancelClick = { composeUiEvents.onNext(LinkIdWithPatientCancelClicked) },

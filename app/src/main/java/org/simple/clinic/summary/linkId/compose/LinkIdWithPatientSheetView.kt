@@ -24,7 +24,7 @@ const val LINK_ID_ADD_TEST_TAG = "LINK_ID_ADD"
 const val LINK_ID_ADD_PROGRESS_TEST_TAG = "LINK_ID_ADD_PROGRESS"
 
 @Composable
-fun LinkIdWithPatientSheetContent(
+fun LinkIdWithPatientSheetView(
     patientName: String?,
     isAddInProgress: Boolean,
     onCancelClick: () -> Unit,
@@ -101,10 +101,10 @@ fun LinkIdWithPatientSheetContent(
 
 @Preview
 @Composable
-private fun LinkIdWithPatientSheetContentPreview() {
+private fun LinkIdWithPatientSheetViewPreview() {
   SimpleTheme {
     Surface {
-      LinkIdWithPatientSheetContent(
+      LinkIdWithPatientSheetView(
           patientName = "Anish Acharya",
           isAddInProgress = false,
           onCancelClick = {},
@@ -116,10 +116,10 @@ private fun LinkIdWithPatientSheetContentPreview() {
 
 @Preview
 @Composable
-private fun LinkIdWithPatientSheetContentInProgressPreview() {
+private fun LinkIdWithPatientSheetViewInProgressPreview() {
   SimpleTheme {
     Surface {
-      LinkIdWithPatientSheetContent(
+      LinkIdWithPatientSheetView(
           patientName = "Anish Acharya",
           isAddInProgress = true,
           onCancelClick = {},
@@ -131,10 +131,10 @@ private fun LinkIdWithPatientSheetContentInProgressPreview() {
 
 @Preview
 @Composable
-private fun LinkIdWithPatientSheetContentLongTextPreview() {
+private fun LinkIdWithPatientSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      LinkIdWithPatientSheetContent(
+      LinkIdWithPatientSheetView(
           patientName = "Venkata Narasimha Raju Vari Peta Lakshmi Ananthapadmanabhan",
           isAddInProgress = false,
           onCancelClick = {},

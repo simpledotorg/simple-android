@@ -24,7 +24,7 @@ const val REASSIGN_PATIENT_NOT_NOW_TEST_TAG = "REASSIGN_PATIENT_NOT_NOW"
 const val REASSIGN_PATIENT_CHANGE_TEST_TAG = "REASSIGN_PATIENT_CHANGE"
 
 @Composable
-fun ReassignPatientSheetContent(
+fun ReassignPatientSheetView(
     assignedFacilityName: String,
     onNotNowClick: () -> Unit,
     onChangeClick: () -> Unit,
@@ -117,10 +117,10 @@ fun ReassignPatientSheetContent(
 
 @Preview
 @Composable
-private fun ReassignPatientSheetContentPreview() {
+private fun ReassignPatientSheetViewPreview() {
   SimpleTheme {
     Surface {
-      ReassignPatientSheetContent(
+      ReassignPatientSheetView(
           assignedFacilityName = "UHC Bandaragama",
           onNotNowClick = {},
           onChangeClick = {}
@@ -131,10 +131,10 @@ private fun ReassignPatientSheetContentPreview() {
 
 @Preview
 @Composable
-private fun ReassignPatientSheetContentLongTextPreview() {
+private fun ReassignPatientSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      ReassignPatientSheetContent(
+      ReassignPatientSheetView(
           assignedFacilityName = "Community Health Centre Kalyan Sukha Dhanaula Barnala District Hospital Annexe",
           onNotNowClick = {},
           onChangeClick = {}

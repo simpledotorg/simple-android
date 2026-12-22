@@ -35,7 +35,7 @@ import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.newentry.ButtonState
 import org.simple.clinic.overdue.AppointmentConfig
 import org.simple.clinic.overdue.TimeToAppointment
-import org.simple.clinic.scheduleappointment.compose.ScheduleAppointmentSheetContent
+import org.simple.clinic.scheduleappointment.compose.ScheduleAppointmentSheetView
 import org.simple.clinic.scheduleappointment.facilityselection.FacilitySelectionScreen
 import org.simple.clinic.summary.AppointmentSheetOpenedFrom
 import org.simple.clinic.summary.teleconsultation.status.TeleconsultStatusSheet
@@ -163,7 +163,7 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          ScheduleAppointmentSheetContent(
+          ScheduleAppointmentSheetView(
               timeToAppointment = timeToAppointment,
               appointmentDate = appointmentDate,
               facilityName = facilityName,

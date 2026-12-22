@@ -22,14 +22,14 @@ import org.simple.clinic.contactpatient.compose.CALL_PATIENT_REMOVE_FROM_OVERDUE
 import org.simple.clinic.contactpatient.compose.CALL_PATIENT_SECURE_CALL_TEST_TAG
 import org.simple.clinic.contactpatient.compose.CONTACT_PATIENT_PROGRESS_TEST_TAG
 import org.simple.clinic.contactpatient.compose.CallPatientViewState
-import org.simple.clinic.contactpatient.compose.ContactPatientSheetContent
+import org.simple.clinic.contactpatient.compose.ContactPatientSheetView
 import org.simple.clinic.contactpatient.compose.SET_APPOINTMENT_REMINDER_CHANGE_TEST_TAG
 import org.simple.clinic.contactpatient.compose.SET_APPOINTMENT_REMINDER_DONE_TEST_TAG
 import org.simple.clinic.contactpatient.compose.SET_APPOINTMENT_REMINDER_NEXT_DATE_TEST_TAG
 import org.simple.clinic.contactpatient.compose.SET_APPOINTMENT_REMINDER_PREVIOUS_DATE_TEST_TAG
 import org.simple.clinic.contactpatient.compose.SetAppointmentReminderViewState
 
-class ContactPatientSheetContentTest {
+class ContactPatientSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -159,7 +159,7 @@ class ContactPatientSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        ContactPatientSheetContent(
+        ContactPatientSheetView(
             uiMode = uiMode,
             showProgress = showProgress,
             callPatientViewState = callPatientViewState,

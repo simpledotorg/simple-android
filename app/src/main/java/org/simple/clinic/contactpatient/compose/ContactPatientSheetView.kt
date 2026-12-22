@@ -27,7 +27,7 @@ const val CONTACT_PATIENT_PROGRESS_TEST_TAG = "CONTACT_PATIENT_PROGRESS"
 private const val SHARED_AXIS_DURATION_MILLIS = 150
 
 @Composable
-fun ContactPatientSheetContent(
+fun ContactPatientSheetView(
     uiMode: UiMode?,
     showProgress: Boolean,
     callPatientViewState: CallPatientViewState,
@@ -91,10 +91,10 @@ fun ContactPatientSheetContent(
 
 @Preview
 @Composable
-private fun ContactPatientSheetContentLoadingPreview() {
+private fun ContactPatientSheetViewLoadingPreview() {
   SimpleTheme {
     Surface {
-      ContactPatientSheetContent(
+      ContactPatientSheetView(
           uiMode = null,
           showProgress = true,
           callPatientViewState = CallPatientViewState(),
@@ -115,10 +115,10 @@ private fun ContactPatientSheetContentLoadingPreview() {
 
 @Preview
 @Composable
-private fun ContactPatientSheetContentCallPatientPreview() {
+private fun ContactPatientSheetViewCallPatientPreview() {
   SimpleTheme {
     Surface {
-      ContactPatientSheetContent(
+      ContactPatientSheetView(
           uiMode = UiMode.CallPatient,
           showProgress = false,
           callPatientViewState = CallPatientViewState(
@@ -147,10 +147,10 @@ private fun ContactPatientSheetContentCallPatientPreview() {
 
 @Preview
 @Composable
-private fun ContactPatientSheetContentLongTextPreview() {
+private fun ContactPatientSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      ContactPatientSheetContent(
+      ContactPatientSheetView(
           uiMode = UiMode.CallPatient,
           showProgress = false,
           callPatientViewState = CallPatientViewState(

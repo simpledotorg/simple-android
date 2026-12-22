@@ -12,9 +12,9 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.reassignpatient.compose.REASSIGN_PATIENT_CHANGE_TEST_TAG
 import org.simple.clinic.reassignpatient.compose.REASSIGN_PATIENT_FACILITY_NAME_TEST_TAG
 import org.simple.clinic.reassignpatient.compose.REASSIGN_PATIENT_NOT_NOW_TEST_TAG
-import org.simple.clinic.reassignpatient.compose.ReassignPatientSheetContent
+import org.simple.clinic.reassignpatient.compose.ReassignPatientSheetView
 
-class ReassignPatientSheetContentTest {
+class ReassignPatientSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -53,7 +53,7 @@ class ReassignPatientSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        ReassignPatientSheetContent(
+        ReassignPatientSheetView(
             assignedFacilityName = assignedFacilityName,
             onNotNowClick = onNotNowClick,
             onChangeClick = onChangeClick

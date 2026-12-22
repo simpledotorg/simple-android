@@ -23,7 +23,7 @@ import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
-import org.simple.clinic.reassignpatient.compose.ReassignPatientSheetContent
+import org.simple.clinic.reassignpatient.compose.ReassignPatientSheetView
 import org.simple.clinic.scheduleappointment.facilityselection.FacilitySelectionScreen
 import org.simple.clinic.util.setFragmentResultListener
 import java.util.UUID
@@ -106,7 +106,7 @@ class ReassignPatientSheet : BaseBottomSheet<
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          ReassignPatientSheetContent(
+          ReassignPatientSheetView(
               assignedFacilityName = assignedFacilityName,
               onNotNowClick = { composeUiEvents.onNext(NotNowClicked) },
               onChangeClick = { composeUiEvents.onNext(ChangeClicked) }

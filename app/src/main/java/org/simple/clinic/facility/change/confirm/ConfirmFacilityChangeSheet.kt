@@ -17,7 +17,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetConfirmFacilityChangeBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.facility.Facility
-import org.simple.clinic.facility.change.confirm.compose.ConfirmFacilityChangeSheetContent
+import org.simple.clinic.facility.change.confirm.compose.ConfirmFacilityChangeSheetView
 import org.simple.clinic.feature.Features
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
@@ -95,7 +95,7 @@ class ConfirmFacilityChangeSheet :
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          ConfirmFacilityChangeSheetContent(
+          ConfirmFacilityChangeSheetView(
               facilityName = selectedFacility.name,
               onCancelClick = ::closeSheetAfterCancel,
               onYesClick = { yesButtonClicks.onNext(Unit) }

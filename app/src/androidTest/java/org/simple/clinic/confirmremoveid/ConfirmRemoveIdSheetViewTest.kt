@@ -10,9 +10,9 @@ import org.junit.Test
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.confirmremoveid.compose.CONFIRM_REMOVE_ID_BACK_TEST_TAG
 import org.simple.clinic.confirmremoveid.compose.CONFIRM_REMOVE_ID_REMOVE_TEST_TAG
-import org.simple.clinic.confirmremoveid.compose.ConfirmRemoveIdSheetContent
+import org.simple.clinic.confirmremoveid.compose.ConfirmRemoveIdSheetView
 
-class ConfirmRemoveIdSheetContentTest {
+class ConfirmRemoveIdSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -47,7 +47,7 @@ class ConfirmRemoveIdSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        ConfirmRemoveIdSheetContent(
+        ConfirmRemoveIdSheetView(
             onBackClick = onBackClick,
             onRemoveClick = onRemoveClick
         )

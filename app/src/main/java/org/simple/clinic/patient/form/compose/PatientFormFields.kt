@@ -57,12 +57,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.patient.Gender
 import kotlin.math.roundToInt
 import org.simple.clinic.common.ui.components.TextButton
-import org.simple.clinic.common.ui.components.ButtonFrame
 
 const val PATIENT_FORM_FULL_NAME_TEST_TAG = "PATIENT_FORM_FULL_NAME"
 const val PATIENT_FORM_PHONE_NUMBER_TEST_TAG = "PATIENT_FORM_PHONE_NUMBER"
@@ -504,28 +502,6 @@ fun PatientFormIdentifierButton(
   }
 }
 
-@Composable
-fun PatientFormSaveButtonFrame(
-    text: String,
-    isSaving: Boolean,
-    onSaveClick: () -> Unit,
-    buttonTestTag: String,
-    progressTestTag: String,
-) {
-  ButtonFrame {
-    ProgressFilledButton(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(buttonTestTag),
-        progressModifier = Modifier.testTag(progressTestTag),
-        isInProgress = isSaving,
-        onClick = onSaveClick
-    ) {
-      Text(text = text.uppercase())
-    }
-  }
-}
-
 @Preview
 @Composable
 private fun GenderRadioGroupPreview() {
@@ -538,20 +514,6 @@ private fun GenderRadioGroupPreview() {
         ),
         selectedGender = Gender.Male,
         onGenderChange = {}
-    )
-  }
-}
-
-@Preview
-@Composable
-private fun PatientFormSaveButtonFramePreview() {
-  SimpleTheme {
-    PatientFormSaveButtonFrame(
-        text = stringResource(R.string.patientedit_save_patient),
-        isSaving = false,
-        onSaveClick = {},
-        buttonTestTag = "",
-        progressTestTag = ""
     )
   }
 }

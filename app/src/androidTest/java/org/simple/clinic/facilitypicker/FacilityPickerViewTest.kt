@@ -27,10 +27,10 @@ import org.simple.clinic.facility.change.FacilityListItem.Header
 import org.simple.clinic.facilitypicker.compose.FACILITY_PICKER_BACK_TEST_TAG
 import org.simple.clinic.facilitypicker.compose.FACILITY_PICKER_PROGRESS_TEST_TAG
 import org.simple.clinic.facilitypicker.compose.FACILITY_PICKER_SEARCH_TEST_TAG
-import org.simple.clinic.facilitypicker.compose.FacilityPickerContent
+import org.simple.clinic.facilitypicker.compose.FacilityPickerView
 import java.util.UUID
 
-class FacilityPickerContentTest {
+class FacilityPickerViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -144,7 +144,7 @@ class FacilityPickerContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        FacilityPickerContent(
+        FacilityPickerView(
             searchQuery = searchQuery(),
             showProgress = showProgress,
             facilityItems = facilityItems,

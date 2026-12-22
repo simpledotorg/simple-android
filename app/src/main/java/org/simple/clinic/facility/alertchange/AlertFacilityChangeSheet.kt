@@ -24,7 +24,7 @@ import org.simple.clinic.di.injector
 import org.simple.clinic.facility.alertchange.AlertFacilityChangeEvent.FacilityChanged
 import org.simple.clinic.facility.alertchange.AlertFacilityChangeEvent.YesButtonClicked
 import org.simple.clinic.facility.alertchange.Continuation.ContinueToActivity
-import org.simple.clinic.facility.alertchange.compose.AlertFacilityChangeSheetContent
+import org.simple.clinic.facility.alertchange.compose.AlertFacilityChangeSheetView
 import org.simple.clinic.facility.change.FacilityChangeScreen
 import org.simple.clinic.feature.Features
 import org.simple.clinic.navigation.v2.Router
@@ -121,7 +121,7 @@ class AlertFacilityChangeSheet : BaseBottomSheet<
       setContent {
         SimpleTheme {
           if (showAlert) {
-            AlertFacilityChangeSheetContent(
+            AlertFacilityChangeSheetView(
                 facilityName = currentFacilityName,
                 onChangeClick = ::openFacilityChangeScreen,
                 onYesClick = { yesButtonClicks.onNext(Unit) }

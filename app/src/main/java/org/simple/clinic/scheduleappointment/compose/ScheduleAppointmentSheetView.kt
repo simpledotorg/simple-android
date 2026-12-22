@@ -39,7 +39,7 @@ const val SCHEDULE_APPOINTMENT_NEXT_TEST_TAG = "SCHEDULE_APPOINTMENT_NEXT"
 const val SCHEDULE_APPOINTMENT_NEXT_PROGRESS_TEST_TAG = "SCHEDULE_APPOINTMENT_NEXT_PROGRESS"
 
 @Composable
-fun ScheduleAppointmentSheetContent(
+fun ScheduleAppointmentSheetView(
     timeToAppointment: String,
     appointmentDate: String,
     facilityName: String,
@@ -214,10 +214,10 @@ fun ScheduleAppointmentSheetContent(
 
 @Preview
 @Composable
-private fun ScheduleAppointmentSheetContentPreview() {
+private fun ScheduleAppointmentSheetViewPreview() {
   SimpleTheme {
     Surface {
-      ScheduleAppointmentSheetContent(
+      ScheduleAppointmentSheetView(
           timeToAppointment = "4 weeks",
           appointmentDate = "11-Jan-2027",
           facilityName = "PHC Bhatinda",
@@ -241,10 +241,10 @@ private fun ScheduleAppointmentSheetContentPreview() {
 
 @Preview
 @Composable
-private fun ScheduleAppointmentSheetContentNextPreview() {
+private fun ScheduleAppointmentSheetViewNextPreview() {
   SimpleTheme {
     Surface {
-      ScheduleAppointmentSheetContent(
+      ScheduleAppointmentSheetView(
           timeToAppointment = "1 day",
           appointmentDate = "15-Dec-2026",
           facilityName = "PHC Bhatinda",
@@ -268,10 +268,10 @@ private fun ScheduleAppointmentSheetContentNextPreview() {
 
 @Preview
 @Composable
-private fun ScheduleAppointmentSheetContentLongTextPreview() {
+private fun ScheduleAppointmentSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      ScheduleAppointmentSheetContent(
+      ScheduleAppointmentSheetView(
           timeToAppointment = "12 months and a few more days",
           appointmentDate = "14-December-2027",
           facilityName = "Community Health Centre Kalyan Sukha Dhanaula Barnala District Hospital Annexe",

@@ -23,9 +23,9 @@ import org.simple.clinic.scheduleappointment.compose.SCHEDULE_APPOINTMENT_INCREM
 import org.simple.clinic.scheduleappointment.compose.SCHEDULE_APPOINTMENT_NEXT_TEST_TAG
 import org.simple.clinic.scheduleappointment.compose.SCHEDULE_APPOINTMENT_NOT_NOW_TEST_TAG
 import org.simple.clinic.scheduleappointment.compose.SCHEDULE_APPOINTMENT_TIME_TO_APPOINTMENT_TEST_TAG
-import org.simple.clinic.scheduleappointment.compose.ScheduleAppointmentSheetContent
+import org.simple.clinic.scheduleappointment.compose.ScheduleAppointmentSheetView
 
-class ScheduleAppointmentSheetContentTest {
+class ScheduleAppointmentSheetViewTest {
 
   @get:Rule
   val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -144,7 +144,7 @@ class ScheduleAppointmentSheetContentTest {
   ) {
     composeRule.setContent {
       SimpleTheme {
-        ScheduleAppointmentSheetContent(
+        ScheduleAppointmentSheetView(
             timeToAppointment = timeToAppointment,
             appointmentDate = appointmentDate,
             facilityName = facilityName,

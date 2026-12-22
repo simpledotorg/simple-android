@@ -25,7 +25,7 @@ import org.simple.clinic.activity.permissions.RuntimePermissions
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.compose.CallPatientViewState
 import org.simple.clinic.contactpatient.compose.CallResultOutcomeType
-import org.simple.clinic.contactpatient.compose.ContactPatientSheetContent
+import org.simple.clinic.contactpatient.compose.ContactPatientSheetView
 import org.simple.clinic.contactpatient.compose.SetAppointmentReminderViewState
 import org.simple.clinic.databinding.SheetContactPatientBinding
 import org.simple.clinic.datepicker.DatePickerKeyFactory
@@ -189,7 +189,7 @@ class ContactPatientBottomSheet : BaseBottomSheet<
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          ContactPatientSheetContent(
+          ContactPatientSheetView(
               uiMode = uiMode,
               showProgress = showProgress,
               callPatientViewState = callPatientViewState,

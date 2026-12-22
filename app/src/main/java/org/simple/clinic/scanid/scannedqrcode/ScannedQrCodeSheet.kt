@@ -24,7 +24,7 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.patient.businessid.Identifier
-import org.simple.clinic.scanid.scannedqrcode.compose.ScannedQrCodeSheetContent
+import org.simple.clinic.scanid.scannedqrcode.compose.ScannedQrCodeSheetView
 import javax.inject.Inject
 
 class ScannedQrCodeSheet : BaseBottomSheet<
@@ -94,7 +94,7 @@ class ScannedQrCodeSheet : BaseBottomSheet<
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
         SimpleTheme {
-          ScannedQrCodeSheetContent(
+          ScannedQrCodeSheetView(
               identifierText = identifierText,
               onRegisterNewPatientClick = { composeUiEvents.onNext(RegisterNewPatientClicked) },
               onAddToExistingPatientClick = { composeUiEvents.onNext(AddToExistingPatientClicked) }

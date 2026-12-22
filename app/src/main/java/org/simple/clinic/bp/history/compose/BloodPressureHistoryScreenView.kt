@@ -1,15 +1,10 @@
 package org.simple.clinic.bp.history.compose
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
@@ -18,13 +13,11 @@ import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,7 +39,6 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.patient.SyncStatus
 import java.time.Instant
 import java.util.UUID
-import org.simple.clinic.common.ui.components.ErrorText
 
 const val BP_HISTORY_BACK_TEST_TAG = "BP_HISTORY_BACK"
 const val BP_HISTORY_LIST_TEST_TAG = "BP_HISTORY_LIST"
@@ -155,77 +147,6 @@ private fun NewBpButtonItem(onClick: () -> Unit) {
     ) {
       Text(text = stringResource(R.string.bloodpressurehistory_add_bp_button).uppercase())
     }
-  }
-}
-
-@Composable
-private fun BloodPressureHistoryItemRow(
-    item: BloodPressureHistoryItem,
-    onClick: () -> Unit,
-) {
-  val reading = item.measurement.reading
-
-  Row(
-      modifier = Modifier
-          .fillMaxWidth()
-          .then(if (item.isBpEditable) Modifier.clickable(onClick = onClick) else Modifier)
-          .padding(
-              horizontal = dimensionResource(R.dimen.spacing_12),
-              vertical = dimensionResource(R.dimen.spacing_8)
-          )
-          .testTag(bpHistoryItemTestTag(item.measurement.uuid)),
-      verticalAlignment = Alignment.CenterVertically
-  ) {
-    Image(
-        modifier = Modifier.size(dimensionResource(R.dimen.spacing_16)),
-        painter = painterResource(if (item.isBpHigh) R.drawable.bp_reading_high else R.drawable.bp_reading_normal),
-        contentDescription = null
-    )
-
-    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_12)))
-
-    Text(
-        text = "${reading.systolic} / ${reading.diastolic}",
-        style = SimpleTheme.typography.material.body1,
-        color = SimpleTheme.colors.material.onSurface
-    )
-
-    if (item.isBpHigh) {
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
-
-      ErrorText(
-          text = stringResource(R.string.bloodpressure_level_high)
-      )
-    }
-
-    if (item.isBpEditable) {
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
-
-      Text(
-          text = stringResource(R.string.patientsummary_edit).uppercase(),
-          style = SimpleTheme.typography.material.button,
-          color = SimpleTheme.colors.material.primary
-      )
-    }
-
-    val dateTime = if (item.bpTime != null) {
-      stringResource(R.string.bloodpressurehistory_bp_time_date, item.bpDate, item.bpTime)
-    } else {
-      item.bpDate
-    }
-    val dateTimeStyle = if (item.bpTime != null) {
-      SimpleTheme.typography.material.caption
-    } else {
-      SimpleTheme.typography.material.body2
-    }
-
-    Text(
-        modifier = Modifier.weight(1f),
-        text = dateTime,
-        style = dateTimeStyle,
-        color = SimpleTheme.colors.onSurface67,
-        textAlign = TextAlign.End
-    )
   }
 }
 

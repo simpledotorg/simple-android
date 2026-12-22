@@ -15,7 +15,7 @@ const val CONFIRM_FACILITY_CHANGE_CANCEL_TEST_TAG = "CONFIRM_FACILITY_CHANGE_CAN
 const val CONFIRM_FACILITY_CHANGE_YES_TEST_TAG = "CONFIRM_FACILITY_CHANGE_YES"
 
 @Composable
-fun ConfirmFacilityChangeSheetContent(
+fun ConfirmFacilityChangeSheetView(
     facilityName: String,
     onCancelClick: () -> Unit,
     onYesClick: () -> Unit,
@@ -40,10 +40,10 @@ fun ConfirmFacilityChangeSheetContent(
 
 @Preview
 @Composable
-private fun ConfirmFacilityChangeSheetContentPreview() {
+private fun ConfirmFacilityChangeSheetViewPreview() {
   SimpleTheme {
     Surface {
-      ConfirmFacilityChangeSheetContent(
+      ConfirmFacilityChangeSheetView(
           facilityName = "PHC Obvious",
           onCancelClick = {},
           onYesClick = {}
@@ -54,10 +54,10 @@ private fun ConfirmFacilityChangeSheetContentPreview() {
 
 @Preview
 @Composable
-private fun ConfirmFacilityChangeSheetContentLongTextPreview() {
+private fun ConfirmFacilityChangeSheetViewLongTextPreview() {
   SimpleTheme {
     Surface {
-      ConfirmFacilityChangeSheetContent(
+      ConfirmFacilityChangeSheetView(
           facilityName = "Community Health Centre Kalyan Sukha Dhanaula Barnala District Hospital Annexe",
           onCancelClick = {},
           onYesClick = {}

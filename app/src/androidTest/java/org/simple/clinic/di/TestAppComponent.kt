@@ -59,6 +59,8 @@ import org.simple.clinic.storage.migrations.Migration57AndroidTest
 import org.simple.clinic.storage.migrations.Migration58AndroidTest
 import org.simple.clinic.storage.migrations.Migration59AndroidTest
 import org.simple.clinic.summary.addphone.MissingPhoneReminderRepositoryAndroidTest
+import org.simple.clinic.summary.assignedfacility.AssignedFacilityCardTest
+import org.simple.clinic.summary.bloodsugar.BloodSugarSummaryCardTest
 import org.simple.clinic.summary.teleconsultation.sync.TeleconsultationFacilityRepositoryAndroidTest
 import org.simple.clinic.summary.teleconsultation.sync.TeleconsultationFacilityWithMedicalOfficersTest
 import org.simple.clinic.sync.AppointmentSyncIntegrationTest
@@ -176,4 +178,6 @@ interface TestAppComponent {
   fun inject(target: ReturnScoreRepositoryAndroidTest)
   fun inject(target: ReturnScoreSyncIntegrationTest)
   fun inject(target: PinEntryCardTest)
+  fun inject(target: AssignedFacilityCardTest)
+  fun inject(target: BloodSugarSummaryCardTest)
 }

@@ -69,6 +69,19 @@ class BloodPressureEntrySheetViewTest {
   }
 
   @Test
+  fun nonAsciiDigitsShouldBeDroppedFromTheReadings() {
+    var systolic by mutableStateOf(TextFieldValue(""))
+    setContent(
+        systolic = { systolic },
+        onSystolicChange = { systolic = it }
+    )
+
+    composeRule.onNodeWithTag(BP_ENTRY_SYSTOLIC_TEST_TAG).performTextInput("1\u09e82\u09e60")
+
+    assertThat(systolic.text).isEqualTo("120")
+  }
+
+  @Test
   fun deletingTheLastDiastolicDigitShouldReportABackspace() {
     var diastolic by mutableStateOf(TextFieldValue("8", selection = TextRange(1)))
     var backspaces = 0

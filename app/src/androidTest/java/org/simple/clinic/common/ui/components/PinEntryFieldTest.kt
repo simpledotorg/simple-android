@@ -8,7 +8,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -61,6 +66,32 @@ class PinEntryFieldTest {
 
     composeRule.onAllNodesWithText(PIN_ENTRY_FIELD_MASK, useUnmergedTree = true).assertCountEquals(0)
     composeRule.onAllNodesWithText("2", useUnmergedTree = true).assertCountEquals(1)
+  }
+
+  @Test
+  fun a_masked_field_should_be_a_password_that_does_not_expose_the_digits() {
+    setContent(length = 4, masked = true)
+
+    composeRule.onNodeWithTag(fieldTag).performTextInput("1234")
+
+    composeRule.onNodeWithTag(fieldTag)
+        .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
+        .assert(
+            SemanticsMatcher("EditableText has no digits") { node ->
+              node.config.getOrNull(SemanticsProperties.EditableText)?.text?.none(Char::isDigit) == true
+            }
+        )
+  }
+
+  @Test
+  fun an_unmasked_field_should_not_be_a_password() {
+    setContent(length = 6, masked = false)
+
+    composeRule.onNodeWithTag(fieldTag).performTextInput("123")
+
+    composeRule.onNodeWithTag(fieldTag)
+        .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Password))
+        .assert(hasText("123", substring = true))
   }
 
   @Test

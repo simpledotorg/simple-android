@@ -27,6 +27,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.common.R
@@ -70,6 +72,7 @@ fun PinEntryField(
       singleLine = true,
       textStyle = textStyle,
       cursorBrush = SolidColor(Color.Transparent),
+      visualTransformation = if (masked) PasswordVisualTransformation() else VisualTransformation.None,
       interactionSource = interactionSource,
       keyboardOptions = KeyboardOptions(
           keyboardType = if (masked) KeyboardType.NumberPassword else KeyboardType.Number,

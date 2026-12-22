@@ -47,4 +47,6 @@
   <dimen name="elevation_bottom_frame">20dp</dimen>
   <dimen name="intro_video_height">208dp</dimen>
   <dimen name="toolbar_title_inset_with_navigation">64dp</dimen>
+  <dimen name="date_stepper_label_start_spacing">9dp</dimen>
+  <dimen name="date_stepper_label_top_spacing">5dp</dimen>
 </resources>

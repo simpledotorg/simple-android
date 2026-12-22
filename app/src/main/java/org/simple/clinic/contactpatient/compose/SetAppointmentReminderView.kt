@@ -1,11 +1,8 @@
 package org.simple.clinic.contactpatient.compose
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -18,12 +15,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.DateStepper
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.DateStepperRow
 
 const val SET_APPOINTMENT_REMINDER_PREVIOUS_DATE_TEST_TAG = "SET_APPOINTMENT_REMINDER_PREVIOUS_DATE"
 const val SET_APPOINTMENT_REMINDER_NEXT_DATE_TEST_TAG = "SET_APPOINTMENT_REMINDER_NEXT_DATE"
@@ -62,50 +58,19 @@ fun SetAppointmentReminderView(
         color = SimpleTheme.colors.material.onSurface
     )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 44.dp, end = 44.dp, top = dimensionResource(R.dimen.spacing_24))
-    ) {
-      DateStepper(
-          modifier = Modifier.testTag(SET_APPOINTMENT_REMINDER_PREVIOUS_DATE_TEST_TAG),
-          painter = painterResource(R.drawable.ic_remove_circle_outline_32dp),
-          enabled = state.previousDateStepperEnabled,
-          onClick = onPreviousDateClick
-      )
-
-      Spacer(modifier = Modifier.width(9.dp))
-
-      Column(
-          modifier = Modifier
-              .weight(1f)
-              .padding(top = 5.dp)
-      ) {
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = state.selectedAppointmentRelativeDate,
-            textAlign = TextAlign.Center,
-            style = SimpleTheme.typography.material.h4,
-            color = SimpleTheme.colors.material.onSurface
-        )
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = state.selectedAppointmentActualDate,
-            textAlign = TextAlign.Center,
-            style = SimpleTheme.typography.material.body1,
-            color = SimpleTheme.colors.onSurface67
-        )
-      }
-
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
-
-      DateStepper(
-          modifier = Modifier.testTag(SET_APPOINTMENT_REMINDER_NEXT_DATE_TEST_TAG),
-          painter = painterResource(R.drawable.ic_add_circle_outline_32dp),
-          enabled = state.nextDateStepperEnabled,
-          onClick = onNextDateClick
-      )
-    }
+    DateStepperRow(
+        modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_24)),
+        label = state.selectedAppointmentRelativeDate,
+        subLabel = state.selectedAppointmentActualDate,
+        decrementPainter = painterResource(R.drawable.ic_remove_circle_outline_32dp),
+        incrementPainter = painterResource(R.drawable.ic_add_circle_outline_32dp),
+        decrementEnabled = state.previousDateStepperEnabled,
+        incrementEnabled = state.nextDateStepperEnabled,
+        onDecrementClick = onPreviousDateClick,
+        onIncrementClick = onNextDateClick,
+        decrementTestTag = SET_APPOINTMENT_REMINDER_PREVIOUS_DATE_TEST_TAG,
+        incrementTestTag = SET_APPOINTMENT_REMINDER_NEXT_DATE_TEST_TAG
+    )
 
     TextButton(
         modifier = Modifier

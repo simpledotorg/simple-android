@@ -18,13 +18,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.DateStepper
 import org.simple.clinic.common.ui.components.OutlinedButton
 import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.DateStepperRow
 
 const val SCHEDULE_APPOINTMENT_DECREMENT_TEST_TAG = "SCHEDULE_APPOINTMENT_DECREMENT"
 const val SCHEDULE_APPOINTMENT_INCREMENT_TEST_TAG = "SCHEDULE_APPOINTMENT_INCREMENT"
@@ -77,37 +76,19 @@ fun ScheduleAppointmentSheetContent(
         color = SimpleTheme.colors.material.onSurface
     )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 44.dp, top = dimensionResource(R.dimen.spacing_24), end = 44.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-      DateStepper(
-          modifier = Modifier.testTag(SCHEDULE_APPOINTMENT_DECREMENT_TEST_TAG),
-          painter = painterResource(R.drawable.ic_remove_circle_outline_32dp),
-          enabled = isDecrementEnabled,
-          onClick = onDecrementClick
-      )
-
-      Text(
-          modifier = Modifier
-              .weight(1f)
-              .padding(horizontal = dimensionResource(R.dimen.spacing_8))
-              .testTag(SCHEDULE_APPOINTMENT_TIME_TO_APPOINTMENT_TEST_TAG),
-          text = timeToAppointment,
-          textAlign = TextAlign.Center,
-          style = SimpleTheme.typography.material.h4,
-          color = SimpleTheme.colors.material.onSurface
-      )
-
-      DateStepper(
-          modifier = Modifier.testTag(SCHEDULE_APPOINTMENT_INCREMENT_TEST_TAG),
-          painter = painterResource(R.drawable.ic_add_circle_outline_32dp),
-          enabled = isIncrementEnabled,
-          onClick = onIncrementClick
-      )
-    }
+    DateStepperRow(
+        modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_24)),
+        label = timeToAppointment,
+        decrementPainter = painterResource(R.drawable.ic_remove_circle_outline_32dp),
+        incrementPainter = painterResource(R.drawable.ic_add_circle_outline_32dp),
+        decrementEnabled = isDecrementEnabled,
+        incrementEnabled = isIncrementEnabled,
+        onDecrementClick = onDecrementClick,
+        onIncrementClick = onIncrementClick,
+        decrementTestTag = SCHEDULE_APPOINTMENT_DECREMENT_TEST_TAG,
+        incrementTestTag = SCHEDULE_APPOINTMENT_INCREMENT_TEST_TAG,
+        labelTestTag = SCHEDULE_APPOINTMENT_TIME_TO_APPOINTMENT_TEST_TAG
+    )
 
     Text(
         modifier = Modifier

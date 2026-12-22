@@ -35,7 +35,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.filterIsInstance
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -51,6 +50,7 @@ import java.time.Instant
 import java.util.UUID
 import org.simple.clinic.common.ui.components.SearchTextField
 import org.simple.clinic.widgets.compose.SearchTopAppBar
+import org.simple.clinic.common.ui.components.SectionHeader
 
 const val FACILITY_PICKER_SEARCH_TEST_TAG = "FACILITY_PICKER_SEARCH"
 const val FACILITY_PICKER_BACK_TEST_TAG = "FACILITY_PICKER_BACK"
@@ -191,22 +191,18 @@ private fun FacilityListHeader(header: Header) {
   val topSpacing = if (header.hasSpacingWithPreviousSection) {
     dimensionResource(R.dimen.registrationfacilities_header_top_spacing_with_previous_section)
   } else {
-    0.dp
+    dimensionResource(R.dimen.spacing_0)
   }
 
-  Text(
-      modifier = Modifier
-          .fillMaxWidth()
-          .padding(top = topSpacing)
-          .padding(
-              start = dimensionResource(R.dimen.spacing_16),
-              top = dimensionResource(R.dimen.spacing_24),
-              end = dimensionResource(R.dimen.spacing_16),
-              bottom = dimensionResource(R.dimen.spacing_8)
-          ),
-      text = text.uppercase(),
-      style = SimpleTheme.typography.tag,
-      color = SimpleTheme.colors.onSurface67
+  SectionHeader(
+      modifier = Modifier.padding(top = topSpacing),
+      text = text,
+      contentPadding = PaddingValues(
+          start = dimensionResource(R.dimen.spacing_16),
+          top = dimensionResource(R.dimen.spacing_24),
+          end = dimensionResource(R.dimen.spacing_16),
+          bottom = dimensionResource(R.dimen.spacing_8)
+      )
   )
 }
 

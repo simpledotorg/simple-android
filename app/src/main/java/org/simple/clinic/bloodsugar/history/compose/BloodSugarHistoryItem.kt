@@ -26,6 +26,7 @@ import org.simple.clinic.bloodsugar.HbA1c
 import org.simple.clinic.bloodsugar.PostPrandial
 import org.simple.clinic.bloodsugar.Random
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ErrorText
 
 @Composable
 fun BloodSugarHistoryItem(
@@ -84,11 +85,9 @@ fun BloodSugarHistoryItem(
       }
 
       if (levelText != null) {
-        Text(
+        ErrorText(
             modifier = Modifier.align(Alignment.CenterVertically),
-            text = levelText,
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error
+            text = levelText
         )
       }
 

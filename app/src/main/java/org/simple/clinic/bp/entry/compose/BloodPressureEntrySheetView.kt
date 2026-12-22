@@ -53,6 +53,7 @@ import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.LabelledMeasurementTextField
 import org.simple.clinic.common.ui.components.DateInputRow
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val BP_ENTRY_SYSTOLIC_TEST_TAG = "BP_ENTRY_SYSTOLIC"
 const val BP_ENTRY_DIASTOLIC_TEST_TAG = "BP_ENTRY_DIASTOLIC"
@@ -317,13 +318,11 @@ private fun BloodPressureReadingEntry(
     }
 
     if (bpError != null) {
-      Text(
+      ErrorText(
           modifier = Modifier
               .fillMaxWidth()
               .testTag(BP_ENTRY_BP_ERROR_TEST_TAG),
           text = bpError,
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error,
           textAlign = TextAlign.Center
       )
     }
@@ -405,14 +404,12 @@ private fun BloodPressureDateEntry(
       )
 
       if (dateError != null) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = dimensionResource(R.dimen.spacing_8))
                 .testTag(BP_ENTRY_DATE_ERROR_TEST_TAG),
             text = dateError,
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error,
             textAlign = TextAlign.Center
         )
       }

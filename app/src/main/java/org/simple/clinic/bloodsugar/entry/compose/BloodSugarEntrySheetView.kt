@@ -60,6 +60,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.TextButton
 import androidx.compose.material.ButtonDefaults
 import org.simple.clinic.common.ui.components.LabelledMeasurementTextField
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val BLOOD_SUGAR_ENTRY_TITLE_TEST_TAG = "BLOOD_SUGAR_ENTRY_TITLE"
 const val BLOOD_SUGAR_READING_TEST_TAG = "BLOOD_SUGAR_READING"
@@ -264,14 +265,12 @@ private fun BloodSugarReadingEntry(
     }
 
     if (bloodSugarError != null) {
-      Text(
+      ErrorText(
           modifier = Modifier
               .fillMaxWidth()
               .testTag(BLOOD_SUGAR_ERROR_TEST_TAG),
           text = bloodSugarError,
-          textAlign = TextAlign.Center,
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error
+          textAlign = TextAlign.Center
       )
     }
 
@@ -465,15 +464,13 @@ private fun BloodSugarDateEntry(
       }
 
       if (dateError != null) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = dimensionResource(R.dimen.spacing_8))
                 .testTag(BLOOD_SUGAR_DATE_ERROR_TEST_TAG),
             text = dateError,
-            textAlign = TextAlign.Center,
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error
+            textAlign = TextAlign.Center
         )
       }
     }

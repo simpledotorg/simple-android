@@ -56,6 +56,9 @@ import org.simple.clinic.common.ui.components.ButtonFrame
 import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.SearchTextField
 import org.simple.clinic.widgets.compose.SearchTopAppBar
+import org.simple.clinic.common.ui.components.EmptyStateMessage
+import org.simple.clinic.common.ui.components.SectionHeader
+import androidx.compose.foundation.layout.PaddingValues
 
 const val SEARCH_QUERY_TEST_TAG = "INSTANT_SEARCH_QUERY"
 const val SEARCH_RESULTS_TEST_TAG = "INSTANT_SEARCH_RESULTS"
@@ -197,30 +200,11 @@ private fun InstantSearchAppBar(
 
 @Composable
 private fun NoPatientsInFacility(facilityName: String) {
-  Column(
-      modifier = Modifier
-          .fillMaxWidth()
-          .padding(
-              top = dimensionResource(R.dimen.spacing_40),
-              start = dimensionResource(R.dimen.spacing_32),
-              end = dimensionResource(R.dimen.spacing_32)
-          ),
-      horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    Text(
-        text = stringResource(R.string.patientsearch_error_no_patients_in_facility_heading, facilityName),
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.h6,
-        color = SimpleTheme.colors.onSurface67
-    )
-    Text(
-        modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_12)),
-        text = stringResource(R.string.patientsearch_error_no_patients_in_facility),
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.body1,
-        color = SimpleTheme.colors.onSurface67
-    )
-  }
+  EmptyStateMessage(
+      title = stringResource(R.string.patientsearch_error_no_patients_in_facility_heading, facilityName),
+      message = stringResource(R.string.patientsearch_error_no_patients_in_facility),
+      topPadding = dimensionResource(R.dimen.spacing_40)
+  )
 }
 
 @Composable
@@ -292,22 +276,19 @@ private fun SearchResultsHeader(
     text: String,
     isNearbyFacilities: Boolean,
 ) {
-  Text(
-      modifier = Modifier
-          .fillMaxWidth()
-          .padding(
-              start = dimensionResource(R.dimen.spacing_16),
-              top = dimensionResource(R.dimen.spacing_16),
-              end = dimensionResource(R.dimen.spacing_16),
-              bottom = dimensionResource(R.dimen.spacing_12)
-          ),
-      text = text.uppercase(),
-      style = SimpleTheme.typography.tag,
+  SectionHeader(
+      text = text,
       color = if (isNearbyFacilities) {
         colorResource(org.simple.clinic.common.R.color.simple_red_500)
       } else {
         SimpleTheme.colors.onSurface67
-      }
+      },
+      contentPadding = PaddingValues(
+          start = dimensionResource(R.dimen.spacing_16),
+          top = dimensionResource(R.dimen.spacing_16),
+          end = dimensionResource(R.dimen.spacing_16),
+          bottom = dimensionResource(R.dimen.spacing_12)
+      )
   )
 }
 

@@ -61,6 +61,7 @@ import java.util.UUID
 import org.simple.clinic.common.ui.components.TextButton
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.foundation.layout.defaultMinSize
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val TELECONSULT_MEDICINES_EDIT_TEST_TAG = "TELECONSULT_MEDICINES_EDIT"
 const val TELECONSULT_MEDICINES_EMPTY_TEST_TAG = "TELECONSULT_MEDICINES_EMPTY"
@@ -271,7 +272,7 @@ fun TeleconsultMedicinesContent(
       }
 
       if (showMedicinesRequiredError) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
@@ -280,9 +281,7 @@ fun TeleconsultMedicinesContent(
                 )
                 .testTag(TELECONSULT_MEDICINES_REQUIRED_ERROR_TEST_TAG),
             text = stringResource(R.string.view_teleconsult_medicines_required_error),
-            textAlign = TextAlign.Center,
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error
+            textAlign = TextAlign.Center
         )
       }
     }

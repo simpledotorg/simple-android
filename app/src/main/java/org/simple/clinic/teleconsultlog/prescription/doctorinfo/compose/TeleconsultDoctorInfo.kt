@@ -58,6 +58,7 @@ import org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDocto
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.TeleconsultDoctorInfoUpdate
 import org.simple.clinic.user.User
 import org.simple.clinic.widgets.UiEvent
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val TELECONSULT_DOCTOR_INFO_INSTRUCTIONS_TEST_TAG = "TELECONSULT_DOCTOR_INFO_INSTRUCTIONS"
 const val TELECONSULT_DOCTOR_INFO_REGISTRATION_ID_TEST_TAG = "TELECONSULT_DOCTOR_INFO_REGISTRATION_ID"
@@ -289,16 +290,14 @@ fun TeleconsultDoctorInfoContent(
       }
 
       if (showSignatureError) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .padding(
                     start = dimensionResource(R.dimen.spacing_16),
                     top = dimensionResource(R.dimen.spacing_4)
                 )
                 .testTag(TELECONSULT_DOCTOR_INFO_SIGNATURE_ERROR_TEST_TAG),
-            text = stringResource(R.string.view_teleconsult_doctor_info_signature_error),
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error
+            text = stringResource(R.string.view_teleconsult_doctor_info_signature_error)
         )
       }
 

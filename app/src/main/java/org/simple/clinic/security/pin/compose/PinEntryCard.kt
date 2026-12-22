@@ -61,6 +61,7 @@ import java.time.Instant
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import org.simple.clinic.common.ui.components.TextButton
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val PIN_ENTRY_PIN_FIELD_TEST_TAG = "PIN_ENTRY_PIN_FIELD"
 const val PIN_ENTRY_ERROR_TEST_TAG = "PIN_ENTRY_ERROR"
@@ -234,13 +235,11 @@ fun PinEntryCardContent(
         }
 
         if (error != null) {
-          Text(
+          ErrorText(
               modifier = Modifier
                   .padding(top = dimensionResource(R.dimen.spacing_8))
                   .testTag(PIN_ENTRY_ERROR_TEST_TAG),
-              text = errorMessage(error),
-              style = SimpleTheme.typography.material.body2,
-              color = SimpleTheme.colors.material.error
+              text = errorMessage(error)
           )
         }
 

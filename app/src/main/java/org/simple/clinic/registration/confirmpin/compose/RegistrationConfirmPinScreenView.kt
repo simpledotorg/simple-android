@@ -24,6 +24,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.registration.compose.RegistrationPinLayout
 import androidx.compose.foundation.text.KeyboardActions
 import org.simple.clinic.common.ui.components.PinEntryField
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val CONFIRM_PIN_TEST_TAG = "REGISTRATION_CONFIRM_PIN"
 const val CONFIRM_PIN_HINT_TEST_TAG = "REGISTRATION_CONFIRM_PIN_HINT"
@@ -86,13 +87,11 @@ fun RegistrationConfirmPinScreenView(
       )
 
       if (showPinMismatchError) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .padding(top = dimensionResource(R.dimen.spacing_8))
                 .testTag(CONFIRM_PIN_ERROR_TEST_TAG),
-            text = stringResource(R.string.registrationconfirmpin_error_pin_mismatch),
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error
+            text = stringResource(R.string.registrationconfirmpin_error_pin_mismatch)
         )
 
         TextButton(

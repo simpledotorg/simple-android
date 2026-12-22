@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ErrorText
 
 private const val VILLAGE_SUGGESTIONS_THRESHOLD = 2
 
@@ -121,15 +122,13 @@ fun PatientFormTextField(
     }
 
     if (isError) {
-      Text(
+      ErrorText(
           modifier = Modifier.padding(
               start = dimensionResource(R.dimen.spacing_16),
               top = dimensionResource(R.dimen.spacing_4),
               end = dimensionResource(R.dimen.spacing_16)
           ),
-          text = error.orEmpty(),
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error
+          text = error.orEmpty()
       )
     }
   }

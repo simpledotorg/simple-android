@@ -46,6 +46,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.patient.SyncStatus
 import java.time.Instant
 import java.util.UUID
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val BP_HISTORY_BACK_TEST_TAG = "BP_HISTORY_BACK"
 const val BP_HISTORY_LIST_TEST_TAG = "BP_HISTORY_LIST"
@@ -192,10 +193,8 @@ private fun BloodPressureHistoryItemRow(
     if (item.isBpHigh) {
       Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
 
-      Text(
-          text = stringResource(R.string.bloodpressure_level_high),
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error
+      ErrorText(
+          text = stringResource(R.string.bloodpressure_level_high)
       )
     }
 

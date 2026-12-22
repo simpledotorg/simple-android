@@ -44,6 +44,7 @@ import org.simple.clinic.common.ui.components.FilledButtonWithFrame
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.SimpleCard
 import org.simple.clinic.registration.compose.RegistrationTextField
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val PHONE_NUMBER_TEST_TAG = "REGISTRATION_PHONE_NUMBER"
 const val PHONE_ERROR_TEST_TAG = "REGISTRATION_PHONE_ERROR"
@@ -156,14 +157,12 @@ fun RegistrationPhoneScreenView(
             }
 
             if (errorMessage != null) {
-              Text(
+              ErrorText(
                   modifier = Modifier
                       .padding(top = dimensionResource(R.dimen.spacing_8))
                       .testTag(PHONE_ERROR_TEST_TAG),
                   text = errorMessage,
-                  textAlign = TextAlign.Center,
-                  style = SimpleTheme.typography.material.body2,
-                  color = SimpleTheme.colors.material.error
+                  textAlign = TextAlign.Center
               )
             }
           }

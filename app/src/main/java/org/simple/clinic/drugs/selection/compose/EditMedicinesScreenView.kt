@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Checkbox
 import androidx.compose.material.CheckboxDefaults
 import androidx.compose.material.Divider
@@ -34,7 +33,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.components.TopAppBar
@@ -52,6 +50,7 @@ import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency
 import java.time.Instant
 import java.util.UUID
 import org.simple.clinic.common.ui.components.ButtonFrame
+import org.simple.clinic.common.ui.components.GroupedCardShapes
 
 const val EDIT_MEDICINES_BACK_TEST_TAG = "EDIT_MEDICINES_BACK"
 const val EDIT_MEDICINES_LIST_TEST_TAG = "EDIT_MEDICINES_LIST"
@@ -217,8 +216,8 @@ private fun PrescribedDrugItem(
 
   Surface(
       modifier = modifier.fillMaxWidth(),
-      shape = if (hasTopCorners) RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp) else RectangleShape,
-      elevation = 1.dp
+      shape = if (hasTopCorners) GroupedCardShapes.top else RectangleShape,
+      elevation = dimensionResource(R.dimen.spacing_1)
   ) {
     Column(
         modifier = Modifier
@@ -284,8 +283,8 @@ private fun AddNewPrescriptionItem(
 ) {
   Surface(
       modifier = modifier.fillMaxWidth(),
-      shape = RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp),
-      elevation = 1.dp
+      shape = GroupedCardShapes.bottom,
+      elevation = dimensionResource(R.dimen.spacing_1)
   ) {
     SimpleInverseTheme {
       FilledButton(

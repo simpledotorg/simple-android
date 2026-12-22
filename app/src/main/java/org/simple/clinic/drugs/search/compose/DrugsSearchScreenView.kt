@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Divider
 import androidx.compose.material.Surface
@@ -34,7 +33,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -57,6 +55,7 @@ import java.util.UUID
 import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.SearchTextField
 import org.simple.clinic.widgets.compose.SearchTopAppBar
+import org.simple.clinic.common.ui.components.GroupedCardShapes
 
 const val DRUG_SEARCH_QUERY_TEST_TAG = "DRUG_SEARCH_QUERY"
 const val DRUG_SEARCH_RESULTS_TEST_TAG = "DRUG_SEARCH_RESULTS"
@@ -191,8 +190,8 @@ private fun DrugSearchResultsList(
         )
 
         DrugSearchListItem.Divider -> DrugSearchDivider()
-        TopCornerCapItem -> DrugSearchCornerCap(shape = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-        BottomCornerCapItem -> DrugSearchCornerCap(shape = RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+        TopCornerCapItem -> DrugSearchCornerCap(shape = GroupedCardShapes.top)
+        BottomCornerCapItem -> DrugSearchCornerCap(shape = GroupedCardShapes.bottom)
         null -> Unit
       }
     }
@@ -218,7 +217,7 @@ private fun DrugSearchItem(
           .fillMaxWidth()
           .clickable(onClick = onClick),
       shape = RectangleShape,
-      elevation = 1.dp
+      elevation = dimensionResource(R.dimen.spacing_1)
   ) {
     Text(
         modifier = Modifier.padding(dimensionResource(R.dimen.spacing_12)),
@@ -234,7 +233,7 @@ private fun DrugSearchDivider() {
   Surface(
       modifier = Modifier.fillMaxWidth(),
       shape = RectangleShape,
-      elevation = 1.dp
+      elevation = dimensionResource(R.dimen.spacing_1)
   ) {
     Divider(
         modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
@@ -250,7 +249,7 @@ private fun DrugSearchCornerCap(shape: Shape) {
           .fillMaxWidth()
           .height(dimensionResource(R.dimen.spacing_8)),
       shape = shape,
-      elevation = 1.dp
+      elevation = dimensionResource(R.dimen.spacing_1)
   ) {}
 }
 

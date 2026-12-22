@@ -29,6 +29,7 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val CHOLESTEROL_ENTRY_FIELD_TEST_TAG = "CHOLESTEROL_ENTRY_FIELD"
 const val CHOLESTEROL_ENTRY_PROGRESS_TEST_TAG = "CHOLESTEROL_ENTRY_PROGRESS"
@@ -93,7 +94,7 @@ fun CholesterolEntrySheetView(
       )
 
       if (errorMessage != null) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .padding(
                     top = dimensionResource(R.dimen.spacing_12),
@@ -101,9 +102,7 @@ fun CholesterolEntrySheetView(
                 )
                 .testTag(CHOLESTEROL_ENTRY_ERROR_TEST_TAG),
             text = errorMessage,
-            textAlign = TextAlign.Center,
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error
+            textAlign = TextAlign.Center
         )
       }
     }

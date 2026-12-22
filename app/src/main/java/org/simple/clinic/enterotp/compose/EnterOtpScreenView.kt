@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusRequester
 import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.PinEntryField
 import org.simple.clinic.common.ui.components.CardOverToolbarBand
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val ENTER_OTP_BACK_TEST_TAG = "ENTER_OTP_BACK"
 const val ENTER_OTP_FIELD_TEST_TAG = "ENTER_OTP_FIELD"
@@ -205,11 +206,9 @@ private fun OtpEntryContainer(
     }
 
     if (errorMessage != null) {
-      Text(
+      ErrorText(
           modifier = Modifier.testTag(ENTER_OTP_ERROR_TEST_TAG),
-          text = errorMessage,
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error
+          text = errorMessage
       )
     }
 

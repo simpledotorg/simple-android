@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ErrorText
 
 @Composable
 fun PhoneNumberDialogContent(
@@ -105,7 +106,7 @@ fun PhoneNumberDialogContent(
     }
 
     if (errorMessage != null) {
-      Text(
+      ErrorText(
           modifier = Modifier
               .padding(
                   start = dimensionResource(R.dimen.spacing_16),
@@ -113,9 +114,7 @@ fun PhoneNumberDialogContent(
                   end = dimensionResource(R.dimen.spacing_16)
               )
               .testTag(errorTestTag),
-          text = errorMessage,
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error
+          text = errorMessage
       )
     }
   }

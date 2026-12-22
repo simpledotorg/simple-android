@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val DRUG_DURATION_TITLE_TEST_TAG = "DRUG_DURATION_TITLE"
 const val DRUG_DURATION_FIELD_TEST_TAG = "DRUG_DURATION_FIELD"
@@ -89,15 +90,13 @@ fun DrugDurationSheetView(
     )
 
     if (error != null) {
-      Text(
+      ErrorText(
           modifier = Modifier
               .fillMaxWidth()
               .padding(top = dimensionResource(R.dimen.spacing_8))
               .testTag(DRUG_DURATION_ERROR_TEST_TAG),
           text = error,
-          textAlign = TextAlign.Center,
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error
+          textAlign = TextAlign.Center
       )
     }
   }

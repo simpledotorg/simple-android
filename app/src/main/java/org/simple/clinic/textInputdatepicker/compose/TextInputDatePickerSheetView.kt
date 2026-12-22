@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.DateInputRow
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val TEXT_INPUT_DATE_PICKER_CLOSE_TEST_TAG = "TEXT_INPUT_DATE_PICKER_CLOSE"
 const val TEXT_INPUT_DATE_PICKER_DAY_TEST_TAG = "TEXT_INPUT_DATE_PICKER_DAY"
@@ -113,7 +114,7 @@ fun TextInputDatePickerSheetView(
     )
 
     if (dateError != null) {
-      Text(
+      ErrorText(
           modifier = Modifier
               .fillMaxWidth()
               .padding(
@@ -122,9 +123,7 @@ fun TextInputDatePickerSheetView(
               )
               .testTag(TEXT_INPUT_DATE_PICKER_ERROR_TEST_TAG),
           text = dateError,
-          textAlign = TextAlign.Center,
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.error
+          textAlign = TextAlign.Center
       )
     }
   }

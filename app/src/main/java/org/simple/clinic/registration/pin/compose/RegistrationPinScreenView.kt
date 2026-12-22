@@ -20,6 +20,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.registration.compose.RegistrationPinLayout
 import androidx.compose.foundation.text.KeyboardActions
 import org.simple.clinic.common.ui.components.PinEntryField
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val PIN_TEST_TAG = "REGISTRATION_PIN"
 const val PIN_HINT_TEST_TAG = "REGISTRATION_PIN_HINT"
@@ -81,13 +82,11 @@ fun RegistrationPinScreenView(
             color = SimpleTheme.colors.onSurface67
         )
       } else {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .padding(top = dimensionResource(R.dimen.spacing_8))
                 .testTag(PIN_ERROR_TEST_TAG),
-            text = errorMessage,
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error
+            text = errorMessage
         )
       }
     }

@@ -27,6 +27,7 @@ import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.PinEntryField
 import org.simple.clinic.common.ui.components.CardOverToolbarBand
 import org.simple.clinic.common.ui.components.FacilityNameLabel
+import org.simple.clinic.common.ui.components.ErrorText
 
 internal const val FORGOT_PIN_LENGTH = 4
 
@@ -103,13 +104,11 @@ fun ForgotPinCreateNewPinScreenView(
             keyboardActions = KeyboardActions(onDone = { onPinSubmit() })
         )
         AnimatedVisibility(visible = showInvalidPinError) {
-          Text(
+          ErrorText(
               modifier = Modifier
                   .padding(top = dimensionResource(R.dimen.spacing_8))
                   .testTag(CREATE_PIN_ERROR_TEST_TAG),
               text = stringResource(R.string.forgotpin_create_new_pin_invalid_pin),
-              style = SimpleTheme.typography.material.body2,
-              color = SimpleTheme.colors.material.error,
               textAlign = TextAlign.Center
           )
         }

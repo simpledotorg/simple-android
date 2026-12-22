@@ -1,12 +1,10 @@
 package org.simple.clinic.drugs.selection.dosage.compose
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Divider
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +23,8 @@ import org.simple.clinic.drugs.selection.dosage.DosageListItem.WithoutDosage
 import org.simple.clinic.protocol.ProtocolDrug
 import java.time.Instant
 import java.util.UUID
+import org.simple.clinic.common.ui.components.SheetOptionItem
+import androidx.compose.foundation.layout.PaddingValues
 
 const val DOSAGE_PICKER_TITLE_TEST_TAG = "DOSAGE_PICKER_TITLE"
 const val DOSAGE_PICKER_NONE_TEST_TAG = "DOSAGE_PICKER_NONE"
@@ -68,6 +68,7 @@ fun DosagePickerSheetView(
                 modifier = Modifier.testTag(dosageItemTestTag(item.protocolDrug.uuid)),
                 text = item.protocolDrug.dosage,
                 color = SimpleTheme.colors.onSurface67,
+                showDivider = index != dosages.lastIndex,
                 onClick = { onDosageClick(item.protocolDrug) }
             )
 
@@ -83,14 +84,8 @@ fun DosagePickerSheetView(
                 } else {
                   SimpleTheme.colors.onSurface67
                 },
+                showDivider = index != dosages.lastIndex,
                 onClick = onNoneClick
-            )
-          }
-
-          if (index != dosages.lastIndex) {
-            Divider(
-                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_24)),
-                color = SimpleTheme.colors.onSurface11
             )
           }
         }
@@ -110,20 +105,17 @@ private fun DosageListItem.key(): Any {
 private fun DosageItem(
     text: String,
     color: Color,
+    showDivider: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Text(
-      modifier = modifier
-          .fillMaxWidth()
-          .clickable(onClick = onClick)
-          .padding(
-              horizontal = dimensionResource(R.dimen.spacing_24),
-              vertical = dimensionResource(R.dimen.spacing_16)
-          ),
+  SheetOptionItem(
+      modifier = modifier,
       text = text,
-      style = SimpleTheme.typography.material.body1,
-      color = color
+      onClick = onClick,
+      color = color,
+      showDivider = showDivider,
+      dividerPadding = PaddingValues(horizontal = dimensionResource(R.dimen.spacing_24))
   )
 }
 

@@ -47,6 +47,7 @@ import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val SCAN_ID_BACK_BUTTON_TEST_TAG = "SCAN_ID_BACK_BUTTON"
 const val SCAN_ID_VIEW_FINDER_TEST_TAG = "SCAN_ID_VIEW_FINDER"
@@ -171,7 +172,7 @@ private fun EnteredCodeCard(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
       if (showScanError) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
@@ -181,8 +182,6 @@ private fun EnteredCodeCard(
                 )
                 .testTag(SCAN_ID_SCAN_ERROR_TEST_TAG),
             text = stringResource(R.string.scansimpleid_invalid_qr_code),
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error,
             textAlign = TextAlign.Center
         )
       }
@@ -217,7 +216,7 @@ private fun EnteredCodeCard(
       )
 
       if (enteredCodeErrorMessage != null) {
-        Text(
+        ErrorText(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
@@ -226,8 +225,6 @@ private fun EnteredCodeCard(
                 )
                 .testTag(SCAN_ID_ENTERED_CODE_ERROR_TEST_TAG),
             text = enteredCodeErrorMessage,
-            style = SimpleTheme.typography.material.body2,
-            color = SimpleTheme.colors.material.error,
             textAlign = TextAlign.Center
         )
       }

@@ -31,6 +31,7 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.summary.teleconsultation.contactdoctor.DoctorListItem
 import java.util.UUID
+import org.simple.clinic.common.ui.components.SheetHeader
 
 const val CONTACT_DOCTOR_TITLE_TEST_TAG = "CONTACT_DOCTOR_TITLE"
 
@@ -46,31 +47,11 @@ fun ContactDoctorSheetView(
     modifier: Modifier = Modifier,
 ) {
   Column(modifier = modifier.fillMaxWidth()) {
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = dimensionResource(R.dimen.spacing_24),
-                top = dimensionResource(R.dimen.spacing_24),
-                end = dimensionResource(R.dimen.spacing_24)
-            )
-            .testTag(CONTACT_DOCTOR_TITLE_TEST_TAG),
-        text = stringResource(R.string.contactdoctor_new_title),
-        style = SimpleTheme.typography.material.h6,
-        color = SimpleTheme.colors.material.onSurface
-    )
-
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                start = dimensionResource(R.dimen.spacing_24),
-                top = dimensionResource(R.dimen.spacing_8),
-                end = dimensionResource(R.dimen.spacing_24)
-            ),
-        text = stringResource(R.string.contactdoctor_new_subtitle),
-        style = SimpleTheme.typography.material.body1,
-        color = SimpleTheme.colors.onSurface67
+    SheetHeader(
+        title = stringResource(R.string.contactdoctor_new_title),
+        description = stringResource(R.string.contactdoctor_new_subtitle),
+        descriptionColor = SimpleTheme.colors.onSurface67,
+        titleTestTag = CONTACT_DOCTOR_TITLE_TEST_TAG
     )
 
     LazyColumn(

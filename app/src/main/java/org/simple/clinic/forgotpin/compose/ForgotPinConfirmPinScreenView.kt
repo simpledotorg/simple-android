@@ -38,6 +38,7 @@ import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.PinEntryField
 import org.simple.clinic.common.ui.components.CardOverToolbarBand
 import org.simple.clinic.common.ui.components.FacilityNameLabel
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val CONFIRM_PIN_TEST_TAG = "FORGOT_PIN_CONFIRM_PIN"
 const val CONFIRM_PIN_BACK_TEST_TAG = "FORGOT_PIN_CONFIRM_PIN_BACK"
@@ -102,11 +103,9 @@ fun ForgotPinConfirmPinScreenView(
               keyboardActions = KeyboardActions(onDone = { onPinSubmit() })
           )
           if (errorMessage != null) {
-            Text(
+            ErrorText(
                 modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_8)),
                 text = stringResource(errorMessage),
-                style = SimpleTheme.typography.material.body2,
-                color = SimpleTheme.colors.material.error,
                 textAlign = TextAlign.Center
             )
           } else {

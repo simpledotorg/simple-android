@@ -39,6 +39,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.registration.compose.RegistrationBackButton
 import org.simple.clinic.common.ui.components.SimpleCard
 import org.simple.clinic.registration.compose.RegistrationTextField
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val FULL_NAME_TEST_TAG = "REGISTRATION_FULL_NAME"
 const val FULL_NAME_ERROR_TEST_TAG = "REGISTRATION_FULL_NAME_ERROR"
@@ -135,7 +136,7 @@ fun RegistrationNameScreenView(
           )
 
           if (errorMessage != null) {
-            Text(
+            ErrorText(
                 modifier = Modifier
                     .padding(
                         top = dimensionResource(R.dimen.spacing_8),
@@ -143,9 +144,7 @@ fun RegistrationNameScreenView(
                     )
                     .testTag(FULL_NAME_ERROR_TEST_TAG),
                 text = errorMessage,
-                textAlign = TextAlign.Center,
-                style = SimpleTheme.typography.material.body2,
-                color = SimpleTheme.colors.material.error
+                textAlign = TextAlign.Center
             )
           }
         }

@@ -72,6 +72,7 @@ import org.simple.clinic.patient.form.compose.PatientFormSaveButtonFrame
 import org.simple.clinic.patient.form.compose.PatientFormTextFields
 import org.simple.clinic.patient.form.compose.patientFormScrollContent
 import org.simple.clinic.patient.form.compose.rememberPatientFormFieldRequesters
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val PATIENT_ENTRY_BACK_TEST_TAG = "PATIENT_ENTRY_BACK"
 const val PATIENT_ENTRY_SAVE_TEST_TAG = "PATIENT_ENTRY_SAVE"
@@ -437,14 +438,12 @@ private fun PatientEntryForm(
   }
 
   if (showGenderError) {
-    Text(
+    ErrorText(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = spacing8, top = spacing4)
             .testTag(PATIENT_ENTRY_GENDER_ERROR_TEST_TAG),
-        text = stringResource(R.string.patiententry_error_empty_gender),
-        style = SimpleTheme.typography.material.body2,
-        color = SimpleTheme.colors.material.error
+        text = stringResource(R.string.patiententry_error_empty_gender)
     )
   }
 

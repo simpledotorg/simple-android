@@ -53,6 +53,7 @@ import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.TextButton
 import androidx.compose.foundation.layout.defaultMinSize
+import org.simple.clinic.common.ui.components.ErrorText
 
 const val SEARCH_PATIENTS_BUTTON_TEST_TAG = "PATIENTS_TAB_SEARCH_PATIENTS_BUTTON"
 const val SCAN_SIMPLE_CARD_BUTTON_TEST_TAG = "PATIENTS_TAB_SCAN_SIMPLE_CARD_BUTTON"
@@ -305,11 +306,9 @@ private fun AppUpdateCard(
       iconRes = R.drawable.ic_critical_update_dialog_icon,
       extraContent = {
         if (appStalenessInMonths != null) {
-          Text(
+          ErrorText(
               modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_8)),
-              text = stringResource(R.string.update_required_reason, appStalenessInMonths),
-              style = SimpleTheme.typography.material.body2,
-              color = SimpleTheme.colors.material.error
+              text = stringResource(R.string.update_required_reason, appStalenessInMonths)
           )
         }
       }

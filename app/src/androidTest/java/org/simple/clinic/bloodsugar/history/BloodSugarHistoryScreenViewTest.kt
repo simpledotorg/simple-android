@@ -2,7 +2,7 @@ package org.simple.clinic.bloodsugar.history
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertHasClickAction
-import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -124,7 +124,7 @@ class BloodSugarHistoryScreenViewTest {
     )
 
     composeRule.onNodeWithTag(bloodSugarHistoryItemTestTag(editableUuid)).assertHasClickAction()
-    composeRule.onNodeWithTag(bloodSugarHistoryItemTestTag(nonEditableUuid)).assertHasNoClickAction()
+    composeRule.onNodeWithTag(bloodSugarHistoryItemTestTag(nonEditableUuid)).assertIsNotEnabled()
     composeRule.onNodeWithTag(bloodSugarHistoryItemTestTag(editableUuid)).performClick()
 
     assertThat(clickedMeasurements).containsExactly(editableItem.measurement)

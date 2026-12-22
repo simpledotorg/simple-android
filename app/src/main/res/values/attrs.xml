@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <declare-styleable name="ViewFlipperWithLayoutEditorPreview">
-    <attr name="debug_displayedChild" format="integer" />
-  </declare-styleable>
-
-  <declare-styleable name="ToolbarWithTintedNavIcon">
-    <attr name="navigationIconTint" format="color" />
-  </declare-styleable>
-
   <declare-styleable name="MedicalHistoryQuestionView">
     <attr name="contentPaddingStart" format="dimension" />
     <attr name="contentPaddingEnd" format="dimension" />

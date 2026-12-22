@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -18,8 +17,6 @@ import androidx.compose.material.Checkbox
 import androidx.compose.material.CheckboxDefaults
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.RadioButton
-import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +36,8 @@ import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultationType
 import org.simple.clinic.common.ui.components.ButtonFrame
+import androidx.compose.foundation.layout.PaddingValues
+import org.simple.clinic.common.ui.components.RadioButtonRow
 
 const val TELECONSULT_RECORD_BACK_TEST_TAG = "TELECONSULT_RECORD_BACK"
 const val TELECONSULT_RECORD_TITLE_TEST_TAG = "TELECONSULT_RECORD_TITLE"
@@ -226,25 +225,13 @@ private fun TeleconsultationTypeRadioButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Row(
-      modifier = modifier
-          .fillMaxWidth()
-          .heightIn(min = dimensionResource(R.dimen.spacing_48))
-          .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-      verticalAlignment = Alignment.CenterVertically
-  ) {
-    RadioButton(
-        selected = selected,
-        onClick = null,
-        colors = RadioButtonDefaults.colors(selectedColor = colorResource(R.color.simple_light_blue_500))
-    )
-    Text(
-        modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_8)),
-        text = text,
-        style = SimpleTheme.typography.material.body1,
-        color = SimpleTheme.colors.material.onSurface
-    )
-  }
+  RadioButtonRow(
+      modifier = modifier,
+      text = text,
+      selected = selected,
+      onClick = onClick,
+      textPadding = PaddingValues(start = dimensionResource(R.dimen.spacing_8))
+  )
 }
 
 @Composable

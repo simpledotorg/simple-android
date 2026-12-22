@@ -42,7 +42,7 @@ import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButtonWithFrame
 import org.simple.clinic.common.ui.theme.SimpleTheme
-import org.simple.clinic.registration.compose.RegistrationCard
+import org.simple.clinic.common.ui.components.SimpleCard
 import org.simple.clinic.registration.compose.RegistrationTextField
 
 const val PHONE_NUMBER_TEST_TAG = "REGISTRATION_PHONE_NUMBER"
@@ -92,7 +92,7 @@ fun RegistrationPhoneScreenView(
           contentDescription = stringResource(R.string.selectcountry_logo_contentdescription)
       )
 
-      RegistrationCard(
+      SimpleCard(
           modifier = Modifier
               .fillMaxWidth()
               .padding(

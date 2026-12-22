@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -52,7 +51,7 @@ fun RegistrationConfirmPinScreenView(
 
   RegistrationPinLayout(
       onBackClick = onBackClick,
-      backButtonSize = 48.dp,
+      backButtonSize = dimensionResource(R.dimen.spacing_48),
       logoTopPadding = dimensionResource(R.dimen.spacing_40),
       logoBottomPadding = dimensionResource(R.dimen.spacing_44),
       backButtonModifier = Modifier.testTag(CONFIRM_PIN_BACK_BUTTON_TEST_TAG)

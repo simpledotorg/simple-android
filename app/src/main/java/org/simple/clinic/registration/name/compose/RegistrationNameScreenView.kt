@@ -37,7 +37,7 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButtonWithFrame
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.registration.compose.RegistrationBackButton
-import org.simple.clinic.registration.compose.RegistrationCard
+import org.simple.clinic.common.ui.components.SimpleCard
 import org.simple.clinic.registration.compose.RegistrationTextField
 
 const val FULL_NAME_TEST_TAG = "REGISTRATION_FULL_NAME"
@@ -86,7 +86,7 @@ fun RegistrationNameScreenView(
           contentDescription = null
       )
 
-      RegistrationCard(
+      SimpleCard(
           modifier = Modifier
               .fillMaxWidth()
               .padding(

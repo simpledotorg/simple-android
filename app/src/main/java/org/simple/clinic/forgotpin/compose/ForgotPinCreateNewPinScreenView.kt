@@ -25,6 +25,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.PinEntryField
+import org.simple.clinic.common.ui.components.CardOverToolbarBand
+import org.simple.clinic.common.ui.components.FacilityNameLabel
+
+internal const val FORGOT_PIN_LENGTH = 4
 
 const val CREATE_PIN_TEST_TAG = "FORGOT_PIN_CREATE_PIN"
 const val CREATE_PIN_ERROR_TEST_TAG = "FORGOT_PIN_CREATE_PIN_ERROR"
@@ -70,7 +74,7 @@ fun ForgotPinCreateNewPinScreenView(
       )
     }
 
-    ForgotPinCard {
+    CardOverToolbarBand {
       Column(
           modifier = Modifier
               .fillMaxWidth()

@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Card
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -29,7 +27,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -39,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.PinEntryField
+import org.simple.clinic.common.ui.components.CardOverToolbarBand
 
 const val ENTER_OTP_BACK_TEST_TAG = "ENTER_OTP_BACK"
 const val ENTER_OTP_FIELD_TEST_TAG = "ENTER_OTP_FIELD"
@@ -74,44 +72,30 @@ fun EnterOtpScreenView(
         onBackClick = onBackClick
     )
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-      Box(
-          modifier = Modifier
-              .fillMaxWidth()
-              .height(48.dp)
-              .background(SimpleTheme.colors.toolbarPrimary)
-      )
+    CardOverToolbarBand {
+      Box(modifier = Modifier.animateContentSize()) {
+        OtpEntryContainer(
+            modifier = Modifier.invisibleIf(showProgress),
+            otp = otp,
+            otpLength = otpLength,
+            isOtpEntryLocked = isOtpEntryLocked,
+            timeRemainingTillUnlock = timeRemainingTillUnlock,
+            errorMessage = errorMessage,
+            showSmsSentMessage = showSmsSentMessage,
+            showResendSmsButton = showResendSmsButton,
+            requestKeyboard = requestKeyboard,
+            onKeyboardRequested = onKeyboardRequested,
+            onOtpChange = onOtpChange,
+            onOtpDone = onOtpDone,
+            onResendSmsClick = onResendSmsClick
+        )
 
-      Card(
-          modifier = Modifier
-              .fillMaxWidth()
-              .padding(horizontal = dimensionResource(R.dimen.spacing_24)),
-          shape = RoundedCornerShape(2.dp)
-      ) {
-        Box(modifier = Modifier.animateContentSize()) {
-          OtpEntryContainer(
-              modifier = Modifier.invisibleIf(showProgress),
-              otp = otp,
-              otpLength = otpLength,
-              isOtpEntryLocked = isOtpEntryLocked,
-              timeRemainingTillUnlock = timeRemainingTillUnlock,
-              errorMessage = errorMessage,
-              showSmsSentMessage = showSmsSentMessage,
-              showResendSmsButton = showResendSmsButton,
-              requestKeyboard = requestKeyboard,
-              onKeyboardRequested = onKeyboardRequested,
-              onOtpChange = onOtpChange,
-              onOtpDone = onOtpDone,
-              onResendSmsClick = onResendSmsClick
+        if (showProgress) {
+          CircularProgressIndicator(
+              modifier = Modifier
+                  .align(Alignment.Center)
+                  .testTag(ENTER_OTP_PROGRESS_TEST_TAG)
           )
-
-          if (showProgress) {
-            CircularProgressIndicator(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .testTag(ENTER_OTP_PROGRESS_TEST_TAG)
-            )
-          }
         }
       }
     }

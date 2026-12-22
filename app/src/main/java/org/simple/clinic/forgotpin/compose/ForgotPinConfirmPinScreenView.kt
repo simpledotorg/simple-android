@@ -36,6 +36,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import org.simple.clinic.common.ui.components.KeyboardRequestEffect
 import org.simple.clinic.common.ui.components.PinEntryField
+import org.simple.clinic.common.ui.components.CardOverToolbarBand
+import org.simple.clinic.common.ui.components.FacilityNameLabel
 
 const val CONFIRM_PIN_TEST_TAG = "FORGOT_PIN_CONFIRM_PIN"
 const val CONFIRM_PIN_BACK_TEST_TAG = "FORGOT_PIN_CONFIRM_PIN_BACK"
@@ -61,7 +63,7 @@ fun ForgotPinConfirmPinScreenView(
         onBackClick = onBackClick
     )
 
-    ForgotPinCard {
+    CardOverToolbarBand {
       Box(contentAlignment = Alignment.Center) {
         val pinEntryModifier = if (showProgress) {
           Modifier

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
@@ -94,7 +95,11 @@ fun TeleConsultSuccessScreenView(
             topEnd = dimensionResource(R.dimen.spacing_4)
         )
     ) {
-      Column(modifier = Modifier.fillMaxWidth()) {
+      Column(
+          modifier = Modifier
+              .fillMaxWidth()
+              .navigationBarsPadding()
+      ) {
         Text(
             modifier = Modifier
                 .fillMaxWidth()

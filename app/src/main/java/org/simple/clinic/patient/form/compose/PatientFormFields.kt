@@ -191,9 +191,7 @@ fun PatientFormPhoneNumberField(
       modifier = modifier.patientFormField(PatientFormField.PhoneNumber, requesters),
       value = value,
       onValueChange = { newValue ->
-        if (newValue.text.all { it in allowedPhoneNumberCharacters }) {
-          onValueChange(newValue)
-        }
+        onValueChange(newValue.keepingOnly(allowedPhoneNumberCharacters))
       },
       label = label,
       error = error,

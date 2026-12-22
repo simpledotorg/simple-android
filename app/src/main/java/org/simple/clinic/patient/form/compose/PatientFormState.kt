@@ -72,6 +72,17 @@ fun TextFieldValue.withText(text: String): TextFieldValue {
   return TextFieldValue(text = text, selection = TextRange(cursor))
 }
 
+fun TextFieldValue.keepingOnly(allowedCharacters: String): TextFieldValue {
+  if (text.all { it in allowedCharacters }) return this
+
+  fun filteredIndex(index: Int) = text.take(index).count { it in allowedCharacters }
+
+  return TextFieldValue(
+      text = text.filter { it in allowedCharacters },
+      selection = TextRange(filteredIndex(selection.start), filteredIndex(selection.end))
+  )
+}
+
 private const val DATE_OF_BIRTH_MAX_DIGITS = 8
 private const val DATE_OF_BIRTH_MAX_LENGTH = 10
 

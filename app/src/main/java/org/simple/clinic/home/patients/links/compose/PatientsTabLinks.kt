@@ -23,7 +23,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.R
@@ -163,7 +162,7 @@ fun PatientsTabLinksContent(
           .padding(dimensionResource(R.dimen.spacing_8))
   ) {
     Text(
-        modifier = Modifier.padding(vertical = 2.dp + dimensionResource(R.dimen.spacing_8)),
+        modifier = Modifier.padding(vertical = dimensionResource(R.dimen.spacing_10)),
         text = stringResource(R.string.patients_links_title).uppercase(),
         style = SimpleTheme.typography.tag,
         color = SimpleTheme.colors.onSurface67
@@ -229,7 +228,7 @@ private fun LinkRow(
   ) {
     Row(
         modifier = Modifier.padding(
-            top = dimensionResource(R.dimen.spacing_18) + 1.dp,
+            top = dimensionResource(R.dimen.spacing_18) + dimensionResource(R.dimen.spacing_1),
             bottom = dimensionResource(R.dimen.spacing_18)
         ),
         verticalAlignment = Alignment.CenterVertically
@@ -263,7 +262,7 @@ private fun LinkImage(@DrawableRes iconRes: Int) {
 @Composable
 private fun LinkDivider() {
   Divider(
-      thickness = 1.dp,
+      thickness = dimensionResource(R.dimen.spacing_1),
       color = SimpleTheme.colors.onSurface11
   )
 }

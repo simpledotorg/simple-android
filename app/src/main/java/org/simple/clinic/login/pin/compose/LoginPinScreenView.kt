@@ -19,7 +19,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.security.pin.compose.PinEntryCardContent
@@ -49,7 +48,7 @@ fun LoginPinScreenView(
       ) {
         IconButton(
             modifier = Modifier
-                .padding(4.dp)
+                .padding(dimensionResource(R.dimen.spacing_4))
                 .testTag(LOGIN_PIN_BACK_BUTTON_TEST_TAG),
             onClick = onBackClick
         ) {

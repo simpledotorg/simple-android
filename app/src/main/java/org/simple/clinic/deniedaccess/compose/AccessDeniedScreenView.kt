@@ -18,12 +18,13 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
 const val ACCESS_DENIED_USER_NAME_TEST_TAG = "ACCESS_DENIED_USER_NAME"
+
+private val DescriptionLineHeight = 22.sp
 
 @Composable
 fun AccessDeniedScreenView(
@@ -61,7 +62,7 @@ fun AccessDeniedScreenView(
           modifier = Modifier
               .fillMaxWidth()
               .padding(horizontal = dimensionResource(R.dimen.spacing_16)),
-          shape = RoundedCornerShape(2.dp)
+          shape = RoundedCornerShape(dimensionResource(R.dimen.spacing_2))
       ) {
         Column(
             modifier = Modifier.padding(
@@ -81,7 +82,7 @@ fun AccessDeniedScreenView(
           Text(
               modifier = Modifier.fillMaxWidth(),
               text = stringResource(R.string.accessdeniedscreen_description),
-              style = SimpleTheme.typography.material.body2.copy(lineHeight = 22.sp),
+              style = SimpleTheme.typography.material.body2.copy(lineHeight = DescriptionLineHeight),
               color = SimpleTheme.colors.onSurface67
           )
         }

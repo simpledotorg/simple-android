@@ -20,7 +20,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.ContactType
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
@@ -32,6 +31,8 @@ const val CRITICAL_UPDATE_REASON_TEST_TAG = "CRITICAL_UPDATE_REASON"
 const val CRITICAL_UPDATE_NOW_TEST_TAG = "CRITICAL_UPDATE_NOW"
 const val CRITICAL_UPDATE_HELP_SECTION_TEST_TAG = "CRITICAL_UPDATE_HELP_SECTION"
 const val CRITICAL_UPDATE_CONTACT_SUPPORT_TEST_TAG = "CRITICAL_UPDATE_CONTACT_SUPPORT"
+
+private val DividerColor = Color(0xFFDADDE0)
 
 sealed interface CriticalUpdateReason {
 
@@ -124,8 +125,8 @@ private fun HelpSection(
         modifier = Modifier
             .padding(top = dimensionResource(R.dimen.spacing_24))
             .fillMaxWidth()
-            .height(1.dp)
-            .background(Color(0xFFDADDE0))
+            .height(dimensionResource(R.dimen.spacing_1))
+            .background(DividerColor)
     )
 
     Text(
@@ -166,7 +167,7 @@ private fun ContactSupportButton(
   }
 
   MaterialButton(
-      modifier = modifier.heightIn(min = 48.dp),
+      modifier = modifier.heightIn(min = dimensionResource(R.dimen.spacing_48)),
       onClick = onClick,
       colors = ButtonDefaults.buttonColors(
           backgroundColor = colorResource(backgroundColor),

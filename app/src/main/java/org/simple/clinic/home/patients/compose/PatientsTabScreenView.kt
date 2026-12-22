@@ -433,7 +433,7 @@ private fun UserStatusSnackbar(
           modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_4)),
           text = message,
           style = SimpleTheme.typography.material.body2,
-          color = onSnackbarColor.copy(alpha = 0.72f)
+          color = colorResource(org.simple.clinic.common.R.color.white_72)
       )
     }
 

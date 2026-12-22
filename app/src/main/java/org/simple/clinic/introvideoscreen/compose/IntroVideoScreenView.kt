@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -35,6 +34,8 @@ const val INTRO_VIDEO_SKIP_TEST_TAG = "INTRO_VIDEO_SKIP"
 const val INTRO_VIDEO_THUMBNAIL_TEST_TAG = "INTRO_VIDEO_THUMBNAIL"
 const val INTRO_VIDEO_WATCH_VIDEO_TEST_TAG = "INTRO_VIDEO_WATCH_VIDEO"
 
+private const val SUBTITLE_ALPHA = 0.34f
+
 @Composable
 fun IntroVideoScreenView(
     videoDuration: String,
@@ -43,7 +44,7 @@ fun IntroVideoScreenView(
     modifier: Modifier = Modifier,
     title: String = stringResource(R.string.screenintrovideo_how_to_use_simple_app),
 ) {
-  val contentColor = Color.White
+  val contentColor = colorResource(R.color.white)
 
   Column(
       modifier = modifier
@@ -81,7 +82,7 @@ fun IntroVideoScreenView(
           modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_24)),
           text = stringResource(R.string.simple_video_duration, videoDuration),
           style = SimpleTheme.typography.material.body2,
-          color = contentColor.copy(alpha = 0.34f)
+          color = contentColor.copy(alpha = SUBTITLE_ALPHA)
       )
 
       Image(

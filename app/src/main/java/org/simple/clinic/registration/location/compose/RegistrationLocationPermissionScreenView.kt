@@ -29,7 +29,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.components.TopAppBar
@@ -121,7 +120,7 @@ private fun PermissionRationale(
           topEnd = dimensionResource(R.dimen.spacing_4)
       ),
       backgroundColor = SimpleTheme.colors.material.surface,
-      elevation = 1.dp
+      elevation = dimensionResource(R.dimen.spacing_1)
   ) {
     Column(
         modifier = Modifier

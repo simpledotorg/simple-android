@@ -44,6 +44,9 @@ class DeferredEventSource<E> : EventSource<E> {
         run.set(false)
       }
       thread.interrupt()
+      if (Thread.currentThread() != thread) {
+        thread.join()
+      }
     }
   }
 

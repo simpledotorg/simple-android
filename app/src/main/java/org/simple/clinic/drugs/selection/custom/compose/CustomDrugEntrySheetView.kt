@@ -33,6 +33,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
@@ -235,7 +239,17 @@ private fun FrequencyField(
 ) {
   val hint = stringResource(R.string.custom_drug_entry_sheet_frequency)
 
-  Box(modifier = modifier) {
+  Box(
+      modifier = modifier
+          .semantics(mergeDescendants = true) {
+            role = Role.DropdownList
+            onClick {
+              onClick()
+              true
+            }
+          }
+          .testTag(CUSTOM_DRUG_ENTRY_FREQUENCY_TEST_TAG)
+  ) {
     TextField(
         modifier = Modifier
             .fillMaxWidth()
@@ -261,7 +275,7 @@ private fun FrequencyField(
         modifier = Modifier
             .matchParentSize()
             .clickable(onClick = onClick)
-            .testTag(CUSTOM_DRUG_ENTRY_FREQUENCY_TEST_TAG)
+            .clearAndSetSemantics {}
     )
   }
 }

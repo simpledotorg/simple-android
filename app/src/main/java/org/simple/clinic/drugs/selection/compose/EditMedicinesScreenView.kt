@@ -1,6 +1,6 @@
 package org.simple.clinic.drugs.selection.compose
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +31,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
@@ -225,7 +226,13 @@ private fun PrescribedDrugItem(
       shape = if (hasTopCorners) GroupedCardShapes.top else RectangleShape,
       elevation = dimensionResource(R.dimen.spacing_1)
   ) {
-    Column(modifier = Modifier.clickable(onClick = onClick)) {
+    Column(
+        modifier = Modifier.toggleable(
+            value = isChecked,
+            role = Role.Checkbox,
+            onValueChange = { onClick() }
+        )
+    ) {
       Row(
           modifier = Modifier.heightIn(min = dimensionResource(R.dimen.spacing_48)),
           verticalAlignment = Alignment.CenterVertically

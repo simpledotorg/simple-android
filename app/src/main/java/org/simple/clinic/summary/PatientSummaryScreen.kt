@@ -484,7 +484,9 @@ class PatientSummaryScreen :
           }
           medicalHistoryErrorDialog()
         } finally {
-          pendingMedicalHistoryErrorDialog = null
+          if (pendingMedicalHistoryErrorDialog === medicalHistoryErrorDialog) {
+            pendingMedicalHistoryErrorDialog = null
+          }
         }
       }
     }

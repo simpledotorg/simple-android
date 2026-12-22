@@ -57,7 +57,7 @@ class FacilityPickerLoop @AssistedInject constructor(
 
     MobiusDelegate.forView(
         events = events,
-        defaultModel = FacilityPickerModel.create(),
+        defaultModel = FacilityPickerModel.create().queryChanged(searchQuery),
         update = FacilityPickerUpdate(pickFrom),
         effectHandler = effectHandlerFactory.inject(this).build(),
         init = FacilityPickerInit(pickFrom, config),

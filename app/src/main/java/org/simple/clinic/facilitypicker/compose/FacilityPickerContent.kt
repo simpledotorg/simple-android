@@ -2,47 +2,31 @@ package org.simple.clinic.facilitypicker.compose
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.DragInteraction
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -65,6 +49,8 @@ import org.simple.clinic.facility.change.FacilityListItem.Header
 import org.simple.clinic.patient.SyncStatus
 import java.time.Instant
 import java.util.UUID
+import org.simple.clinic.common.ui.components.SearchTextField
+import org.simple.clinic.widgets.compose.SearchTopAppBar
 
 const val FACILITY_PICKER_SEARCH_TEST_TAG = "FACILITY_PICKER_SEARCH"
 const val FACILITY_PICKER_BACK_TEST_TAG = "FACILITY_PICKER_BACK"
@@ -107,97 +93,35 @@ private fun FacilityPickerAppBar(
     onSearchQueryChange: (String) -> Unit,
     onBackClick: () -> Unit,
 ) {
-  val accentColor = colorResource(org.simple.clinic.common.R.color.simple_light_blue_500)
   val focusRequester = remember { FocusRequester() }
   val keyboardController = LocalSoftwareKeyboardController.current
-  var hasFocus by remember { mutableStateOf(false) }
 
   LaunchedEffect(Unit) {
     focusRequester.requestFocus()
     keyboardController?.hide()
   }
 
-  Surface(
-      color = SimpleTheme.colors.material.surface,
-      elevation = 4.dp
+  SearchTopAppBar(
+      onBackClick = onBackClick,
+      showProgress = showProgress,
+      backButtonTestTag = FACILITY_PICKER_BACK_TEST_TAG,
+      progressTestTag = FACILITY_PICKER_PROGRESS_TEST_TAG
   ) {
-    Column(modifier = Modifier.statusBarsPadding()) {
-      Row(
-          modifier = Modifier
-              .fillMaxWidth()
-              .height(56.dp),
-          verticalAlignment = Alignment.CenterVertically
-      ) {
-        Box(
-            modifier = Modifier.width(56.dp),
-            contentAlignment = Alignment.Center
-        ) {
-          IconButton(
-              modifier = Modifier.testTag(FACILITY_PICKER_BACK_TEST_TAG),
-              onClick = onBackClick
-          ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back_24dp),
-                contentDescription = null,
-                tint = SimpleTheme.colors.material.onSurface
-            )
-          }
-        }
-
-        BasicTextField(
-            modifier = Modifier
-                .weight(1f)
-                .focusRequester(focusRequester)
-                .onFocusChanged { hasFocus = it.isFocused }
-                .testTag(FACILITY_PICKER_SEARCH_TEST_TAG),
-            value = searchQuery,
-            onValueChange = onSearchQueryChange,
-            singleLine = true,
-            textStyle = SimpleTheme.typography.material.body1.copy(color = SimpleTheme.colors.material.onSurface),
-            cursorBrush = SolidColor(accentColor),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                keyboardType = KeyboardType.Text,
-                imeAction = ImeAction.Done,
-                showKeyboardOnFocus = false
-            ),
-            decorationBox = { innerTextField ->
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.weight(1f)) {
-                  if (searchQuery.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.facilitypicker_search_hint),
-                        style = SimpleTheme.typography.material.body1,
-                        color = SimpleTheme.colors.onSurface67,
-                        maxLines = 1
-                    )
-                  }
-                  innerTextField()
-                }
-
-                if (hasFocus && searchQuery.isNotEmpty()) {
-                  IconButton(onClick = { onSearchQueryChange("") }) {
-                    Icon(
-                        imageVector = Icons.Filled.Cancel,
-                        contentDescription = null,
-                        tint = SimpleTheme.colors.onSurface67
-                    )
-                  }
-                }
-              }
-            }
+    SearchTextField(
+        modifier = Modifier
+            .focusRequester(focusRequester)
+            .testTag(FACILITY_PICKER_SEARCH_TEST_TAG),
+        value = searchQuery,
+        onValueChange = onSearchQueryChange,
+        hint = stringResource(R.string.facilitypicker_search_hint),
+        textStyle = SimpleTheme.typography.material.body1,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Done,
+            showKeyboardOnFocus = false
         )
-      }
-
-      if (showProgress) {
-        LinearProgressIndicator(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(FACILITY_PICKER_PROGRESS_TEST_TAG),
-            color = accentColor
-        )
-      }
-    }
+    )
   }
 }
 

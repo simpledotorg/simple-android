@@ -10,22 +10,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.Card
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,9 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
@@ -46,7 +38,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -65,6 +56,7 @@ import org.simple.clinic.home.overdue.search.OverdueAppointmentSearchListItem.Se
 import org.simple.clinic.patient.Gender
 import java.util.UUID
 import org.simple.clinic.common.ui.components.TextButton
+import org.simple.clinic.widgets.compose.SearchTopAppBar
 
 const val OVERDUE_SEARCH_RESULTS_TEST_TAG = "OVERDUE_SEARCH_RESULTS"
 const val OVERDUE_SEARCH_NO_RESULTS_TEST_TAG = "OVERDUE_SEARCH_NO_RESULTS"
@@ -182,58 +174,21 @@ private fun OverdueSearchAppBar(
     onSearchQueryChange: (TextFieldValue) -> Unit,
     onSearchInputsChange: (List<String>) -> Unit,
 ) {
-  Surface(
-      color = SimpleTheme.colors.material.surface,
-      elevation = 4.dp
+  SearchTopAppBar(
+      onBackClick = onBackClick,
+      showProgress = showProgress,
+      backButtonTestTag = OVERDUE_SEARCH_BACK_TEST_TAG
   ) {
-    Column(modifier = Modifier.statusBarsPadding()) {
-      Row(
-          modifier = Modifier
-              .fillMaxWidth()
-              .heightIn(min = 56.dp)
-      ) {
-        Box(
-            modifier = Modifier.size(56.dp),
-            contentAlignment = Alignment.Center
-        ) {
-          IconButton(
-              modifier = Modifier.testTag(OVERDUE_SEARCH_BACK_TEST_TAG),
-              onClick = onBackClick
-          ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back_24dp),
-                contentDescription = null,
-                tint = SimpleTheme.colors.material.onSurface
-            )
-          }
-        }
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 56.dp)
-                .padding(end = dimensionResource(R.dimen.spacing_16)),
-            contentAlignment = Alignment.CenterStart
-        ) {
-          ChipInputAutoCompleteTextField(
-              inputs = searchInputs,
-              query = searchQuery,
-              hint = stringResource(R.string.overdue_search_hint),
-              allowedCharacters = allowedCharacters,
-              onQueryChange = onSearchQueryChange,
-              onInputsChange = onSearchInputsChange,
-              focusRequester = focusRequester
-          )
-        }
-      }
-
-      if (showProgress) {
-        LinearProgressIndicator(
-            modifier = Modifier.fillMaxWidth(),
-            color = colorResource(org.simple.clinic.common.R.color.simple_light_blue_500)
-        )
-      }
-    }
+    ChipInputAutoCompleteTextField(
+        modifier = Modifier.padding(end = dimensionResource(R.dimen.spacing_16)),
+        inputs = searchInputs,
+        query = searchQuery,
+        hint = stringResource(R.string.overdue_search_hint),
+        allowedCharacters = allowedCharacters,
+        onQueryChange = onSearchQueryChange,
+        onInputsChange = onSearchInputsChange,
+        focusRequester = focusRequester
+    )
   }
 }
 

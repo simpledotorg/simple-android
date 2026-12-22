@@ -4,45 +4,29 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Divider
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,6 +54,9 @@ import org.simple.clinic.drugs.selection.custom.drugfrequency.country.DrugFreque
 import org.simple.clinic.storage.Timestamps
 import java.time.Instant
 import java.util.UUID
+import org.simple.clinic.common.ui.components.KeyboardRequestEffect
+import org.simple.clinic.common.ui.components.SearchTextField
+import org.simple.clinic.widgets.compose.SearchTopAppBar
 
 const val DRUG_SEARCH_QUERY_TEST_TAG = "DRUG_SEARCH_QUERY"
 const val DRUG_SEARCH_RESULTS_TEST_TAG = "DRUG_SEARCH_RESULTS"
@@ -129,102 +116,36 @@ private fun DrugSearchAppBar(
     onBackClick: () -> Unit,
     onSearchQueryChange: (TextFieldValue) -> Unit,
 ) {
-  val accentColor = colorResource(org.simple.clinic.common.R.color.simple_light_blue_500)
   val focusRequester = remember { FocusRequester() }
-  val keyboardController = LocalSoftwareKeyboardController.current
   val hint = stringResource(R.string.customdrugssearch_hint)
-  var hasFocus by remember { mutableStateOf(false) }
 
-  LaunchedEffect(requestKeyboard) {
-    if (requestKeyboard) {
-      focusRequester.requestFocus()
-      keyboardController?.show()
-      onKeyboardRequested()
-    }
-  }
+  KeyboardRequestEffect(
+      requestKeyboard = requestKeyboard,
+      focusRequester = focusRequester,
+      onKeyboardRequested = onKeyboardRequested
+  )
 
-  Surface(
-      color = SimpleTheme.colors.material.surface,
-      elevation = 4.dp
+  SearchTopAppBar(
+      onBackClick = onBackClick,
+      showProgress = showProgress,
+      backButtonTestTag = DRUG_SEARCH_BACK_TEST_TAG,
+      progressTestTag = DRUG_SEARCH_PROGRESS_TEST_TAG
   ) {
-    Column(modifier = Modifier.statusBarsPadding()) {
-      Row(
-          modifier = Modifier
-              .fillMaxWidth()
-              .height(56.dp),
-          verticalAlignment = Alignment.CenterVertically
-      ) {
-        Box(
-            modifier = Modifier.width(56.dp),
-            contentAlignment = Alignment.Center
-        ) {
-          IconButton(
-              modifier = Modifier.testTag(DRUG_SEARCH_BACK_TEST_TAG),
-              onClick = onBackClick
-          ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back_24dp),
-                contentDescription = null,
-                tint = SimpleTheme.colors.material.onSurface
-            )
-          }
-        }
-
-        BasicTextField(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = dimensionResource(R.dimen.spacing_4))
-                .focusRequester(focusRequester)
-                .onFocusChanged { hasFocus = it.isFocused }
-                .semantics { contentDescription = hint }
-                .testTag(DRUG_SEARCH_QUERY_TEST_TAG),
-            value = searchQuery,
-            onValueChange = onSearchQueryChange,
-            singleLine = true,
-            textStyle = SimpleTheme.typography.body0.copy(color = SimpleTheme.colors.material.onSurface),
-            cursorBrush = SolidColor(accentColor),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                autoCorrectEnabled = false,
-                imeAction = ImeAction.Search
-            ),
-            decorationBox = { innerTextField ->
-              Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.weight(1f)) {
-                  if (searchQuery.text.isEmpty()) {
-                    Text(
-                        text = hint,
-                        style = SimpleTheme.typography.body0,
-                        color = SimpleTheme.colors.onSurface67,
-                        maxLines = 1
-                    )
-                  }
-                  innerTextField()
-                }
-
-                if (hasFocus && searchQuery.text.isNotEmpty()) {
-                  IconButton(onClick = { onSearchQueryChange(TextFieldValue("")) }) {
-                    Icon(
-                        imageVector = Icons.Filled.Cancel,
-                        contentDescription = null,
-                        tint = SimpleTheme.colors.onSurface67
-                    )
-                  }
-                }
-              }
-            }
+    SearchTextField(
+        modifier = Modifier
+            .padding(end = dimensionResource(R.dimen.spacing_4))
+            .focusRequester(focusRequester)
+            .semantics { contentDescription = hint }
+            .testTag(DRUG_SEARCH_QUERY_TEST_TAG),
+        value = searchQuery,
+        onValueChange = onSearchQueryChange,
+        hint = hint,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Words,
+            autoCorrectEnabled = false,
+            imeAction = ImeAction.Search
         )
-      }
-
-      if (showProgress) {
-        LinearProgressIndicator(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(DRUG_SEARCH_PROGRESS_TEST_TAG),
-            color = accentColor
-        )
-      }
-    }
+    )
   }
 }
 

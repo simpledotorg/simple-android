@@ -37,6 +37,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.getSystemService
 import kotlinx.coroutines.flow.filterIsInstance
@@ -121,7 +123,6 @@ private fun FacilityPickerAppBar(
         value = searchQuery,
         onValueChange = onSearchQueryChange,
         hint = stringResource(R.string.facilitypicker_search_hint),
-        textStyle = SimpleTheme.typography.material.body1,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             keyboardType = KeyboardType.Text,
@@ -256,13 +257,13 @@ private fun FacilityOptionItem(
     ) {
       Text(
           text = name,
-          style = SimpleTheme.typography.material.body1,
+          style = SimpleTheme.typography.material.body1.matchingTextViewHeight(),
           color = SimpleTheme.colors.material.primary
       )
       Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_4)))
       Text(
           text = address,
-          style = SimpleTheme.typography.material.body2,
+          style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
           color = SimpleTheme.colors.onSurface67
       )
     }
@@ -297,6 +298,13 @@ private fun previewFacility(
     ),
     syncGroup = ""
 )
+
+private val textViewLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.LastLineBottom
+)
+
+private fun TextStyle.matchingTextViewHeight() = copy(lineHeightStyle = textViewLineHeightStyle)
 
 @Preview
 @Composable

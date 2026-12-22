@@ -18,6 +18,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -62,7 +64,7 @@ fun RecentPatientCard(
         Text(
             modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_4)),
             text = stringResource(R.string.patients_recentpatients_nameage, model.name, model.age.toString()),
-            style = SimpleTheme.typography.material.subtitle1,
+            style = SimpleTheme.typography.material.subtitle1.matchingTextViewHeight(),
             color = SimpleTheme.colors.material.primary
         )
 
@@ -71,7 +73,7 @@ fun RecentPatientCard(
           Text(
               modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_12)),
               text = statusText,
-              style = SimpleTheme.typography.material.body2,
+              style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
               color = green
           )
         }
@@ -90,7 +92,7 @@ fun RecentPatientCard(
             Text(
                 modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_4)),
                 text = stringResource(R.string.patient_facility_reassignment),
-                style = SimpleTheme.typography.material.body2,
+                style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
                 color = green
             )
           }
@@ -100,13 +102,13 @@ fun RecentPatientCard(
           Text(
               modifier = Modifier.alignByBaseline(),
               text = stringResource(R.string.recent_patients_itemview_last_seen).uppercase(),
-              style = SimpleTheme.typography.tag,
+              style = SimpleTheme.typography.tag.matchingTextViewHeight(),
               color = secondaryColor
           )
           Text(
               modifier = Modifier.alignByBaseline(),
               text = model.dateFormatter.format(model.updatedAt.toLocalDateAtZone(model.clock.zone)),
-              style = SimpleTheme.typography.material.body2,
+              style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
               color = secondaryColor,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis
@@ -135,6 +137,13 @@ private fun statusText(model: RecentPatientUiModel): String? {
     else -> null
   }
 }
+
+private val textViewLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.LastLineBottom
+)
+
+private fun TextStyle.matchingTextViewHeight() = copy(lineHeightStyle = textViewLineHeightStyle)
 
 @Preview
 @Composable

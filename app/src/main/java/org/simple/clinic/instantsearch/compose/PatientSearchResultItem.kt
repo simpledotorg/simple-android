@@ -25,6 +25,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -79,7 +80,7 @@ fun PatientSearchResultItem(
         Text(
             modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_4)),
             text = nameHighlight(nameAgeGender, model.fullName, searchQuery, highlightColor),
-            style = SimpleTheme.typography.body0Medium,
+            style = SimpleTheme.typography.body0Medium.matchingTextViewHeight(),
             color = SimpleTheme.colors.material.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -87,7 +88,7 @@ fun PatientSearchResultItem(
 
         Text(
             text = model.address.completeAddress,
-            style = SimpleTheme.typography.material.body2,
+            style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
             color = SimpleTheme.colors.material.onSurface
         )
 
@@ -124,7 +125,7 @@ fun PatientSearchResultItem(
           Text(
               modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_12)),
               text = model.assignedFacilityName,
-              style = SimpleTheme.typography.material.body2,
+              style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
               color = SimpleTheme.colors.material.error,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis
@@ -154,13 +155,13 @@ private fun LabelledValue(
   Row(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_12))) {
     Text(
         text = label,
-        style = SimpleTheme.typography.body2Bold,
+        style = SimpleTheme.typography.body2Bold.matchingTextViewHeight(),
         color = color
     )
     Text(
         modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_8)),
         text = value,
-        style = valueStyle,
+        style = valueStyle.matchingTextViewHeight(),
         color = color,
         maxLines = if (singleLineValue) 1 else Int.MAX_VALUE,
         overflow = if (singleLineValue) TextOverflow.Ellipsis else TextOverflow.Clip
@@ -184,7 +185,7 @@ private fun FacilityReassignmentLabel() {
     Text(
         modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_4)),
         text = stringResource(R.string.patient_facility_reassignment),
-        style = SimpleTheme.typography.material.body2,
+        style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
         color = color
     )
   }
@@ -212,7 +213,7 @@ private fun PatientDiedLabel() {
     Text(
         modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_4)),
         text = stringResource(R.string.patient_status_died),
-        style = SimpleTheme.typography.material.body2,
+        style = SimpleTheme.typography.material.body2.matchingTextViewHeight(),
         color = SimpleTheme.colors.material.onError
     )
   }
@@ -267,6 +268,13 @@ private fun highlight(
   append(text)
   addStyle(SpanStyle(background = highlightColor), start, end)
 }
+
+private val textViewLineHeightStyle = LineHeightStyle(
+    alignment = LineHeightStyle.Alignment.Center,
+    trim = LineHeightStyle.Trim.LastLineBottom
+)
+
+private fun TextStyle.matchingTextViewHeight() = copy(lineHeightStyle = textViewLineHeightStyle)
 
 @Preview
 @Composable

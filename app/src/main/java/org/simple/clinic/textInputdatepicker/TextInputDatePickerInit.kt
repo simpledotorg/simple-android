@@ -6,6 +6,12 @@ import org.simple.clinic.textInputdatepicker.TextInputDatePickerEffect.Prefilled
 
 class TextInputDatePickerInit : Init<TextInputDatePickerModel, TextInputDatePickerEffect> {
   override fun init(model: TextInputDatePickerModel): First<TextInputDatePickerModel, TextInputDatePickerEffect> {
-    return First.first(model, setOf(PrefilledDate(model.prefilledDate)))
+    val hasEnteredDate = model.day.isNotEmpty() || model.month.isNotEmpty() || model.year.isNotEmpty()
+
+    return if (hasEnteredDate) {
+      First.first(model)
+    } else {
+      First.first(model, setOf(PrefilledDate(model.prefilledDate)))
+    }
   }
 }

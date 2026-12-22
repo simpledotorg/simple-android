@@ -72,6 +72,7 @@ class DrugsSearchScreen : BaseScreen<
   private var showResults by mutableStateOf(true)
   private var scrollToTopRequests by mutableStateOf(0)
   private var requestKeyboard by mutableStateOf(false)
+  private var restoredSearchQuery: String? = null
 
   companion object {
     private const val KEY_SEARCH_QUERY = "drugs_search_query"
@@ -120,6 +121,7 @@ class DrugsSearchScreen : BaseScreen<
     if (savedInstanceState != null) {
       val savedQuery = savedInstanceState.getString(KEY_SEARCH_QUERY).orEmpty()
       searchQuery = TextFieldValue(text = savedQuery, selection = TextRange(savedQuery.length))
+      restoredSearchQuery = savedQuery.takeIf { it.isNotBlank() }
     }
   }
 
@@ -191,8 +193,14 @@ class DrugsSearchScreen : BaseScreen<
   }
 
   private fun searchQueryChanges(): Observable<UiEvent> {
-    return searchQueryTextChanges
-        .debounce(Duration.ofMillis(500))
+    return Observable
+        .defer {
+          val textChanges = searchQueryTextChanges.debounce(Duration.ofMillis(500))
+          val restoredQuery = restoredSearchQuery
+          restoredSearchQuery = null
+
+          if (restoredQuery != null) textChanges.startWith(restoredQuery) else textChanges
+        }
         .map { searchQuery -> SearchQueryChanged(searchQuery.trim()) }
   }
 

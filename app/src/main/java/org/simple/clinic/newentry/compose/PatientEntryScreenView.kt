@@ -493,8 +493,8 @@ private fun PatientEntryForm(
         checked = isConsentGranted,
         onCheckedChange = onConsentChange,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = colorResource(R.color.simple_light_blue_500),
-            checkedTrackColor = colorResource(R.color.simple_light_blue_500)
+            checkedThumbColor = SimpleTheme.colors.material.primary,
+            checkedTrackColor = SimpleTheme.colors.material.primary
         )
     )
     Text(

@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,9 +14,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
@@ -51,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -73,6 +69,7 @@ import org.simple.clinic.patient.form.compose.PatientFormTextFields
 import org.simple.clinic.patient.form.compose.patientFormScrollContent
 import org.simple.clinic.patient.form.compose.rememberPatientFormFieldRequesters
 import org.simple.clinic.common.ui.components.ErrorText
+import org.simple.clinic.patient.form.compose.PatientFormIdentifierRow
 
 const val PATIENT_ENTRY_BACK_TEST_TAG = "PATIENT_ENTRY_BACK"
 const val PATIENT_ENTRY_SAVE_TEST_TAG = "PATIENT_ENTRY_SAVE"
@@ -216,7 +213,7 @@ fun PatientEntryScreenView(
       ) {
         IconButton(
             modifier = Modifier
-                .size(48.dp)
+                .size(dimensionResource(R.dimen.spacing_48))
                 .testTag(PATIENT_ENTRY_BACK_TEST_TAG),
             onClick = onBackClick
         ) {
@@ -535,28 +532,13 @@ private fun IdentifierRow(
     identifier: String,
     modifier: Modifier = Modifier,
 ) {
-  Row(
-      modifier = modifier
-          .fillMaxWidth()
-          .background(
-              color = colorResource(org.simple.clinic.common.R.color.simple_yellow_100),
-              shape = RoundedCornerShape(2.dp)
-          )
-          .padding(dimensionResource(R.dimen.spacing_4)),
-      verticalAlignment = Alignment.CenterVertically
-  ) {
-    Icon(
-        painter = painterResource(R.drawable.patient_id_card),
-        contentDescription = null,
-        tint = SimpleTheme.colors.onSurface67
-    )
-    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_12)))
-    Text(
-        text = identifier,
-        style = SimpleTheme.typography.body1Numeric,
-        color = SimpleTheme.colors.material.onBackground
-    )
-  }
+  PatientFormIdentifierRow(
+      modifier = modifier,
+      identifier = identifier,
+      backgroundColor = colorResource(org.simple.clinic.common.R.color.simple_yellow_100),
+      backgroundShape = SimpleTheme.shapes.small,
+      textColor = SimpleTheme.colors.material.onBackground
+  )
 }
 
 private fun PatientFormFieldVisibility.isVisible(field: PatientFormField): Boolean {

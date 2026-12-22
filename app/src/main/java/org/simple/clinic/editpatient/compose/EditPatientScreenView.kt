@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -39,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleRedInverseTheme
@@ -61,6 +57,8 @@ import org.simple.clinic.patient.form.compose.PatientFormSaveButtonFrame
 import org.simple.clinic.patient.form.compose.PatientFormTextFields
 import org.simple.clinic.patient.form.compose.patientFormScrollContent
 import org.simple.clinic.patient.form.compose.rememberPatientFormFieldRequesters
+import org.simple.clinic.patient.form.compose.PatientFormIdentifierRow
+import androidx.compose.foundation.layout.PaddingValues
 
 const val EDIT_PATIENT_BACK_TEST_TAG = "EDIT_PATIENT_BACK"
 const val EDIT_PATIENT_SAVE_TEST_TAG = "EDIT_PATIENT_SAVE"
@@ -72,7 +70,6 @@ const val EDIT_PATIENT_SHR_ID_TEST_TAG = "EDIT_PATIENT_SHR_ID"
 const val EDIT_PATIENT_ADD_SHR_ID_TEST_TAG = "EDIT_PATIENT_ADD_SHR_ID"
 const val EDIT_PATIENT_REMOVE_SHR_ID_TEST_TAG = "EDIT_PATIENT_REMOVE_SHR_ID"
 
-private val HIGHLIGHTED_IDENTIFIER_OFFSET = 8.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -200,7 +197,7 @@ fun EditPatientScreenView(
 
         IconButton(
             modifier = Modifier
-                .size(56.dp)
+                .size(dimensionResource(R.dimen.spacing_56))
                 .testTag(EDIT_PATIENT_BACK_TEST_TAG),
             onClick = onBackClick
         ) {
@@ -429,36 +426,20 @@ private fun IdentifierRow(
     isHighlighted: Boolean,
     modifier: Modifier = Modifier,
 ) {
-  val verticalPadding = if (isHighlighted) dimensionResource(R.dimen.spacing_4) else 0.dp
-  val background = if (isHighlighted) {
-    colorResource(org.simple.clinic.common.R.color.simple_yellow_100)
-  } else {
-    Color.Transparent
-  }
-
-  Row(
-      modifier = modifier
-          .extendStart(HIGHLIGHTED_IDENTIFIER_OFFSET)
-          .fillMaxWidth()
-          .background(background)
-          .padding(
-              horizontal = dimensionResource(R.dimen.spacing_8),
-              vertical = verticalPadding
-          ),
-      verticalAlignment = Alignment.CenterVertically
-  ) {
-    Icon(
-        painter = painterResource(R.drawable.patient_id_card),
-        contentDescription = null,
-        tint = SimpleTheme.colors.onSurface67
-    )
-    Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
-    Text(
-        text = identifier,
-        style = SimpleTheme.typography.body1Numeric,
-        color = SimpleTheme.colors.material.onSurface
-    )
-  }
+  PatientFormIdentifierRow(
+      modifier = modifier.extendStart(dimensionResource(R.dimen.spacing_8)),
+      identifier = identifier,
+      backgroundColor = if (isHighlighted) {
+        colorResource(org.simple.clinic.common.R.color.simple_yellow_100)
+      } else {
+        Color.Transparent
+      },
+      contentPadding = PaddingValues(
+          horizontal = dimensionResource(R.dimen.spacing_8),
+          vertical = if (isHighlighted) dimensionResource(R.dimen.spacing_4) else dimensionResource(R.dimen.spacing_0)
+      ),
+      iconToTextSpacing = dimensionResource(R.dimen.spacing_8)
+  )
 }
 
 private fun Modifier.extendStart(amount: Dp): Modifier = layout { measurable, constraints ->

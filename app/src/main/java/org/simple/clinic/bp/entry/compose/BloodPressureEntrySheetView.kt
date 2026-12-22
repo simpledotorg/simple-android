@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
@@ -36,15 +35,11 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
@@ -52,12 +47,12 @@ import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType.BP_ENTRY
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType.DATE_ENTRY
 import org.simple.clinic.common.ui.components.MeasurementSeparator
-import org.simple.clinic.common.ui.components.MeasurementTextField
-import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.LabelledMeasurementTextField
+import org.simple.clinic.common.ui.components.DateInputRow
 
 const val BP_ENTRY_SYSTOLIC_TEST_TAG = "BP_ENTRY_SYSTOLIC"
 const val BP_ENTRY_DIASTOLIC_TEST_TAG = "BP_ENTRY_DIASTOLIC"
@@ -275,29 +270,30 @@ private fun BloodPressureReadingEntry(
               .padding(bottom = dimensionResource(R.dimen.spacing_8)),
           horizontalArrangement = Arrangement.Center
       ) {
-        LabelledMeasurementField(
+        LabelledMeasurementTextField(
             modifier = Modifier.alignByBaseline(),
+            fieldModifier = Modifier
+                .focusRequester(requesters.getValue(BloodPressureEntryField.SYSTOLIC))
+                .testTag(BP_ENTRY_SYSTOLIC_TEST_TAG),
             value = systolic,
             onValueChange = onSystolicChange,
             label = stringResource(R.string.bloodpressureentry_systolic),
-            labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = MeasurementTextFieldDefaults.MinWidth,
-            imeAction = ImeAction.Done,
-            onDone = onDoneClick,
-            focusRequester = requesters.getValue(BloodPressureEntryField.SYSTOLIC),
-            testTag = BP_ENTRY_SYSTOLIC_TEST_TAG
+            keyboardActions = KeyboardActions(onDone = { onDoneClick() })
         )
 
         MeasurementSeparator(modifier = Modifier.alignByBaseline())
 
-        LabelledMeasurementField(
+        LabelledMeasurementTextField(
             modifier = Modifier.alignByBaseline(),
-            fieldModifier = Modifier.onPreviewKeyEvent { event ->
-              if (event.type == KeyEventType.KeyDown && event.key == Key.Backspace && diastolic.text.isEmpty()) {
-                onDiastolicBackspace()
-              }
-              false
-            },
+            fieldModifier = Modifier
+                .onPreviewKeyEvent { event ->
+                  if (event.type == KeyEventType.KeyDown && event.key == Key.Backspace && diastolic.text.isEmpty()) {
+                    onDiastolicBackspace()
+                  }
+                  false
+                }
+                .focusRequester(requesters.getValue(BloodPressureEntryField.DIASTOLIC))
+                .testTag(BP_ENTRY_DIASTOLIC_TEST_TAG),
             value = diastolic,
             onValueChange = { newValue ->
               if (newValue.text.length == diastolic.text.length - 1) {
@@ -306,12 +302,8 @@ private fun BloodPressureReadingEntry(
               onDiastolicChange(newValue)
             },
             label = stringResource(R.string.bloodpressureentry_diastolic),
-            labelTopPadding = 0.dp,
-            minWidth = MeasurementTextFieldDefaults.MinWidth,
-            imeAction = ImeAction.Done,
-            onDone = onDoneClick,
-            focusRequester = requesters.getValue(BloodPressureEntryField.DIASTOLIC),
-            testTag = BP_ENTRY_DIASTOLIC_TEST_TAG
+            labelTopPadding = dimensionResource(R.dimen.spacing_0),
+            keyboardActions = KeyboardActions(onDone = { onDoneClick() })
         )
       }
     }
@@ -386,55 +378,31 @@ private fun BloodPressureDateEntry(
           textAlign = TextAlign.Center
       )
 
-      Row(
+      DateInputRow(
           modifier = Modifier
-              .fillMaxWidth()
+              .align(Alignment.CenterHorizontally)
               .padding(top = dimensionResource(R.dimen.spacing_16)),
-          horizontalArrangement = Arrangement.Center
-      ) {
-        LabelledMeasurementField(
-            modifier = Modifier.alignByBaseline(),
-            value = day,
-            onValueChange = onDayChange,
-            label = stringResource(R.string.bloodpressureentry_day),
-            labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
-            imeAction = ImeAction.Next,
-            onDone = null,
-            focusRequester = requesters.getValue(BloodPressureEntryField.DAY),
-            testTag = BP_ENTRY_DAY_TEST_TAG
-        )
-
-        MeasurementSeparator(modifier = Modifier.alignByBaseline())
-
-        LabelledMeasurementField(
-            modifier = Modifier.alignByBaseline(),
-            value = month,
-            onValueChange = onMonthChange,
-            label = stringResource(R.string.bloodpressureentry_month),
-            labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
-            imeAction = ImeAction.Next,
-            onDone = null,
-            focusRequester = requesters.getValue(BloodPressureEntryField.MONTH),
-            testTag = BP_ENTRY_MONTH_TEST_TAG
-        )
-
-        MeasurementSeparator(modifier = Modifier.alignByBaseline())
-
-        LabelledMeasurementField(
-            modifier = Modifier.alignByBaseline(),
-            value = year,
-            onValueChange = onYearChange,
-            label = stringResource(R.string.bloodpressureentry_year),
-            labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
-            imeAction = ImeAction.Done,
-            onDone = onDoneClick,
-            focusRequester = requesters.getValue(BloodPressureEntryField.YEAR),
-            testTag = BP_ENTRY_YEAR_TEST_TAG
-        )
-      }
+          dayFieldModifier = Modifier
+              .focusRequester(requesters.getValue(BloodPressureEntryField.DAY))
+              .testTag(BP_ENTRY_DAY_TEST_TAG),
+          monthFieldModifier = Modifier
+              .focusRequester(requesters.getValue(BloodPressureEntryField.MONTH))
+              .testTag(BP_ENTRY_MONTH_TEST_TAG),
+          yearFieldModifier = Modifier
+              .focusRequester(requesters.getValue(BloodPressureEntryField.YEAR))
+              .testTag(BP_ENTRY_YEAR_TEST_TAG),
+          day = day,
+          month = month,
+          year = year,
+          dayLabel = stringResource(R.string.bloodpressureentry_day),
+          monthLabel = stringResource(R.string.bloodpressureentry_month),
+          yearLabel = stringResource(R.string.bloodpressureentry_year),
+          onDayChange = onDayChange,
+          onMonthChange = onMonthChange,
+          onYearChange = onYearChange,
+          onDone = onDoneClick,
+          dayAndMonthImeAction = ImeAction.Next
+      )
 
       if (dateError != null) {
         Text(
@@ -465,57 +433,6 @@ private fun BloodPressureDateEntry(
           tint = SimpleTheme.colors.material.primary
       )
     }
-  }
-}
-
-@Composable
-private fun LabelledMeasurementField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    label: String,
-    labelTopPadding: Dp,
-    minWidth: Dp,
-    imeAction: ImeAction,
-    onDone: (() -> Unit)?,
-    focusRequester: FocusRequester,
-    testTag: String,
-    modifier: Modifier = Modifier,
-    fieldModifier: Modifier = Modifier,
-) {
-  Column(
-      modifier = modifier,
-      horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    MeasurementTextField(
-        modifier = fieldModifier
-            .focusRequester(focusRequester)
-            .semantics { contentDescription = label }
-            .testTag(testTag),
-        value = value,
-        onValueChange = { newValue ->
-          val digits = newValue.text.filter(Char::isDigit)
-          if (digits == newValue.text) {
-            onValueChange(newValue)
-          } else {
-            onValueChange(TextFieldValue(text = digits, selection = TextRange(digits.length)))
-          }
-        },
-        minWidth = minWidth,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
-            imeAction = imeAction,
-            autoCorrectEnabled = false
-        ),
-        keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default
-    )
-
-    Text(
-        modifier = Modifier.padding(top = labelTopPadding),
-        text = label,
-        style = SimpleTheme.typography.material.body2,
-        color = SimpleTheme.colors.onSurface67,
-        textAlign = TextAlign.Center
-    )
   }
 }
 

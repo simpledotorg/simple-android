@@ -1,12 +1,9 @@
 package org.simple.clinic.textInputdatepicker.compose
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Surface
@@ -24,18 +21,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.MeasurementSeparator
-import org.simple.clinic.common.ui.components.MeasurementTextField
-import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.DateInputRow
 
 const val TEXT_INPUT_DATE_PICKER_CLOSE_TEST_TAG = "TEXT_INPUT_DATE_PICKER_CLOSE"
 const val TEXT_INPUT_DATE_PICKER_DAY_TEST_TAG = "TEXT_INPUT_DATE_PICKER_DAY"
@@ -94,52 +85,32 @@ fun TextInputDatePickerSheetView(
       )
     }
 
-    Row(
+    DateInputRow(
         modifier = Modifier
-            .fillMaxWidth()
+            .align(Alignment.CenterHorizontally)
             .padding(
                 start = dimensionResource(R.dimen.spacing_24),
                 top = dimensionResource(R.dimen.spacing_8),
                 end = dimensionResource(R.dimen.spacing_24),
-                bottom = if (dateError == null) dimensionResource(R.dimen.spacing_24) else 0.dp
+                bottom = if (dateError == null) dimensionResource(R.dimen.spacing_24) else dimensionResource(R.dimen.spacing_0)
             ),
-        horizontalArrangement = Arrangement.Center
-    ) {
-      LabelledDateField(
-          modifier = Modifier.alignByBaseline(),
-          fieldModifier = Modifier.focusRequester(dayFocusRequester),
-          value = day,
-          onValueChange = onDayChange,
-          label = stringResource(R.string.sheet_text_input_date_picker_day),
-          labelTopPadding = dimensionResource(R.dimen.spacing_4),
-          onDone = onDoneClick,
-          testTag = TEXT_INPUT_DATE_PICKER_DAY_TEST_TAG
-      )
-
-      MeasurementSeparator(modifier = Modifier.alignByBaseline())
-
-      LabelledDateField(
-          modifier = Modifier.alignByBaseline(),
-          value = month,
-          onValueChange = onMonthChange,
-          label = stringResource(R.string.sheet_text_input_date_picker_month),
-          labelTopPadding = dimensionResource(R.dimen.spacing_4),
-          onDone = onDoneClick,
-          testTag = TEXT_INPUT_DATE_PICKER_MONTH_TEST_TAG
-      )
-
-      MeasurementSeparator(modifier = Modifier.alignByBaseline())
-
-      LabelledDateField(
-          modifier = Modifier.alignByBaseline(),
-          value = year,
-          onValueChange = onYearChange,
-          label = stringResource(R.string.sheet_text_input_date_picker_year),
-          labelTopPadding = 0.dp,
-          onDone = onDoneClick,
-          testTag = TEXT_INPUT_DATE_PICKER_YEAR_TEST_TAG
-      )
-    }
+        dayFieldModifier = Modifier
+            .focusRequester(dayFocusRequester)
+            .testTag(TEXT_INPUT_DATE_PICKER_DAY_TEST_TAG),
+        monthFieldModifier = Modifier.testTag(TEXT_INPUT_DATE_PICKER_MONTH_TEST_TAG),
+        yearFieldModifier = Modifier.testTag(TEXT_INPUT_DATE_PICKER_YEAR_TEST_TAG),
+        day = day,
+        month = month,
+        year = year,
+        dayLabel = stringResource(R.string.sheet_text_input_date_picker_day),
+        monthLabel = stringResource(R.string.sheet_text_input_date_picker_month),
+        yearLabel = stringResource(R.string.sheet_text_input_date_picker_year),
+        onDayChange = onDayChange,
+        onMonthChange = onMonthChange,
+        onYearChange = onYearChange,
+        onDone = onDoneClick,
+        yearLabelTopPadding = dimensionResource(R.dimen.spacing_0)
+    )
 
     if (dateError != null) {
       Text(
@@ -156,48 +127,6 @@ fun TextInputDatePickerSheetView(
           color = SimpleTheme.colors.material.error
       )
     }
-  }
-}
-
-@Composable
-private fun LabelledDateField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    label: String,
-    labelTopPadding: Dp,
-    onDone: () -> Unit,
-    testTag: String,
-    modifier: Modifier = Modifier,
-    fieldModifier: Modifier = Modifier,
-) {
-  Column(
-      modifier = modifier,
-      horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    MeasurementTextField(
-        modifier = fieldModifier
-            .semantics { contentDescription = label }
-            .testTag(testTag),
-        value = value,
-        onValueChange = { newValue ->
-          val digits = newValue.text.filter { it in '0'..'9' }
-          if (digits == newValue.text) {
-            onValueChange(newValue)
-          } else {
-            onValueChange(TextFieldValue(text = digits, selection = TextRange(digits.length)))
-          }
-        },
-        minWidth = MeasurementTextFieldDefaults.DateMinWidth,
-        keyboardActions = KeyboardActions(onDone = { onDone() })
-    )
-
-    Text(
-        modifier = Modifier.padding(top = labelTopPadding),
-        text = label,
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.body2,
-        color = SimpleTheme.colors.onSurface67
-    )
   }
 }
 

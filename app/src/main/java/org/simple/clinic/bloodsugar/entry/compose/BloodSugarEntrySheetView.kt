@@ -59,6 +59,7 @@ import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.TextButton
 import androidx.compose.material.ButtonDefaults
+import org.simple.clinic.common.ui.components.LabelledMeasurementTextField
 
 const val BLOOD_SUGAR_ENTRY_TITLE_TEST_TAG = "BLOOD_SUGAR_ENTRY_TITLE"
 const val BLOOD_SUGAR_READING_TEST_TAG = "BLOOD_SUGAR_READING"
@@ -429,37 +430,37 @@ private fun BloodSugarDateEntry(
       )
 
       Row(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_16))) {
-        DateField(
-            modifier = Modifier.testTag(BLOOD_SUGAR_DAY_TEST_TAG),
+        LabelledMeasurementTextField(
+            fieldModifier = Modifier.testTag(BLOOD_SUGAR_DAY_TEST_TAG),
             value = day,
-            label = stringResource(R.string.bloodsugarentry_day),
-            imeAction = ImeAction.Next,
             onValueChange = onDayChange,
-            onDone = onSaveClick
+            label = stringResource(R.string.bloodsugarentry_day),
+            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
+            keyboardOptions = MeasurementTextFieldDefaults.KeyboardOptions.copy(imeAction = ImeAction.Next)
         )
 
         MeasurementSeparator(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_8)))
 
-        DateField(
-            modifier = Modifier.testTag(BLOOD_SUGAR_MONTH_TEST_TAG),
+        LabelledMeasurementTextField(
+            fieldModifier = Modifier.testTag(BLOOD_SUGAR_MONTH_TEST_TAG),
             value = month,
-            label = stringResource(R.string.bloodsugarentry_month),
-            imeAction = ImeAction.Next,
             onValueChange = onMonthChange,
-            onDone = onSaveClick
+            label = stringResource(R.string.bloodsugarentry_month),
+            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
+            keyboardOptions = MeasurementTextFieldDefaults.KeyboardOptions.copy(imeAction = ImeAction.Next)
         )
 
         MeasurementSeparator(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_8)))
 
-        DateField(
-            modifier = Modifier
+        LabelledMeasurementTextField(
+            fieldModifier = Modifier
                 .focusRequester(yearFocusRequester)
                 .testTag(BLOOD_SUGAR_YEAR_TEST_TAG),
             value = year,
-            label = stringResource(R.string.bloodsugarentry_year),
-            imeAction = ImeAction.Done,
             onValueChange = onYearChange,
-            onDone = onSaveClick
+            label = stringResource(R.string.bloodsugarentry_year),
+            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
+            keyboardActions = KeyboardActions(onDone = { onSaveClick() })
         )
       }
 
@@ -493,43 +494,6 @@ private fun BloodSugarDateEntry(
           tint = SimpleTheme.colors.material.primary
       )
     }
-  }
-}
-
-@Composable
-private fun DateField(
-    value: TextFieldValue,
-    label: String,
-    imeAction: ImeAction,
-    onValueChange: (TextFieldValue) -> Unit,
-    onDone: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-  Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    MeasurementTextField(
-        modifier = modifier.semantics { contentDescription = label },
-        value = value,
-        onValueChange = { newValue -> onValueChange(filterReading(newValue, isDecimalInput = false)) },
-        minWidth = MeasurementTextFieldDefaults.DateMinWidth,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Number,
-            imeAction = imeAction,
-            autoCorrectEnabled = false
-        ),
-        keyboardActions = if (imeAction == ImeAction.Done) {
-          KeyboardActions(onDone = { onDone() })
-        } else {
-          KeyboardActions.Default
-        }
-    )
-
-    Text(
-        modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_4)),
-        text = label,
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.body2,
-        color = SimpleTheme.colors.onSurface67
-    )
   }
 }
 

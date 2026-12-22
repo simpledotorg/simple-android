@@ -31,18 +31,14 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.MeasurementSeparator
-import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.LabelledMeasurementTextField
 
 const val BMI_ENTRY_BACK_TEST_TAG = "BMI_ENTRY_BACK"
 const val BMI_ENTRY_HEIGHT_TEST_TAG = "BMI_ENTRY_HEIGHT"
@@ -118,27 +114,30 @@ fun BMIEntrySheetView(
             ),
         horizontalArrangement = Arrangement.Center
     ) {
-      LabelledMeasurementField(
+      LabelledMeasurementTextField(
           modifier = Modifier.alignByBaseline(),
+          fieldModifier = Modifier
+              .focusRequester(heightFocusRequester)
+              .testTag(BMI_ENTRY_HEIGHT_TEST_TAG),
           value = height,
           onValueChange = onHeightChange,
           label = stringResource(R.string.bmi_entry_height_in_cm),
-          labelTopPadding = dimensionResource(R.dimen.spacing_4),
-          onDone = onSaveClick,
-          focusRequester = heightFocusRequester,
-          testTag = BMI_ENTRY_HEIGHT_TEST_TAG
+          keyboardActions = KeyboardActions(onDone = { onSaveClick() })
       )
 
       MeasurementSeparator(modifier = Modifier.alignByBaseline())
 
-      LabelledMeasurementField(
+      LabelledMeasurementTextField(
           modifier = Modifier.alignByBaseline(),
-          fieldModifier = Modifier.onPreviewKeyEvent { event ->
-            if (event.type == KeyEventType.KeyDown && event.key == Key.Backspace && weight.text.isEmpty()) {
-              onWeightBackspace()
-            }
-            false
-          },
+          fieldModifier = Modifier
+              .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.Backspace && weight.text.isEmpty()) {
+                  onWeightBackspace()
+                }
+                false
+              }
+              .focusRequester(weightFocusRequester)
+              .testTag(BMI_ENTRY_WEIGHT_TEST_TAG),
           value = weight,
           onValueChange = { newValue ->
             if (newValue.text.length == weight.text.length - 1) {
@@ -147,10 +146,8 @@ fun BMIEntrySheetView(
             onWeightChange(newValue)
           },
           label = stringResource(R.string.bmi_entry_weight_in_kg),
-          labelTopPadding = 0.dp,
-          onDone = onSaveClick,
-          focusRequester = weightFocusRequester,
-          testTag = BMI_ENTRY_WEIGHT_TEST_TAG
+          labelTopPadding = dimensionResource(R.dimen.spacing_0),
+          keyboardActions = KeyboardActions(onDone = { onSaveClick() })
       )
     }
 
@@ -169,49 +166,6 @@ fun BMIEntrySheetView(
           color = SimpleTheme.colors.onSurface67
       )
     }
-  }
-}
-
-@Composable
-private fun LabelledMeasurementField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    label: String,
-    labelTopPadding: Dp,
-    onDone: () -> Unit,
-    focusRequester: FocusRequester,
-    testTag: String,
-    modifier: Modifier = Modifier,
-    fieldModifier: Modifier = Modifier,
-) {
-  Column(
-      modifier = modifier,
-      horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    MeasurementTextField(
-        modifier = fieldModifier
-            .focusRequester(focusRequester)
-            .semantics { contentDescription = label }
-            .testTag(testTag),
-        value = value,
-        onValueChange = { newValue ->
-          val digits = newValue.text.filter { it in '0'..'9' }
-          if (digits == newValue.text) {
-            onValueChange(newValue)
-          } else {
-            onValueChange(TextFieldValue(text = digits, selection = TextRange(digits.length)))
-          }
-        },
-        keyboardActions = KeyboardActions(onDone = { onDone() })
-    )
-
-    Text(
-        modifier = Modifier.padding(top = labelTopPadding),
-        text = label,
-        style = SimpleTheme.typography.material.body2,
-        color = SimpleTheme.colors.onSurface67,
-        textAlign = TextAlign.Center
-    )
   }
 }
 

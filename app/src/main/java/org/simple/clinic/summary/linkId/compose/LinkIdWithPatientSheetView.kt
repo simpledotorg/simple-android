@@ -143,3 +143,18 @@ private fun LinkIdWithPatientSheetViewLongTextPreview() {
     }
   }
 }
+
+@Preview(locale = "bn")
+@Composable
+private fun LinkIdWithPatientSheetViewBanglaPreview() {
+  SimpleTheme {
+    Surface {
+      LinkIdWithPatientSheetView(
+          patientName = "ভেঙ্কট নরসিংহ রাজু ভারি পেটা লক্ষ্মী অনন্তপদ্মনাভন",
+          isAddInProgress = false,
+          onCancelClick = {},
+          onAddClick = {}
+      )
+    }
+  }
+}

@@ -19,13 +19,11 @@ fun ConfirmRemoveIdSheetView(
     onBackClick: () -> Unit,
     onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = stringResource(R.string.confirmremoveid_title),
-    message: String = stringResource(R.string.confirmremoveid_message),
 ) {
   ConfirmationSheetContent(
       modifier = modifier,
-      title = title,
-      message = message,
+      title = stringResource(R.string.confirmremoveid_title),
+      message = stringResource(R.string.confirmremoveid_message),
       negativeButtonText = stringResource(R.string.confirmremoveid_back),
       positiveButtonText = stringResource(R.string.confirmremoveid_remove),
       onNegativeClick = onBackClick,
@@ -52,16 +50,14 @@ private fun ConfirmRemoveIdSheetViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn")
 @Composable
-private fun ConfirmRemoveIdSheetViewLongTextPreview() {
+private fun ConfirmRemoveIdSheetViewBanglaPreview() {
   SimpleTheme {
     Surface {
       ConfirmRemoveIdSheetView(
           onBackClick = {},
-          onRemoveClick = {},
-          title = "Are you sure you want to remove this identifier from the patient record?",
-          message = "The scanned BP passport will no longer be linked to this patient and will have to be added again later"
+          onRemoveClick = {}
       )
     }
   }

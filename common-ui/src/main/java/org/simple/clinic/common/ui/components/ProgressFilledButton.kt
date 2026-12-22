@@ -15,6 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.common.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -30,7 +33,7 @@ fun ProgressFilledButton(
     content: @Composable RowScope.() -> Unit,
 ) {
   FilledButton(
-      modifier = modifier.then(if (isInProgress) Modifier.consumeTouches() else Modifier),
+      modifier = modifier.then(if (isInProgress) Modifier.inProgress() else Modifier),
       enabled = enabled,
       contentPadding = contentPadding,
       onClick = {
@@ -48,13 +51,15 @@ fun ProgressFilledButton(
   }
 }
 
-private fun Modifier.consumeTouches(): Modifier = pointerInput(Unit) {
-  awaitPointerEventScope {
-    while (true) {
-      awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+private fun Modifier.inProgress(): Modifier = this
+    .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
+    .pointerInput(Unit) {
+      awaitPointerEventScope {
+        while (true) {
+          awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+        }
+      }
     }
-  }
-}
 
 @Preview
 @Composable

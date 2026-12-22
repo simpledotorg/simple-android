@@ -96,6 +96,30 @@ class TeleconsultMedicinesContentTest {
     assertThat(frequencyClicks).containsExactly(amlodipine)
   }
 
+  @Test
+  fun clickingOnASecondDrugShouldNotifyWithThatDrug() {
+    val losartan = TestData.prescription(
+        uuid = UUID.fromString("9c3e1d2a-4b5f-4e6a-8d7c-1f2e3d4c5b6a"),
+        name = "Losartan",
+        dosage = "50 mg",
+        frequency = MedicineFrequency.OD,
+        durationInDays = 30
+    )
+    val durationClicks = mutableListOf<PrescribedDrug>()
+    val frequencyClicks = mutableListOf<PrescribedDrug>()
+    setContent(
+        medicines = listOf(amlodipine, losartan),
+        onDrugDurationClick = { durationClicks.add(it) },
+        onDrugFrequencyClick = { frequencyClicks.add(it) }
+    )
+
+    composeRule.onNodeWithTag(teleconsultMedicineDurationTestTag(losartan.uuid)).performClick()
+    composeRule.onNodeWithTag(teleconsultMedicineFrequencyTestTag(losartan.uuid)).performClick()
+
+    assertThat(durationClicks).containsExactly(losartan)
+    assertThat(frequencyClicks).containsExactly(losartan)
+  }
+
   private fun setContent(
       medicines: List<PrescribedDrug>?,
       showNoMedicines: Boolean = false,

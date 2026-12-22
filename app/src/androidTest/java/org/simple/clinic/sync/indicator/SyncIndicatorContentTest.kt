@@ -14,6 +14,7 @@ import org.junit.Test
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.sync.indicator.SyncIndicatorState.ConnectToSync
+import org.simple.clinic.sync.indicator.SyncIndicatorState.SyncPending
 import org.simple.clinic.sync.indicator.SyncIndicatorState.Synced
 import org.simple.clinic.sync.indicator.SyncIndicatorState.Syncing
 import org.simple.clinic.sync.indicator.compose.SYNC_INDICATOR_TEST_TAG
@@ -55,6 +56,35 @@ class SyncIndicatorContentTest {
 
     composeRule.onNodeWithText(composeRule.activity.getString(R.string.syncindicator_status_syncing)).assertIsDisplayed()
     composeRule.onNodeWithTag(SYNC_INDICATOR_TEST_TAG).assertIsNotEnabled()
+  }
+
+  @Test
+  fun whenSyncIsPendingThenShowThePendingTextAndAllowClicks() {
+    setContent(syncState = SyncPending)
+
+    composeRule.onNodeWithText(composeRule.activity.getString(R.string.syncindicator_status_pending)).assertIsDisplayed()
+    composeRule.onNodeWithTag(SYNC_INDICATOR_TEST_TAG).assertIsEnabled()
+  }
+
+  @Test
+  fun whenTheSyncFailedThenShowTheFailedText() {
+    setContent(syncState = ConnectToSync)
+
+    composeRule.onNodeWithText(composeRule.activity.getString(R.string.syncindicator_status_failed)).assertIsDisplayed()
+  }
+
+  @Test
+  fun whenTheSyncStateIsNotKnownThenNoTextShouldBeShown() {
+    setContent(syncState = null)
+
+    listOf(
+        R.string.syncindicator_status_pending,
+        R.string.syncindicator_status_failed,
+        R.string.syncindicator_status_syncing,
+        R.string.syncindicator_status_synced_just_now
+    ).forEach { text ->
+      composeRule.onNodeWithText(composeRule.activity.getString(text)).assertDoesNotExist()
+    }
   }
 
   private fun setContent(

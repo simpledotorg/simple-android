@@ -18,6 +18,8 @@ import org.simple.clinic.home.compose.HomeScreenTopBar
 import org.simple.clinic.home.compose.OVERDUE_COUNT_BADGE_TEST_TAG
 import org.simple.clinic.home.compose.SETTINGS_BUTTON_TEST_TAG
 import org.simple.clinic.home.compose.homeTabTestTag
+import java.text.NumberFormat
+import java.util.Locale
 
 class HomeScreenTopBarTest {
 
@@ -87,6 +89,24 @@ class HomeScreenTopBarTest {
     setContent(badgeCount = null)
 
     composeRule.onNodeWithTag(OVERDUE_COUNT_BADGE_TEST_TAG, useUnmergedTree = true).assertDoesNotExist()
+  }
+
+  @Test
+  fun whenThereAreMoreThan9999OverdueAppointmentsThenTheBadgeShouldBeCapped() {
+    val locale = Locale.getDefault(Locale.Category.FORMAT)
+    setContent(badgeCount = 123456)
+
+    composeRule.onNodeWithText(String.format(locale, "%d+", 9999)).assertIsDisplayed()
+    composeRule.onNodeWithText(NumberFormat.getInstance(locale).format(123456)).assertDoesNotExist()
+  }
+
+  @Test
+  fun when9999OverdueAppointmentsThenTheFullCountShouldBeShown() {
+    val locale = Locale.getDefault(Locale.Category.FORMAT)
+    setContent(badgeCount = 9999)
+
+    composeRule.onNodeWithText(NumberFormat.getInstance(locale).format(9999)).assertIsDisplayed()
+    composeRule.onNodeWithText(String.format(locale, "%d+", 9999)).assertDoesNotExist()
   }
 
   private fun setContent(

@@ -4,7 +4,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -105,6 +108,40 @@ class InstantSearchScreenViewTest {
     composeRule.onNodeWithText(noResultsText).assertIsDisplayed()
   }
 
+  @Test
+  fun whenThereAreNoPatientsInTheFacilityThenShowTheEmptyFacilityMessage() {
+    val heading = composeRule.activity.getString(R.string.patientsearch_error_no_patients_in_facility_heading, "PHC Obvious")
+    val message = composeRule.activity.getString(R.string.patientsearch_error_no_patients_in_facility)
+
+    setContent(noPatientsInFacilityName = "PHC Obvious", showResults = false)
+
+    composeRule.onNodeWithText(heading).assertIsDisplayed()
+    composeRule.onNodeWithText(message).assertIsDisplayed()
+  }
+
+  @Test
+  fun whenThereArePatientsInTheFacilityThenTheEmptyFacilityMessageShouldNotBeShown() {
+    val message = composeRule.activity.getString(R.string.patientsearch_error_no_patients_in_facility)
+
+    setContent(noPatientsInFacilityName = null)
+
+    composeRule.onNodeWithText(message).assertDoesNotExist()
+  }
+
+  @Test
+  fun theProgressShouldBeShownWhileSearching() {
+    setContent(showProgress = true)
+
+    composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
+  }
+
+  @Test
+  fun theProgressShouldNotBeShownWhenNotSearching() {
+    setContent(showProgress = false)
+
+    composeRule.onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertCountEquals(0)
+  }
+
   private fun searchResult(patientUuid: UUID, fullName: String): InstantSearchResultsItemType {
     return InstantSearchResultsItemType.SearchResult.forSearchResult(
         searchResult = TestData.patientSearchResult(
@@ -123,6 +160,8 @@ class InstantSearchScreenViewTest {
       results: List<InstantSearchResultsItemType> = emptyList(),
       showNoSearchResults: Boolean = false,
       showResults: Boolean = true,
+      showProgress: Boolean = false,
+      noPatientsInFacilityName: String? = null,
       onSearchQueryChange: (TextFieldValue) -> Unit = {},
       onScanIdClick: () -> Unit = {},
       onSearchResultClick: (UUID) -> Unit = {},
@@ -134,8 +173,8 @@ class InstantSearchScreenViewTest {
         InstantSearchScreenView(
             searchQuery = searchQuery(),
             allowedCharacters = allowedCharacters,
-            showProgress = false,
-            noPatientsInFacilityName = null,
+            showProgress = showProgress,
+            noPatientsInFacilityName = noPatientsInFacilityName,
             showNoSearchResults = showNoSearchResults,
             showResults = showResults,
             searchResults = searchResults.collectAsLazyPagingItems(),

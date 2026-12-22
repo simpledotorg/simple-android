@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -102,6 +103,72 @@ class FacilityPickerViewTest {
     )
 
     composeRule.onAllNodesWithText("PHC Khardi").assertCountEquals(2)
+  }
+
+  @Test
+  fun theAddressShouldIncludeTheStreetWhenThereIsOne() {
+    val facility = TestData.facility(
+        uuid = UUID.fromString("5e9c1a6d-7f4b-4cad-8b80-9d1e3f5a7b24"),
+        name = "PHC Obvious"
+    )
+    setContent(
+        facilityItems = listOf(
+            Header.AllFacilities(hasSpacingWithPreviousSection = false),
+            FacilityOption(
+                facility = facility,
+                name = Name.Plain("PHC Obvious"),
+                address = Address.WithStreet(street = "Gandhi Road", district = "Bathinda", state = "Punjab")
+            )
+        )
+    )
+
+    composeRule.onNodeWithText("Gandhi Road, Bathinda, Punjab", useUnmergedTree = true).assertIsDisplayed()
+  }
+
+  @Test
+  fun theAddressShouldOnlyHaveTheDistrictAndStateWhenThereIsNoStreet() {
+    val facility = TestData.facility(
+        uuid = UUID.fromString("6fad2b7e-8a5c-4dbe-9c91-0e2f4a6b8c35"),
+        name = "PHC Obvious"
+    )
+    setContent(
+        facilityItems = listOf(
+            Header.AllFacilities(hasSpacingWithPreviousSection = false),
+            FacilityOption(
+                facility = facility,
+                name = Name.Plain("PHC Obvious"),
+                address = Address.WithoutStreet(district = "Bathinda", state = "Punjab")
+            )
+        )
+    )
+
+    composeRule.onNodeWithText("Bathinda, Punjab", useUnmergedTree = true).assertIsDisplayed()
+  }
+
+  @Test
+  fun theMatchingPartOfTheFacilityNameShouldBeHighlighted() {
+    val facility = TestData.facility(
+        uuid = UUID.fromString("70be3c8f-9b6d-4ecf-8da2-1f3a5b7c9d46"),
+        name = "PHC Obvious"
+    )
+    setContent(
+        facilityItems = listOf(
+            Header.AllFacilities(hasSpacingWithPreviousSection = false),
+            FacilityOption(
+                facility = facility,
+                name = Name.Highlighted(text = "PHC Obvious", highlightStart = 4, highlightEnd = 7),
+                address = Address.WithoutStreet(district = "Bathinda", state = "Punjab")
+            )
+        )
+    )
+
+    val name = composeRule
+        .onNodeWithText("PHC Obvious", useUnmergedTree = true)
+        .fetchSemanticsNode()
+        .config[SemanticsProperties.Text]
+        .single()
+    val highlight = name.spanStyles.single()
+    assertThat(name.text.substring(highlight.start, highlight.end)).isEqualTo("Obv")
   }
 
   @Test

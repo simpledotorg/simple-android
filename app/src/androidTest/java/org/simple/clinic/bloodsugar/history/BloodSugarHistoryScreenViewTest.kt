@@ -1,6 +1,8 @@
 package org.simple.clinic.bloodsugar.history
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -25,6 +27,7 @@ import org.simple.clinic.bloodsugar.history.adapter.BloodSugarHistoryListItem.Ne
 import org.simple.clinic.bloodsugar.history.compose.BLOOD_SUGAR_HISTORY_BACK_TEST_TAG
 import org.simple.clinic.bloodsugar.history.compose.NEW_BLOOD_SUGAR_BUTTON_TEST_TAG
 import org.simple.clinic.bloodsugar.history.compose.BloodSugarHistoryScreenView
+import org.simple.clinic.bloodsugar.history.compose.bloodSugarHistoryItemTestTag
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import java.util.UUID
 
@@ -103,6 +106,31 @@ class BloodSugarHistoryScreenViewTest {
   }
 
   @Test
+  fun onlyEditableBloodSugarsShouldBeClickable() {
+    val editableUuid = UUID.fromString("b4e2d3f5-6c7a-4b81-9ca2-c3d4e5f6a702")
+    val nonEditableUuid = UUID.fromString("c5f3e4a6-7d8b-4c92-8db3-d4e5f6a7b803")
+    val clickedMeasurements = mutableListOf<BloodSugarMeasurement>()
+    val editableItem = historyItem(
+        uuid = editableUuid,
+        reading = BloodSugarReading(value = "150", type = Random),
+        isEditable = true
+    )
+    setContent(
+        items = listOf(
+            editableItem,
+            historyItem(uuid = nonEditableUuid, reading = BloodSugarReading(value = "130", type = Random), isEditable = false)
+        ),
+        onBloodSugarClick = { clickedMeasurements.add(it) }
+    )
+
+    composeRule.onNodeWithTag(bloodSugarHistoryItemTestTag(editableUuid)).assertHasClickAction()
+    composeRule.onNodeWithTag(bloodSugarHistoryItemTestTag(nonEditableUuid)).assertHasNoClickAction()
+    composeRule.onNodeWithTag(bloodSugarHistoryItemTestTag(editableUuid)).performClick()
+
+    assertThat(clickedMeasurements).containsExactly(editableItem.measurement)
+  }
+
+  @Test
   fun clickingOnBackShouldNotifyTheScreen() {
     var backClicks = 0
     setContent(onBackClick = { backClicks++ })
@@ -115,10 +143,11 @@ class BloodSugarHistoryScreenViewTest {
   private fun historyItem(
       reading: BloodSugarReading,
       isEditable: Boolean,
+      uuid: UUID = UUID.fromString("a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f601"),
   ): BloodSugarHistoryItem {
     return BloodSugarHistoryItem(
         measurement = TestData.bloodSugarMeasurement(
-            uuid = UUID.fromString("a3f1c2d4-5b6e-4f70-8a91-b2c3d4e5f601"),
+            uuid = uuid,
             reading = reading
         ),
         bloodSugarDate = "10-Aug-2019",

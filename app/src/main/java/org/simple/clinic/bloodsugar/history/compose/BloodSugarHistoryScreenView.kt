@@ -48,6 +48,8 @@ const val BLOOD_SUGAR_HISTORY_BACK_TEST_TAG = "BLOOD_SUGAR_HISTORY_BACK"
 const val BLOOD_SUGAR_HISTORY_LIST_TEST_TAG = "BLOOD_SUGAR_HISTORY_LIST"
 const val NEW_BLOOD_SUGAR_BUTTON_TEST_TAG = "NEW_BLOOD_SUGAR_BUTTON"
 
+fun bloodSugarHistoryItemTestTag(uuid: UUID) = "BLOOD_SUGAR_HISTORY_ITEM_$uuid"
+
 @Composable
 fun BloodSugarHistoryScreenView(
     title: String,
@@ -101,6 +103,7 @@ fun BloodSugarHistoryScreenView(
             when (val item = bloodSugars[index]) {
               NewBloodSugarButton -> NewBloodSugarButton(onClick = onNewBloodSugarClick)
               is BloodSugarHistoryItem -> BloodSugarHistoryItem(
+                  modifier = Modifier.testTag(bloodSugarHistoryItemTestTag(item.measurement.uuid)),
                   reading = item.measurement.reading,
                   unitPreference = item.bloodSugarUnitPreference,
                   date = item.bloodSugarDate,

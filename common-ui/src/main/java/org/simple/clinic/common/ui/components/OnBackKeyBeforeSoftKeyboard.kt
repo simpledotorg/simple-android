@@ -30,7 +30,7 @@ fun Modifier.onBackKeyBeforeSoftKeyboard(onBackPress: () -> Unit): Modifier {
 
 @Preview
 @Composable
-private fun BackKeyBeforeSoftKeyboardPreview() {
+private fun OnBackKeyBeforeSoftKeyboardPreview() {
   SimpleTheme {
     Surface {
       Column(

@@ -210,3 +210,22 @@ private fun DateStepperRowWithSubLabelPreview() {
     }
   }
 }
+
+@Preview(locale = "bn")
+@Composable
+private fun DateStepperRowBanglaPreview() {
+  SimpleTheme {
+    Surface {
+      DateStepperRow(
+          label = "৪ সপ্তাহ",
+          subLabel = "১৯ জানুয়ারি, ২০২৭, মঙ্গলবার",
+          decrementPainter = rememberVectorPainter(Icons.Outlined.RemoveCircleOutline),
+          incrementPainter = rememberVectorPainter(Icons.Outlined.AddCircleOutline),
+          decrementEnabled = true,
+          incrementEnabled = true,
+          onDecrementClick = {},
+          onIncrementClick = {}
+      )
+    }
+  }
+}

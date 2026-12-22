@@ -15,6 +15,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.common.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 
 @Composable
 fun SheetOptionItem(
@@ -38,7 +39,7 @@ fun SheetOptionItem(
                 vertical = dimensionResource(R.dimen.spacing_16)
             ),
         text = text,
-        style = SimpleTheme.typography.material.body1,
+        style = SimpleTheme.typography.material.body1.withTextViewMetrics(),
         color = color
     )
 

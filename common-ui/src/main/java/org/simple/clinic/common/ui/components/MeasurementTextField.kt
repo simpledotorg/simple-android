@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import org.simple.clinic.common.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 import androidx.compose.runtime.getValue
 
 object MeasurementTextFieldDefaults {
@@ -61,7 +62,7 @@ fun MeasurementTextField(
       value = value,
       onValueChange = onValueChange,
       singleLine = true,
-      textStyle = SimpleTheme.typography.material.h3.copy(
+      textStyle = SimpleTheme.typography.material.h3.withTextViewMetrics().copy(
           color = SimpleTheme.colors.material.onSurface,
           textAlign = TextAlign.Center
       ),

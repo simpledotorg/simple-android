@@ -13,6 +13,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.common.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 
 @Composable
 fun SheetHeader(
@@ -33,7 +34,7 @@ fun SheetHeader(
             )
             .testTag(titleTestTag),
         text = title,
-        style = SimpleTheme.typography.material.h6,
+        style = SimpleTheme.typography.material.h6.withTextViewMetrics(),
         color = SimpleTheme.colors.material.onSurface
     )
 
@@ -47,7 +48,7 @@ fun SheetHeader(
                   end = dimensionResource(R.dimen.spacing_24)
               ),
           text = description,
-          style = SimpleTheme.typography.material.body1,
+          style = SimpleTheme.typography.material.body1.withTextViewMetrics(),
           color = descriptionColor
       )
     }

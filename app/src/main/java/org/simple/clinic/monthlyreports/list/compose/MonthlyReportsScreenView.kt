@@ -22,12 +22,11 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 import org.simple.clinic.monthlyreports.compose.MonthlyReportsToolbar
 import org.simple.clinic.monthlyreports.list.MonthlyReportItem
 import org.simple.clinic.patient.SyncStatus
@@ -109,10 +108,7 @@ private fun MonthlyReportListItem(
       Column(modifier = Modifier.weight(1f)) {
         Text(
             text = stringResource(R.string.reports_report, item.month),
-            style = SimpleTheme.typography.material.subtitle1.copy(
-                lineHeight = TextUnit.Unspecified,
-                platformStyle = PlatformTextStyle(includeFontPadding = true)
-            ),
+            style = SimpleTheme.typography.material.subtitle1.withTextViewMetrics(),
             color = SimpleTheme.colors.material.primary
         )
         Text(

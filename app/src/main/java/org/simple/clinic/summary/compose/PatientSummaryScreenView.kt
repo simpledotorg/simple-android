@@ -28,16 +28,15 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleGreenTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.ButtonFrame
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 
 const val PATIENT_SUMMARY_PROGRESS_TEST_TAG = "PATIENT_SUMMARY_PROGRESS"
 const val PATIENT_SUMMARY_CONTENT_TEST_TAG = "PATIENT_SUMMARY_CONTENT"
@@ -45,7 +44,6 @@ const val PATIENT_SUMMARY_REGISTERED_FACILITY_TEST_TAG = "PATIENT_SUMMARY_REGIST
 const val PATIENT_SUMMARY_DONE_BUTTON_TEST_TAG = "PATIENT_SUMMARY_DONE_BUTTON"
 const val PATIENT_SUMMARY_TELECONSULT_BUTTON_TEST_TAG = "PATIENT_SUMMARY_TELECONSULT_BUTTON"
 const val PATIENT_SUMMARY_LOG_TELECONSULT_BUTTON_TEST_TAG = "PATIENT_SUMMARY_LOG_TELECONSULT_BUTTON"
-
 
 @Composable
 fun PatientSummaryScreenView(
@@ -136,11 +134,6 @@ private fun RegisteredFacility(registeredFacilityNameAndDate: String) {
       color = SimpleTheme.colors.material.onSurface
   )
 }
-
-private fun TextStyle.withTextViewMetrics(): TextStyle = copy(
-    lineHeight = TextUnit.Unspecified,
-    platformStyle = PlatformTextStyle(includeFontPadding = true)
-)
 
 @Composable
 private fun DoneButtonFrame(

@@ -21,16 +21,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.ErrorText
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 
 @Composable
 fun PhoneNumberDialogContent(
@@ -78,10 +77,7 @@ fun PhoneNumberDialogContent(
           label = { Text(text = hint) },
           isError = isError,
           singleLine = true,
-          textStyle = SimpleTheme.typography.material.body1.copy(
-              lineHeight = TextUnit.Unspecified,
-              platformStyle = PlatformTextStyle(includeFontPadding = true)
-          ),
+          textStyle = SimpleTheme.typography.material.body1.withTextViewMetrics(),
           colors = TextFieldDefaults.textFieldColors(
               backgroundColor = Color.Transparent,
               textColor = SimpleTheme.colors.material.onSurface,

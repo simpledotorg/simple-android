@@ -21,12 +21,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.common.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 
 @Composable
 fun SimpleRadioButton(
@@ -84,10 +83,7 @@ fun RadioButtonRow(
             .weight(1f)
             .padding(textPadding),
         text = text,
-        style = textStyle.copy(
-            lineHeight = TextUnit.Unspecified,
-            platformStyle = PlatformTextStyle(includeFontPadding = true)
-        ),
+        style = textStyle.withTextViewMetrics(),
         color = textColor
     )
   }

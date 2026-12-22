@@ -36,15 +36,14 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.LabelledMeasurementTextField
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 
 const val BMI_ENTRY_BACK_TEST_TAG = "BMI_ENTRY_BACK"
 const val BMI_ENTRY_HEIGHT_TEST_TAG = "BMI_ENTRY_HEIGHT"
@@ -178,10 +177,7 @@ fun BMIEntrySheetView(
               .padding(horizontal = dimensionResource(R.dimen.spacing_72), vertical = dimensionResource(R.dimen.spacing_4))
               .testTag(BMI_ENTRY_BMI_TEST_TAG),
           text = stringResource(R.string.bmi_x, bmi),
-          style = SimpleTheme.typography.material.body1.copy(
-              lineHeight = TextUnit.Unspecified,
-              platformStyle = PlatformTextStyle(includeFontPadding = true)
-          ),
+          style = SimpleTheme.typography.material.body1.withTextViewMetrics(),
           color = SimpleTheme.colors.onSurface67
       )
     }

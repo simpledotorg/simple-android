@@ -29,12 +29,10 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -42,6 +40,7 @@ import androidx.paging.compose.itemContentType
 import kotlinx.coroutines.flow.flowOf
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 import org.simple.clinic.drugs.compose.clipGroupedCardItemShadow
 import org.simple.clinic.drugs.search.Answer
 import org.simple.clinic.drugs.search.Drug
@@ -226,10 +225,7 @@ private fun DrugSearchItem(
     Text(
         modifier = Modifier.padding(dimensionResource(R.dimen.spacing_12)),
         text = name,
-        style = SimpleTheme.typography.material.body1.copy(
-            lineHeight = TextUnit.Unspecified,
-            platformStyle = PlatformTextStyle(includeFontPadding = true)
-        ),
+        style = SimpleTheme.typography.material.body1.withTextViewMetrics(),
         color = SimpleTheme.colors.material.onSurface
     )
   }

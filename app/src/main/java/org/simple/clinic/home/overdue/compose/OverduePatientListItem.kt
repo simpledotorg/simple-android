@@ -23,12 +23,11 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 import org.simple.clinic.home.overdue.OverdueBucket
 import org.simple.clinic.patient.Gender
 import org.simple.clinic.patient.displayIconRes
@@ -174,10 +173,7 @@ enum class OverduePatientListItemVariant {
 private fun TextStyle.forVariant(variant: OverduePatientListItemVariant): TextStyle {
   return when (variant) {
     OverduePatientListItemVariant.OverdueList -> this
-    OverduePatientListItemVariant.SearchResult -> copy(
-        lineHeight = TextUnit.Unspecified,
-        platformStyle = PlatformTextStyle(includeFontPadding = true)
-    )
+    OverduePatientListItemVariant.SearchResult -> withTextViewMetrics()
   }
 }
 

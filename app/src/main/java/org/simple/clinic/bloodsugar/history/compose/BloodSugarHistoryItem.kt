@@ -17,13 +17,11 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.bloodsugar.BloodSugarReading
 import org.simple.clinic.bloodsugar.BloodSugarUnitPreference
@@ -33,6 +31,7 @@ import org.simple.clinic.bloodsugar.PostPrandial
 import org.simple.clinic.bloodsugar.Random
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.ErrorText
+import org.simple.clinic.common.ui.theme.withTextViewMetrics
 
 @Composable
 fun BloodSugarHistoryItem(
@@ -129,11 +128,6 @@ fun BloodSugarHistoryItem(
     )
   }
 }
-
-private fun TextStyle.withTextViewMetrics(): TextStyle = copy(
-    lineHeight = TextUnit.Unspecified,
-    platformStyle = PlatformTextStyle(includeFontPadding = true)
-)
 
 @Preview
 @Composable

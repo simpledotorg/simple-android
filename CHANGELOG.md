@@ -25,6 +25,7 @@
 - Fix the shared or downloaded teleconsult prescription missing the doctor's signature and registration ID after a configuration change
 - Fix the lab-based cardiovascular risk not updating after adding a cholesterol reading on the patient summary
 - Fix the text date picker replacing a typed date with the prefilled one after the app is restored
+- Fix the teleconsult success screen's Yes and No buttons sitting under the navigation bar with three-button navigation
 
 ## 2026.12.01
 

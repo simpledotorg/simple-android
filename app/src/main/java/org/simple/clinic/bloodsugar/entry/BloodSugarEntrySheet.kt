@@ -145,7 +145,7 @@ class BloodSugarEntrySheet : BaseBottomSheet<
   private var day by mutableStateOf(TextFieldValue(""))
   private var month by mutableStateOf(TextFieldValue(""))
   private var year by mutableStateOf(TextFieldValue(""))
-  private var dateError by mutableStateOf<String?>(null)
+  private var dateError by mutableStateOf<String?>("")
 
   override fun defaultModel() = BloodSugarEntryModel
       .create(LocalDate.now(userClock).year, screenKey.openAs)

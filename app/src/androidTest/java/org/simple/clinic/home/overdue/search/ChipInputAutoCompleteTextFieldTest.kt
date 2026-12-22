@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyPress
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -76,6 +77,24 @@ class ChipInputAutoCompleteTextFieldTest {
     composeRule.onAllNodesWithTag(CHIP_INPUT_CHIP_REMOVE_TEST_TAG)[0].performClick()
 
     assertThat(inputs).containsExactly("Ramesh")
+  }
+
+  @Test
+  fun theRemoveIconOfAChipShouldBeLabelledAndHaveAMinimumTouchTarget() {
+    inputs = listOf("Babri")
+    setContent()
+
+    val removeIcon = composeRule
+        .onNodeWithContentDescription(composeRule.activity.getString(R.string.overdue_search_remove_chip_content_description, "Babri"))
+    val touchBounds = removeIcon.fetchSemanticsNode().touchBoundsInRoot
+    val minimumTouchTargetSize = with(composeRule.density) { 48.dp.toPx() }
+
+    assertThat(touchBounds.width).isAtLeast(minimumTouchTargetSize)
+    assertThat(touchBounds.height).isAtLeast(minimumTouchTargetSize)
+
+    removeIcon.performClick()
+
+    assertThat(inputs).isEmpty()
   }
 
   @Test

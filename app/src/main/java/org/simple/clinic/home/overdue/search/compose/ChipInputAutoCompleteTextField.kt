@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -38,9 +35,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,17 +45,14 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 
 const val CHIP_INPUT_TEXT_FIELD_TEST_TAG = "CHIP_INPUT_TEXT_FIELD"
 const val CHIP_INPUT_CHIP_TEST_TAG = "CHIP_INPUT_CHIP"
 const val CHIP_INPUT_CHIP_REMOVE_TEST_TAG = "CHIP_INPUT_CHIP_REMOVE"
-const val CHIP_INPUT_SUGGESTIONS_TEST_TAG = "CHIP_INPUT_SUGGESTIONS"
 
 private const val MAX_ITEMS_IN_EACH_ROW = 3
-private const val SUGGESTIONS_THRESHOLD = 2
 
 @Composable
 fun ChipInputAutoCompleteTextField(
@@ -74,7 +66,7 @@ fun ChipInputAutoCompleteTextField(
     focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
   val keyboardController = LocalSoftwareKeyboardController.current
-  val accentColor = colorResource(org.simple.clinic.common.R.color.simple_light_blue_500)
+  val accentColor = SimpleTheme.colors.material.primary
 
   FlowRow(
       modifier = modifier
@@ -164,12 +156,12 @@ private fun InputChip(
     text: String,
     onRemoveClick: () -> Unit,
 ) {
-  val chipColor = colorResource(org.simple.clinic.common.R.color.simple_light_blue_500)
-  val onChipColor = Color.White
+  val chipColor = SimpleTheme.colors.material.primary
+  val onChipColor = SimpleTheme.colors.material.onPrimary
 
   Row(
       modifier = Modifier
-          .height(32.dp)
+          .height(dimensionResource(R.dimen.spacing_32))
           .background(color = chipColor, shape = CircleShape)
           .padding(start = dimensionResource(R.dimen.spacing_12), end = dimensionResource(R.dimen.spacing_8))
           .semantics(mergeDescendants = true) {}
@@ -187,65 +179,13 @@ private fun InputChip(
     Box(modifier = Modifier.width(dimensionResource(R.dimen.spacing_8)))
     Icon(
         modifier = Modifier
-            .size(18.dp)
+            .size(dimensionResource(R.dimen.spacing_18))
             .clickable(onClick = onRemoveClick)
             .testTag(CHIP_INPUT_CHIP_REMOVE_TEST_TAG),
         imageVector = Icons.Filled.Cancel,
-        contentDescription = null,
+        contentDescription = stringResource(R.string.overdue_search_remove_chip_content_description, text),
         tint = onChipColor
     )
-  }
-}
-
-@Composable
-fun ChipInputSuggestions(
-    suggestions: List<String>,
-    onSuggestionClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-  Surface(
-      modifier = modifier.fillMaxWidth(),
-      color = Color.White,
-      elevation = dimensionResource(R.dimen.spacing_2)
-  ) {
-    LazyColumn(modifier = Modifier.testTag(CHIP_INPUT_SUGGESTIONS_TEST_TAG)) {
-      items(suggestions) { suggestion ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onSuggestionClick(suggestion) }
-                .padding(dimensionResource(R.dimen.spacing_16)),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-          Icon(
-              painter = painterResource(R.drawable.ic_search_24dp),
-              contentDescription = null,
-              tint = SimpleTheme.colors.material.onBackground
-          )
-          Text(
-              modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_16)),
-              text = suggestion,
-              style = SimpleTheme.typography.material.body1,
-              color = SimpleTheme.colors.material.onBackground
-          )
-        }
-      }
-    }
-  }
-}
-
-fun filterChipInputSuggestions(
-    suggestions: List<String>,
-    query: String
-): List<String> {
-  if (query.length < SUGGESTIONS_THRESHOLD) return emptyList()
-
-  val prefix = query.lowercase()
-
-  return suggestions.filter { suggestion ->
-    val suggestionText = suggestion.lowercase()
-
-    suggestionText.startsWith(prefix) || suggestionText.split(" ").any { word -> word.startsWith(prefix) }
   }
 }
 
@@ -304,13 +244,36 @@ private fun ChipInputAutoCompleteTextFieldLongTextPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn")
 @Composable
-private fun ChipInputSuggestionsPreview() {
+private fun ChipInputAutoCompleteTextFieldBanglaPreview() {
   SimpleTheme {
-    ChipInputSuggestions(
-        suggestions = listOf("Babri", "Babulal Sharma", "Ram Nagar Babarpur Extension Colony Block C"),
-        onSuggestionClick = {}
-    )
+    Surface {
+      ChipInputAutoCompleteTextField(
+          inputs = listOf("রামচন্দ্র শিবাজী ভোঁসলে দেশমুখ", "বাহাদুরগড় কালান"),
+          query = TextFieldValue(""),
+          hint = stringResource(R.string.overdue_search_hint),
+          allowedCharacters = stringResource(R.string.instantsearch_allowed_characters),
+          onQueryChange = {},
+          onInputsChange = {}
+      )
+    }
+  }
+}
+
+@Preview(locale = "bn")
+@Composable
+private fun ChipInputAutoCompleteTextFieldBanglaHintPreview() {
+  SimpleTheme {
+    Surface {
+      ChipInputAutoCompleteTextField(
+          inputs = emptyList(),
+          query = TextFieldValue(""),
+          hint = stringResource(R.string.overdue_search_hint),
+          allowedCharacters = stringResource(R.string.instantsearch_allowed_characters),
+          onQueryChange = {},
+          onInputsChange = {}
+      )
+    }
   }
 }

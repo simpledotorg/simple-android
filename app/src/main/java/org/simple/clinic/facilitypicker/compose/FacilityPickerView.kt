@@ -349,7 +349,7 @@ private fun FacilityPickerViewLoadingPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun FacilityPickerViewLongTextPreview() {
   SimpleTheme {

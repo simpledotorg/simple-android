@@ -151,7 +151,7 @@ private fun ForgotPinCreateNewPinScreenViewErrorPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun ForgotPinCreateNewPinScreenViewLongTextPreview() {
   SimpleTheme {

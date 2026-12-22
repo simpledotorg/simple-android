@@ -156,7 +156,7 @@ private fun RecentPatientCardPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun RecentPatientCardLongTextPreview() {
   SimpleTheme {

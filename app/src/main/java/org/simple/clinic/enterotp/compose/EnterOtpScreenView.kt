@@ -324,7 +324,7 @@ private fun EnterOtpScreenViewLockedPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun EnterOtpScreenViewLongTextPreview() {
   SimpleTheme {

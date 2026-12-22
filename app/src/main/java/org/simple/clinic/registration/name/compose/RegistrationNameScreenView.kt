@@ -177,7 +177,7 @@ private fun RegistrationNameScreenViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun RegistrationNameScreenViewLongErrorPreview() {
   SimpleTheme {

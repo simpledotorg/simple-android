@@ -121,7 +121,7 @@ private fun AppLockScreenViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun AppLockScreenViewLongTextPreview() {
   SimpleTheme {

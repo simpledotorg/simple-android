@@ -382,3 +382,30 @@ private fun InstantSearchScreenViewNoResultsPreview() {
     )
   }
 }
+
+@Preview(locale = "bn-rBD")
+@Composable
+private fun InstantSearchScreenViewNoPatientsInFacilityLongTextPreview() {
+  val results = flowOf(PagingData.empty<InstantSearchResultsItemType>()).collectAsLazyPagingItems()
+
+  SimpleTheme {
+    InstantSearchScreenView(
+        searchQuery = TextFieldValue(""),
+        allowedCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789",
+        showProgress = false,
+        noPatientsInFacilityName = "Upazila Health Complex, Sreemangal, Moulvibazar",
+        showNoSearchResults = false,
+        showResults = false,
+        searchResults = results,
+        requestKeyboard = false,
+        ageOf = { 43 },
+        formatDate = { it.toString() },
+        onKeyboardRequested = {},
+        onBackClick = {},
+        onSearchQueryChange = {},
+        onScanIdClick = {},
+        onSearchResultClick = {},
+        onRegisterNewPatientClick = {}
+    )
+  }
+}

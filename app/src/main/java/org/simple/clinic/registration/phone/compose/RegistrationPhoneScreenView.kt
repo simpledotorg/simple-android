@@ -228,7 +228,7 @@ private fun RegistrationPhoneScreenViewProgressPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun RegistrationPhoneScreenViewLongErrorPreview() {
   SimpleTheme {

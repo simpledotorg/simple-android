@@ -153,7 +153,7 @@ private fun IntroVideoScreenViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun IntroVideoScreenViewLongTextPreview() {
   SimpleTheme {

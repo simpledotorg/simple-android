@@ -215,7 +215,7 @@ private fun ForgotPinConfirmPinScreenViewProgressPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun ForgotPinConfirmPinScreenViewLongTextPreview() {
   SimpleTheme {

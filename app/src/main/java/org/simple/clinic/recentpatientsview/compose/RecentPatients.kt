@@ -202,7 +202,7 @@ private fun RecentPatientsContentPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun RecentPatientsContentLongTextPreview() {
   SimpleTheme {

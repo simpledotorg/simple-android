@@ -52,7 +52,7 @@ private fun AlertFacilityChangeSheetViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun AlertFacilityChangeSheetViewLongTextPreview() {
   SimpleTheme {

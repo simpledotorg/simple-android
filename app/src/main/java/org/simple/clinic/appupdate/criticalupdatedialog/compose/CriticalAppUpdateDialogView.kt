@@ -215,7 +215,7 @@ private fun CriticalAppUpdateDialogViewWithoutHelpPreview() {
   }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, locale = "bn-rBD")
 @Composable
 private fun CriticalAppUpdateDialogViewLongTextPreview() {
   SimpleTheme {

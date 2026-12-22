@@ -168,7 +168,7 @@ private fun ChangeLanguageScreenViewNoSelectionPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun ChangeLanguageScreenViewLongTextPreview() {
   SimpleTheme {

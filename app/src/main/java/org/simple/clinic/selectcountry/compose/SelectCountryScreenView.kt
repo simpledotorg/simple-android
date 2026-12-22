@@ -157,7 +157,7 @@ private fun SelectCountryScreenViewCountriesPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun SelectCountryScreenViewLongTextPreview() {
   val countries = listOf(

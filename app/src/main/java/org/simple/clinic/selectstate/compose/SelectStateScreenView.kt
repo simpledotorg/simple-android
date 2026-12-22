@@ -151,7 +151,7 @@ private fun SelectStateScreenViewStatesPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun SelectStateScreenViewLongTextPreview() {
   val states = listOf(

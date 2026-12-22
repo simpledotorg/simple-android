@@ -131,7 +131,7 @@ private fun RecentPatientsScreenViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn-rBD")
 @Composable
 private fun RecentPatientsScreenViewLongTextPreview() {
   SimpleTheme {

@@ -72,7 +72,7 @@ private fun PlaceholderScreenViewPreview() {
   }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, locale = "bn-rBD")
 @Composable
 private fun PlaceholderScreenViewLongTextPreview() {
   SimpleTheme {

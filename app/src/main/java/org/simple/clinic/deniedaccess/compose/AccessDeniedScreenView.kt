@@ -99,7 +99,7 @@ private fun AccessDeniedScreenViewPreview() {
   }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, locale = "bn-rBD")
 @Composable
 private fun AccessDeniedScreenViewLongTextPreview() {
   SimpleTheme {

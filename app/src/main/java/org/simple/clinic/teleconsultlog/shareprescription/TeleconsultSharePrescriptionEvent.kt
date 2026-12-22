@@ -53,3 +53,5 @@ data object BackClicked : TeleconsultSharePrescriptionEvent() {
 }
 
 data object ImageSavedMessageShown : TeleconsultSharePrescriptionEvent()
+
+data object ScreenRecreated : TeleconsultSharePrescriptionEvent()

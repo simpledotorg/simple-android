@@ -77,6 +77,21 @@ class TeleconsultSharePrescriptionUpdateTest {
   }
 
   @Test
+  fun `when the screen is recreated, then load the signature and the medical registration id again`() {
+    val model = model.medicalRegistrationIdLoaded("1111111111")
+
+    updateSpec
+        .given(model)
+        .whenEvents(ScreenRecreated)
+        .then(
+            assertThatNext(
+                hasNoModel(),
+                hasEffects(LoadSignature, LoadMedicalRegistrationId)
+            )
+        )
+  }
+
+  @Test
   fun `when done button is clicked, go to home screen`() {
     updateSpec
         .given(model)

@@ -24,6 +24,7 @@ class TeleconsultSharePrescriptionUpdate : Update<TeleconsultSharePrescriptionMo
       is SharePrescriptionUri -> next(model.sharingCompleted(), OpenSharingDialog(event.imageUri))
       BackClicked -> dispatch(GoBack)
       ImageSavedMessageShown -> dispatch(GoToHomeScreen)
+      ScreenRecreated -> dispatch(LoadSignature, LoadMedicalRegistrationId)
     }
   }
 }

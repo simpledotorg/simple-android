@@ -84,6 +84,8 @@ class TeleconsultSharePrescriptionScreen :
 
   private val composeUiEvents = PublishSubject.create<UiEvent>()
 
+  private var isRecreated = false
+
   private var patientNameGenderAge by mutableStateOf<String?>(null)
 
   private var patientAddress by mutableStateOf<String?>(null)
@@ -121,6 +123,7 @@ class TeleconsultSharePrescriptionScreen :
             composeUiEvents,
             imageSavedMessageEvents
         )
+        .startWith(if (isRecreated) Observable.just(ScreenRecreated) else Observable.empty())
         .compose(RequestPermissions(runtimePermissions, screenResults.streamResults().ofType()))
         .compose(ReportAnalyticsEvents())
         .cast()
@@ -140,6 +143,7 @@ class TeleconsultSharePrescriptionScreen :
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    isRecreated = savedInstanceState != null
     super.onViewCreated(view, savedInstanceState)
 
     val instructions = medicalInstructions()

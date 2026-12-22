@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,7 +18,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.R
@@ -165,11 +163,11 @@ fun RecentPatientsContent(
               .padding(
                   start = dimensionResource(R.dimen.spacing_8),
                   end = dimensionResource(R.dimen.spacing_8),
-                  bottom = 104.dp
+                  bottom = dimensionResource(R.dimen.spacing_104)
               )
               .background(
                   color = SimpleTheme.colors.material.surface,
-                  shape = RoundedCornerShape(4.dp)
+                  shape = SimpleTheme.shapes.medium
               )
               .padding(dimensionResource(R.dimen.spacing_16)),
           text = stringResource(R.string.patients_recentpatients_no_recent_patients),

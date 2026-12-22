@@ -38,7 +38,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import java.text.NumberFormat
@@ -81,7 +80,7 @@ fun HomeScreenTopBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(dimensionResource(R.dimen.spacing_56))
             .padding(start = dimensionResource(R.dimen.spacing_16)),
         verticalAlignment = Alignment.CenterVertically
     ) {

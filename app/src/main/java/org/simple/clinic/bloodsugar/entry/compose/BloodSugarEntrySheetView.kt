@@ -48,7 +48,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.bloodsugar.entry.BloodSugarEntrySheet.ScreenType
 import org.simple.clinic.common.ui.components.MeasurementSeparator
@@ -364,12 +363,12 @@ private fun UnitPreferenceButton(
       shape = RoundedCornerShape(percent = 50),
       color = SimpleTheme.colors.material.primary,
       contentColor = SimpleTheme.colors.material.onPrimary,
-      elevation = 2.dp
+      elevation = dimensionResource(R.dimen.spacing_2)
   ) {
     Row(
         modifier = Modifier
             .clickable(role = Role.Button, onClick = onClick)
-            .defaultMinSize(minWidth = 64.dp, minHeight = dimensionResource(R.dimen.spacing_32))
+            .defaultMinSize(minWidth = dimensionResource(R.dimen.spacing_64), minHeight = dimensionResource(R.dimen.spacing_32))
             .padding(
                 horizontal = dimensionResource(R.dimen.spacing_16),
                 vertical = dimensionResource(R.dimen.spacing_4)

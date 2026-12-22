@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Card
@@ -42,7 +41,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TopAppBar
@@ -58,7 +56,6 @@ const val SCAN_ID_SCAN_ERROR_TEST_TAG = "SCAN_ID_SCAN_ERROR"
 const val SCAN_ID_ENTERED_CODE_ERROR_TEST_TAG = "SCAN_ID_ENTERED_CODE_ERROR"
 
 private const val ENTERED_CODE_EMS = 10
-private val TEXT_FIELD_HORIZONTAL_PADDING = 16.dp
 
 @Composable
 fun ScanSimpleIdScreenView(
@@ -160,9 +157,8 @@ private fun EnteredCodeCard(
       modifier = modifier
           .fillMaxWidth()
           .testTag(SCAN_ID_ENTERED_CODE_CONTAINER_TEST_TAG),
-      shape = RoundedCornerShape(2.dp),
-      backgroundColor = SimpleTheme.colors.material.surface,
-      elevation = 1.dp
+      shape = SimpleTheme.shapes.small,
+      backgroundColor = SimpleTheme.colors.material.surface
   ) {
     Column(
         modifier = Modifier.padding(
@@ -241,8 +237,9 @@ private fun EnteredCodeTextField(
   val hint = stringResource(R.string.scansimpleid_hint_short_code)
   val focusColor = colorResource(R.color.simple_light_blue_500)
   val textStyle = SimpleTheme.typography.material.h6.copy(textAlign = TextAlign.Center)
+  val textFieldHorizontalPadding = dimensionResource(R.dimen.spacing_16)
   val fieldWidth = with(LocalDensity.current) {
-    (textStyle.fontSize * ENTERED_CODE_EMS).toDp() + TEXT_FIELD_HORIZONTAL_PADDING * 2
+    (textStyle.fontSize * ENTERED_CODE_EMS).toDp() + textFieldHorizontalPadding * 2
   }
 
   TextField(

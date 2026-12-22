@@ -44,7 +44,7 @@ fun ButtonFrame(
     elevation: Dp = dimensionResource(R.dimen.spacing_0),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-  val shadowModifier = if (elevation > 0.dp) Modifier.shadow(elevation) else Modifier
+  val shadowModifier = if (elevation > dimensionResource(R.dimen.spacing_0)) Modifier.shadow(elevation) else Modifier
 
   Column(
       modifier = modifier

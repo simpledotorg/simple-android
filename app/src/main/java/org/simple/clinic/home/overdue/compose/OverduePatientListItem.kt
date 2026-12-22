@@ -27,7 +27,6 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.home.overdue.OverdueBucket
@@ -237,7 +236,7 @@ fun OverduePatientListLeftIcon(
 ) {
   if (isOverdueSelectAndDownloadEnabled) {
     Checkbox(
-        modifier = Modifier.size(24.dp),
+        modifier = Modifier.size(dimensionResource(R.dimen.spacing_24)),
         checked = isAppointmentSelected,
         colors = CheckboxDefaults.colors(
             checkedColor = SimpleTheme.colors.material.primary,
@@ -249,7 +248,7 @@ fun OverduePatientListLeftIcon(
     Image(
         painter = painterResource(id = gender.displayIconRes),
         contentDescription = null,
-        modifier = Modifier.size(24.dp)
+        modifier = Modifier.size(dimensionResource(R.dimen.spacing_24))
     )
   }
 }
@@ -264,7 +263,7 @@ fun OverduePatientListItemRightButton(
   IconButton(
       onClick = { onCallClicked(patientUuid) },
       modifier = modifier
-          .size(40.dp)
+          .size(dimensionResource(R.dimen.spacing_40))
   ) {
     Image(
         painter = painterResource(
@@ -290,7 +289,7 @@ private fun DebugScoreView(
     }
 
     Text(
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_4)),
         text = "Score: ${"%.1f".format(returnScore)} | $bucketText",
         style = SimpleTheme.typography.material.caption,
         color = Color.Gray

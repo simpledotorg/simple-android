@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
@@ -20,7 +19,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -82,9 +80,8 @@ fun BloodPressureHistoryScreenView(
             .weight(1f)
             .fillMaxWidth()
             .padding(dimensionResource(R.dimen.spacing_8)),
-        shape = RoundedCornerShape(2.dp),
-        backgroundColor = SimpleTheme.colors.material.surface,
-        elevation = 1.dp
+        shape = SimpleTheme.shapes.small,
+        backgroundColor = SimpleTheme.colors.material.surface
     ) {
       BloodPressureHistoryList(
           bloodPressures = bloodPressures,

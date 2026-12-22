@@ -33,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TopAppBar
@@ -230,7 +229,7 @@ private fun TeleconsultationTypeRadioButton(
   Row(
       modifier = modifier
           .fillMaxWidth()
-          .heightIn(min = 48.dp)
+          .heightIn(min = dimensionResource(R.dimen.spacing_48))
           .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
       verticalAlignment = Alignment.CenterVertically
   ) {
@@ -258,7 +257,7 @@ private fun LabelledCheckbox(
   Row(
       modifier = modifier
           .fillMaxWidth()
-          .heightIn(min = 48.dp)
+          .heightIn(min = dimensionResource(R.dimen.spacing_48))
           .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
       verticalAlignment = Alignment.CenterVertically
   ) {

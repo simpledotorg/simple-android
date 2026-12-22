@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -62,6 +61,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.components.ErrorText
+import org.simple.clinic.common.ui.theme.textPrimary
 
 const val PIN_ENTRY_PIN_FIELD_TEST_TAG = "PIN_ENTRY_PIN_FIELD"
 const val PIN_ENTRY_ERROR_TEST_TAG = "PIN_ENTRY_ERROR"
@@ -212,7 +212,7 @@ fun PinEntryCardContent(
         Text(
             text = stringResource(R.string.pinentry_pin_number_hint),
             style = SimpleTheme.typography.material.h6,
-            color = Color.Black
+            color = SimpleTheme.colors.textPrimary
         )
 
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_24)))

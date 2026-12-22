@@ -319,7 +319,7 @@ fun GenderRadioGroup(
           modifier = Modifier
               .then(if (isTransgender) Modifier.weight(1f, fill = false) else Modifier)
               .then(if (index == 0) Modifier.offset(x = (-2).dp) else Modifier.padding(start = dimensionResource(R.dimen.spacing_16)))
-              .defaultMinSize(minHeight = 48.dp)
+              .defaultMinSize(minHeight = dimensionResource(R.dimen.spacing_48))
               .selectable(
                   selected = isSelected,
                   role = Role.RadioButton,
@@ -331,7 +331,7 @@ fun GenderRadioGroup(
           verticalAlignment = Alignment.CenterVertically
       ) {
         Box(
-            modifier = Modifier.width(32.dp),
+            modifier = Modifier.width(dimensionResource(R.dimen.spacing_32)),
             contentAlignment = Alignment.Center
         ) {
           RadioButton(
@@ -484,7 +484,7 @@ fun PatientFormIdentifierButton(
         contentPadding = PaddingValues(
             start = dimensionResource(R.dimen.spacing_2),
             top = dimensionResource(R.dimen.spacing_4),
-            end = 0.dp,
+            end = dimensionResource(R.dimen.spacing_0),
             bottom = dimensionResource(R.dimen.spacing_4)
         ),
         onClick = onClick

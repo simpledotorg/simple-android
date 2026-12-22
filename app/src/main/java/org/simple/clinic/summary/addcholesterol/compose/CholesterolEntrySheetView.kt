@@ -24,7 +24,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
@@ -83,7 +82,7 @@ fun CholesterolEntrySheetView(
                   start = dimensionResource(R.dimen.spacing_128),
                   top = dimensionResource(R.dimen.spacing_16),
                   end = dimensionResource(R.dimen.spacing_128),
-                  bottom = if (errorMessage == null) dimensionResource(R.dimen.spacing_24) else 0.dp
+                  bottom = if (errorMessage == null) dimensionResource(R.dimen.spacing_24) else dimensionResource(R.dimen.spacing_0)
               )
               .focusRequester(focusRequester)
               .semantics { contentDescription = title }

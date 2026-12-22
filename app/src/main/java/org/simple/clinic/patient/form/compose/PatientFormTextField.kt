@@ -41,7 +41,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -76,7 +75,7 @@ fun PatientFormTextField(
       TextField(
           modifier = Modifier
               .fillMaxWidth()
-              .heightIn(min = 53.dp)
+              .heightIn(min = dimensionResource(R.dimen.text_field_min_height))
               .onFocusChanged { onFocusChange(it.isFocused) }
               .testTag(testTag),
           value = value,
@@ -184,7 +183,7 @@ fun ColonyOrVillageTextField(
       filteredSuggestions.forEachIndexed { index, suggestion ->
         DropdownMenuItem(
             modifier = Modifier
-                .defaultMinSize(minHeight = 48.dp)
+                .defaultMinSize(minHeight = dimensionResource(R.dimen.spacing_48))
                 .testTag(PATIENT_FORM_VILLAGE_SUGGESTION_TEST_TAG),
             contentPadding = PaddingValues(dimensionResource(R.dimen.spacing_12)),
             onClick = {

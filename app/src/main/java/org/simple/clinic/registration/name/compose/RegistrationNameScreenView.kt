@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -40,6 +39,7 @@ import org.simple.clinic.registration.compose.RegistrationBackButton
 import org.simple.clinic.common.ui.components.SimpleCard
 import org.simple.clinic.registration.compose.RegistrationTextField
 import org.simple.clinic.common.ui.components.ErrorText
+import org.simple.clinic.common.ui.theme.textPrimary
 
 const val FULL_NAME_TEST_TAG = "REGISTRATION_FULL_NAME"
 const val FULL_NAME_ERROR_TEST_TAG = "REGISTRATION_FULL_NAME_ERROR"
@@ -106,7 +106,7 @@ fun RegistrationNameScreenView(
           Text(
               text = stringResource(R.string.registrationname_name_label),
               style = SimpleTheme.typography.material.h6,
-              color = Color.Black
+              color = SimpleTheme.colors.textPrimary
           )
 
           RegistrationTextField(

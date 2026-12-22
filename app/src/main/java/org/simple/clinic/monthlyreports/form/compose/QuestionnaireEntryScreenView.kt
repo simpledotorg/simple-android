@@ -25,7 +25,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -101,7 +100,7 @@ private fun SubmittedDateAndTimeBanner(submittedDateAndTime: String) {
       verticalAlignment = Alignment.CenterVertically
   ) {
     Image(
-        modifier = Modifier.size(14.dp),
+        modifier = Modifier.size(dimensionResource(R.dimen.spacing_14)),
         painter = painterResource(R.drawable.ic_check_circle),
         contentDescription = null
     )

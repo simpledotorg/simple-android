@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType
 import org.simple.clinic.bp.entry.BloodPressureEntrySheet.ScreenType.BP_ENTRY
@@ -239,7 +238,7 @@ private fun BloodPressureReadingEntry(
             SimpleRedTheme {
               TextButton(
                   modifier = Modifier
-                      .padding(end = 10.dp)
+                      .padding(end = dimensionResource(R.dimen.spacing_10))
                       .testTag(BP_ENTRY_REMOVE_TEST_TAG),
                   enabled = isRemoveButtonEnabled,
                   onClick = onRemoveClick
@@ -255,7 +254,7 @@ private fun BloodPressureReadingEntry(
         Text(
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(top = 20.dp),
+                .padding(top = dimensionResource(R.dimen.spacing_20)),
             text = stringResource(R.string.bloodpressureentry_sheet_title_enter_blood_pressure),
             style = SimpleTheme.typography.material.h6,
             color = SimpleTheme.colors.material.onSurface,

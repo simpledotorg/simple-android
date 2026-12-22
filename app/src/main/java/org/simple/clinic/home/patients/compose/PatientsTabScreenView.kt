@@ -32,7 +32,6 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -43,7 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.ButtonSize
 import org.simple.clinic.common.ui.components.FilledButton
@@ -182,7 +180,7 @@ fun PatientsTabScreenView(
 
         Text(
             modifier = Modifier
-                .padding(vertical = 2.dp)
+                .padding(vertical = dimensionResource(R.dimen.spacing_2))
                 .padding(dimensionResource(R.dimen.spacing_8)),
             text = stringResource(R.string.patients_recentpatients_title).uppercase(),
             style = SimpleTheme.typography.tag,
@@ -258,7 +256,7 @@ private fun HomeCard(
           .fillMaxWidth()
           .padding(dimensionResource(R.dimen.spacing_16)),
       shape = RoundedCornerShape(dimensionResource(R.dimen.spacing_4)),
-      elevation = 0.dp
+      elevation = dimensionResource(R.dimen.spacing_0)
   ) {
     Column(modifier = Modifier.padding(dimensionResource(R.dimen.spacing_16))) {
       Row {
@@ -393,7 +391,7 @@ private fun UserStatusSnackbar(
     actionTestTag: String = "",
     onActionClick: () -> Unit = {},
 ) {
-  val onSnackbarColor = Color.White
+  val onSnackbarColor = colorResource(org.simple.clinic.common.R.color.white)
   val spacing16 = dimensionResource(R.dimen.spacing_16)
 
   Row(

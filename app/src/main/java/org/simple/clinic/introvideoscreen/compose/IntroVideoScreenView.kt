@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -88,7 +87,7 @@ fun IntroVideoScreenView(
       Image(
           modifier = Modifier
               .fillMaxWidth()
-              .height(208.dp)
+              .height(dimensionResource(R.dimen.intro_video_height))
               .clickable(role = Role.Button, onClick = onVideoClick)
               .testTag(INTRO_VIDEO_THUMBNAIL_TEST_TAG),
           painter = painterResource(R.drawable.thumbnail_simple_video),

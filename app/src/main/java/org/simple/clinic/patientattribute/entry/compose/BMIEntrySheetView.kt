@@ -33,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.MeasurementSeparator
 import org.simple.clinic.common.ui.components.onBackKeyBeforeSoftKeyboard
@@ -93,7 +92,7 @@ fun BMIEntrySheetView(
         modifier = Modifier
             .padding(
                 start = dimensionResource(R.dimen.spacing_4),
-                top = 20.dp
+                top = dimensionResource(R.dimen.spacing_20)
             )
             .testTag(BMI_ENTRY_BACK_TEST_TAG),
         onClick = onBackClick
@@ -157,9 +156,9 @@ fun BMIEntrySheetView(
               .align(Alignment.CenterHorizontally)
               .background(
                   color = colorResource(R.color.simple_light_grey),
-                  shape = RoundedCornerShape(24.dp)
+                  shape = RoundedCornerShape(dimensionResource(R.dimen.spacing_24))
               )
-              .padding(horizontal = 72.dp, vertical = dimensionResource(R.dimen.spacing_4))
+              .padding(horizontal = dimensionResource(R.dimen.spacing_72), vertical = dimensionResource(R.dimen.spacing_4))
               .testTag(BMI_ENTRY_BMI_TEST_TAG),
           text = stringResource(R.string.bmi_x, bmi),
           style = SimpleTheme.typography.material.body1,

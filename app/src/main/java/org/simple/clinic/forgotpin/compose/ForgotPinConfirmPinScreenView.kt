@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import androidx.compose.foundation.text.KeyboardActions
@@ -160,7 +159,7 @@ private fun ConfirmPinHeader(
           modifier = Modifier
               .align(Alignment.TopCenter)
               .padding(top = dimensionResource(R.dimen.spacing_8))
-              .widthIn(max = (maxWidth - facilityNameHorizontalMargins).coerceAtLeast(0.dp)),
+              .widthIn(max = (maxWidth - facilityNameHorizontalMargins).coerceAtLeast(dimensionResource(R.dimen.spacing_0))),
           facilityName = facilityName
       )
     }

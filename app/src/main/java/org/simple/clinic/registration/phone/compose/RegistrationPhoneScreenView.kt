@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -45,6 +44,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.SimpleCard
 import org.simple.clinic.registration.compose.RegistrationTextField
 import org.simple.clinic.common.ui.components.ErrorText
+import org.simple.clinic.common.ui.theme.textPrimary
 
 const val PHONE_NUMBER_TEST_TAG = "REGISTRATION_PHONE_NUMBER"
 const val PHONE_ERROR_TEST_TAG = "REGISTRATION_PHONE_ERROR"
@@ -118,7 +118,7 @@ fun RegistrationPhoneScreenView(
             Text(
                 text = stringResource(R.string.registrationphone_phone_number_label),
                 style = SimpleTheme.typography.material.h6,
-                color = Color.Black
+                color = SimpleTheme.colors.textPrimary
             )
 
             Row(modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_24))) {

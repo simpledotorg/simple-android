@@ -109,7 +109,6 @@ chucker-no-op = { module = "com.github.chuckerteam.chucker:library-no-op", versi
 dagger-dagger = { module = "com.google.dagger:dagger", version.ref = "dagger" }
 dagger-compiler = { module = "com.google.dagger:dagger-compiler", version.ref = "dagger" }
 
-
 faker = "com.github.blocoio:faker:2.0.4"
 
 firebase-config = "com.google.firebase:firebase-config:23.1.0"

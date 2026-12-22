@@ -317,7 +317,6 @@ dependencies {
   implementation(libs.dagger.dagger)
   ksp(libs.dagger.compiler)
 
-
   implementation(libs.firebase.config)
   implementation(libs.firebase.analytics)
 

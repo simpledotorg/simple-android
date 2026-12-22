@@ -40,7 +40,7 @@ import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleInverseTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.drugs.PrescribedDrug
-import org.simple.clinic.drugs.compose.clipGroupedCardItemShadow
+import org.simple.clinic.common.ui.components.clipGroupedCardItemShadow
 import org.simple.clinic.drugs.selection.AddNewPrescriptionListItem
 import org.simple.clinic.drugs.selection.CustomPrescribedDrugListItem
 import org.simple.clinic.drugs.selection.DrugListItem

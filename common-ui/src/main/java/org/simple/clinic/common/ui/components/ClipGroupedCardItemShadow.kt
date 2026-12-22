@@ -1,4 +1,4 @@
-package org.simple.clinic.drugs.compose
+package org.simple.clinic.common.ui.components
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip

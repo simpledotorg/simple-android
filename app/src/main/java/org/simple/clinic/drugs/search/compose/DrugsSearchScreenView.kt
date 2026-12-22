@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.flowOf
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.theme.withTextViewMetrics
-import org.simple.clinic.drugs.compose.clipGroupedCardItemShadow
+import org.simple.clinic.common.ui.components.clipGroupedCardItemShadow
 import org.simple.clinic.drugs.search.Answer
 import org.simple.clinic.drugs.search.Drug
 import org.simple.clinic.drugs.search.DrugFrequency

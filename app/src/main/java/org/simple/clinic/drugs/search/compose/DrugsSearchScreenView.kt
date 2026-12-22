@@ -14,9 +14,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Divider
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,10 +29,12 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -40,6 +42,7 @@ import androidx.paging.compose.itemContentType
 import kotlinx.coroutines.flow.flowOf
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.drugs.compose.clipGroupedCardItemShadow
 import org.simple.clinic.drugs.search.Answer
 import org.simple.clinic.drugs.search.Drug
 import org.simple.clinic.drugs.search.DrugFrequency
@@ -190,8 +193,8 @@ private fun DrugSearchResultsList(
         )
 
         DrugSearchListItem.Divider -> DrugSearchDivider()
-        TopCornerCapItem -> DrugSearchCornerCap(shape = GroupedCardShapes.top)
-        BottomCornerCapItem -> DrugSearchCornerCap(shape = GroupedCardShapes.bottom)
+        TopCornerCapItem -> DrugSearchCornerCap(shape = GroupedCardShapes.top, showTopShadow = true)
+        BottomCornerCapItem -> DrugSearchCornerCap(shape = GroupedCardShapes.bottom, showBottomShadow = true)
         null -> Unit
       }
     }
@@ -215,6 +218,7 @@ private fun DrugSearchItem(
   Surface(
       modifier = modifier
           .fillMaxWidth()
+          .clipGroupedCardItemShadow(shadowExtent = dimensionResource(R.dimen.spacing_8))
           .clickable(onClick = onClick),
       shape = RectangleShape,
       elevation = dimensionResource(R.dimen.spacing_1)
@@ -222,7 +226,10 @@ private fun DrugSearchItem(
     Text(
         modifier = Modifier.padding(dimensionResource(R.dimen.spacing_12)),
         text = name,
-        style = SimpleTheme.typography.material.body1,
+        style = SimpleTheme.typography.material.body1.copy(
+            lineHeight = TextUnit.Unspecified,
+            platformStyle = PlatformTextStyle(includeFontPadding = true)
+        ),
         color = SimpleTheme.colors.material.onSurface
     )
   }
@@ -231,7 +238,9 @@ private fun DrugSearchItem(
 @Composable
 private fun DrugSearchDivider() {
   Surface(
-      modifier = Modifier.fillMaxWidth(),
+      modifier = Modifier
+          .fillMaxWidth()
+          .clipGroupedCardItemShadow(shadowExtent = dimensionResource(R.dimen.spacing_8)),
       shape = RectangleShape,
       elevation = dimensionResource(R.dimen.spacing_1)
   ) {
@@ -243,10 +252,19 @@ private fun DrugSearchDivider() {
 }
 
 @Composable
-private fun DrugSearchCornerCap(shape: Shape) {
+private fun DrugSearchCornerCap(
+    shape: Shape,
+    showTopShadow: Boolean = false,
+    showBottomShadow: Boolean = false,
+) {
   Surface(
       modifier = Modifier
           .fillMaxWidth()
+          .clipGroupedCardItemShadow(
+              shadowExtent = dimensionResource(R.dimen.spacing_8),
+              showTopShadow = showTopShadow,
+              showBottomShadow = showBottomShadow
+          )
           .height(dimensionResource(R.dimen.spacing_8)),
       shape = shape,
       elevation = dimensionResource(R.dimen.spacing_1)

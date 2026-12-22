@@ -249,12 +249,13 @@ private fun LabelledCheckbox(
       verticalAlignment = Alignment.CenterVertically
   ) {
     Checkbox(
+        modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_4)),
         checked = checked,
         onCheckedChange = null,
         colors = CheckboxDefaults.colors(checkedColor = colorResource(R.color.simple_light_blue_500))
     )
     Text(
-        modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_8)),
+        modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_12)),
         text = text,
         style = SimpleTheme.typography.material.body1,
         color = SimpleTheme.colors.material.onSurface

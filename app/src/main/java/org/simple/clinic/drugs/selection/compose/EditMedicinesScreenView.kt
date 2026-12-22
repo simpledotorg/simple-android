@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,7 +20,6 @@ import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -39,6 +39,7 @@ import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleInverseTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.drugs.PrescribedDrug
+import org.simple.clinic.drugs.compose.clipGroupedCardItemShadow
 import org.simple.clinic.drugs.selection.AddNewPrescriptionListItem
 import org.simple.clinic.drugs.selection.CustomPrescribedDrugListItem
 import org.simple.clinic.drugs.selection.DrugListItem
@@ -215,25 +216,26 @@ private fun PrescribedDrugItem(
   val primaryColor = SimpleTheme.colors.material.primary
 
   Surface(
-      modifier = modifier.fillMaxWidth(),
+      modifier = modifier
+          .fillMaxWidth()
+          .clipGroupedCardItemShadow(
+              shadowExtent = dimensionResource(R.dimen.spacing_8),
+              showTopShadow = hasTopCorners
+          ),
       shape = if (hasTopCorners) GroupedCardShapes.top else RectangleShape,
       elevation = dimensionResource(R.dimen.spacing_1)
   ) {
-    Column(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(
-                start = dimensionResource(R.dimen.spacing_12),
-                end = dimensionResource(R.dimen.spacing_16)
-            )
-    ) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(modifier = Modifier.clickable(onClick = onClick)) {
+      Row(
+          modifier = Modifier.heightIn(min = dimensionResource(R.dimen.spacing_48)),
+          verticalAlignment = Alignment.CenterVertically
+      ) {
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically
         ) {
           Checkbox(
-              modifier = Modifier.minimumInteractiveComponentSize(),
+              modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_4)),
               checked = isChecked,
               onCheckedChange = null,
               colors = CheckboxDefaults.colors(
@@ -242,7 +244,10 @@ private fun PrescribedDrugItem(
               )
           )
           Text(
-              modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.spacing_8)),
+              modifier = Modifier.padding(
+                  start = dimensionResource(R.dimen.spacing_12),
+                  end = dimensionResource(R.dimen.spacing_8)
+              ),
               text = name,
               style = SimpleTheme.typography.material.body1,
               color = SimpleTheme.colors.material.onSurface,
@@ -282,7 +287,12 @@ private fun AddNewPrescriptionItem(
     modifier: Modifier = Modifier,
 ) {
   Surface(
-      modifier = modifier.fillMaxWidth(),
+      modifier = modifier
+          .fillMaxWidth()
+          .clipGroupedCardItemShadow(
+              shadowExtent = dimensionResource(R.dimen.spacing_8),
+              showBottomShadow = true
+          ),
       shape = GroupedCardShapes.bottom,
       elevation = dimensionResource(R.dimen.spacing_1)
   ) {

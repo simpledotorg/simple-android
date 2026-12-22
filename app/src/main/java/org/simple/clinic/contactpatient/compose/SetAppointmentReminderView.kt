@@ -119,7 +119,7 @@ private fun SetAppointmentReminderViewPreview() {
   }
 }
 
-@Preview
+@Preview(locale = "bn")
 @Composable
 private fun SetAppointmentReminderViewLongTextPreview() {
   SimpleTheme {

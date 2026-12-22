@@ -438,3 +438,38 @@ private fun OverdueSearchScreenViewLongTextPreview() {
       selectedOverdueAppointmentsCount = 1234
   )
 }
+
+@Preview(showBackground = true, locale = "bn")
+@Composable
+private fun OverdueSearchScreenViewBanglaPreview() {
+  OverdueSearchScreenViewPreview(
+      searchInputs = listOf("রামচন্দ্র শিবাজী ভোঁসলে", "বাহাদুরগড় কালান"),
+      results = listOf(
+          OverdueAppointmentRow(
+              appointmentUuid = UUID.fromString("770895ad-0db8-42bf-ba3e-df78bf1b4706"),
+              patientUuid = UUID.fromString("c6c6b987-86c9-4334-aa30-06ca0f02a70e"),
+              name = "রামচন্দ্র শিবাজী ভোঁসলে দেশমুখ পাতিল চবন",
+              gender = Gender.Male,
+              age = 44,
+              phoneNumber = "9876543210",
+              overdueDays = 365,
+              villageName = "বাহাদুরগড় কালান উত্তর পশ্চিম গ্রাম পঞ্চায়েত",
+              isOverdueSelectAndDownloadEnabled = true,
+              isSelected = true
+          )
+      ),
+      selectedOverdueAppointmentsCount = 1
+  )
+}
+
+@Preview(showBackground = true, locale = "bn")
+@Composable
+private fun OverdueSearchScreenViewBanglaNoResultsPreview() {
+  OverdueSearchScreenViewPreview(
+      showNoSearchResults = true,
+      showSearchResults = false,
+      results = emptyList(),
+      showDownloadAndShareButtons = false,
+      selectedOverdueAppointmentsCount = null
+  )
+}

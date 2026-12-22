@@ -188,3 +188,23 @@ private fun TextInputDatePickerSheetViewLongTextPreview() {
     }
   }
 }
+
+@Preview(locale = "bn")
+@Composable
+private fun TextInputDatePickerSheetViewBanglaPreview() {
+  SimpleTheme {
+    Surface {
+      TextInputDatePickerSheetView(
+          day = TextFieldValue("14"),
+          month = TextFieldValue("12"),
+          year = TextFieldValue("2026"),
+          dateError = stringResource(R.string.sheet_text_input_date_picker_date_cannot_be_after_one_year),
+          onDayChange = {},
+          onMonthChange = {},
+          onYearChange = {},
+          onDoneClick = {},
+          onCloseClick = {}
+      )
+    }
+  }
+}

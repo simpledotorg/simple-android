@@ -292,3 +292,30 @@ private fun ScheduleAppointmentSheetViewLongTextPreview() {
     }
   }
 }
+
+@Preview(locale = "bn")
+@Composable
+private fun ScheduleAppointmentSheetViewBanglaPreview() {
+  SimpleTheme {
+    Surface {
+      ScheduleAppointmentSheetView(
+          timeToAppointment = "১২ মাস",
+          appointmentDate = "১৪-ডিসেম্বর-২০২৭",
+          facilityName = "কমিউনিটি হেলথ সেন্টার কল্যাণ সুখা ধনৌলা বার্নালা জেলা হাসপাতাল",
+          isIncrementEnabled = false,
+          isDecrementEnabled = true,
+          showDoneButton = false,
+          isDoneInProgress = false,
+          showNextButton = true,
+          isNextInProgress = false,
+          onDecrementClick = {},
+          onIncrementClick = {},
+          onChangeDateClick = {},
+          onChangeFacilityClick = {},
+          onNotNowClick = {},
+          onDoneClick = {},
+          onNextClick = {}
+      )
+    }
+  }
+}

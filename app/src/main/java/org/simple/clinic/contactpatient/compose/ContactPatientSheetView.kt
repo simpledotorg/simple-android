@@ -174,3 +174,39 @@ private fun ContactPatientSheetViewLongTextPreview() {
     }
   }
 }
+
+@Preview(locale = "bn")
+@Composable
+private fun ContactPatientSheetViewBanglaPreview() {
+  SimpleTheme {
+    Surface {
+      ContactPatientSheetView(
+          uiMode = UiMode.CallPatient,
+          showProgress = false,
+          callPatientViewState = CallPatientViewState(
+              name = "অনিশ কুমার বেঙ্কটনারসিংহরাজুভারিপেটা আচার্য, পু, ৪৩",
+              phoneNumber = "৯৮৯৮৯৮৯৮৯৮",
+              diagnosis = "উচ্চ রক্তচাপ, ডায়াবেটিস",
+              registeredFacility = "কমিউনিটি হেলথ সেন্টার কল্যাণ সুখা ধনৌলা বার্নালা জেলা হাসপাতাল",
+              lastVisited = "১৫-মে-২০২১",
+              showPatientWithPhoneNumberLayout = true,
+              secureCallingSectionVisible = true,
+              resultOfCallLabelVisible = true,
+              agreedToVisitVisible = true,
+              remindToCallLaterVisible = true,
+              removeFromOverdueListVisible = true
+          ),
+          setAppointmentReminderViewState = SetAppointmentReminderViewState(),
+          onAgreedToVisitClick = {},
+          onRemindToCallLaterClick = {},
+          onRemoveFromOverdueListClick = {},
+          onNormalCallClick = {},
+          onSecureCallClick = {},
+          onPreviousReminderDateClick = {},
+          onNextReminderDateClick = {},
+          onAppointmentDateClick = {},
+          onSaveReminderClick = {}
+      )
+    }
+  }
+}

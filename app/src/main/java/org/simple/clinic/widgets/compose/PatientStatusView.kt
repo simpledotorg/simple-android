@@ -88,3 +88,15 @@ private fun PatientStatusLongTextPreview() {
     )
   }
 }
+
+@Preview(locale = "bn")
+@Composable
+private fun PatientStatusBanglaPreview() {
+  SimpleTheme {
+    PatientStatusView(
+        text = stringResource(id = R.string.patient_status_died),
+        icon = painterResource(id = R.drawable.ic_patient_dead_24dp),
+        textStyle = SimpleTheme.typography.body0Medium
+    )
+  }
+}

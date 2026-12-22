@@ -4,7 +4,18 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasProgressBarRangeInfo
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -26,6 +37,7 @@ import org.simple.clinic.home.overdue.search.OverdueAppointmentSearchListItem.Se
 import org.simple.clinic.home.overdue.search.compose.CHIP_INPUT_TEXT_FIELD_TEST_TAG
 import org.simple.clinic.home.overdue.search.compose.OVERDUE_SEARCH_BACK_TEST_TAG
 import org.simple.clinic.home.overdue.search.compose.OVERDUE_SEARCH_NO_RESULTS_TEST_TAG
+import org.simple.clinic.home.overdue.search.compose.OVERDUE_SEARCH_RESULTS_TEST_TAG
 import org.simple.clinic.home.overdue.search.compose.OVERDUE_SEARCH_SELECT_ALL_TEST_TAG
 import org.simple.clinic.home.overdue.search.compose.OverdueSearchScreenView
 import org.simple.clinic.patient.Gender
@@ -44,6 +56,8 @@ class OverdueSearchScreenViewTest {
   private var searchQuery by mutableStateOf(TextFieldValue(""))
 
   private val clickedPatients = mutableListOf<UUID>()
+  private val calledPatients = mutableListOf<UUID>()
+  private val checkboxClickedAppointments = mutableListOf<UUID>()
   private var backClicks = 0
   private var selectAllClicks = 0
   private var clearSelectedClicks = 0
@@ -138,7 +152,63 @@ class OverdueSearchScreenViewTest {
     assertThat(clearSelectedClicks).isEqualTo(1)
   }
 
-  private fun searchResult(isSelected: Boolean = false): OverdueAppointmentSearchListItem {
+  @Test
+  fun clickingOnTheCallButtonOfASearchResultShouldCallThatPatient() {
+    setContent(results = listOf(searchResult()))
+
+    composeRule.onNode(isInSearchResults and hasRole(Role.Button)).performClick()
+
+    assertThat(calledPatients).containsExactly(patientUuid)
+    assertThat(clickedPatients).isEmpty()
+  }
+
+  @Test
+  fun clickingOnTheCheckboxOfASearchResultShouldNotifyThatAppointment() {
+    setContent(results = listOf(searchResult()))
+
+    composeRule.onNode(isInSearchResults and isToggleable()).assertIsOff().performClick()
+
+    assertThat(checkboxClickedAppointments).containsExactly(appointmentUuid)
+    assertThat(clickedPatients).isEmpty()
+  }
+
+  @Test
+  fun aSelectedSearchResultShouldShowACheckedCheckbox() {
+    setContent(results = listOf(searchResult(isSelected = true)))
+
+    composeRule.onNode(isInSearchResults and isToggleable()).assertIsOn()
+  }
+
+  @Test
+  fun theCheckboxShouldNotBeShownWhenSelectAndDownloadIsDisabled() {
+    setContent(results = listOf(searchResult(isOverdueSelectAndDownloadEnabled = false)))
+
+    composeRule.onNodeWithText("Anish Acharya", substring = true).assertIsDisplayed()
+    composeRule.onAllNodes(isInSearchResults and isToggleable()).assertCountEquals(0)
+  }
+
+  @Test
+  fun theProgressShouldBeShownWhileSearching() {
+    setContent(showProgress = true)
+
+    composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
+  }
+
+  @Test
+  fun theProgressShouldNotBeShownWhenNotSearching() {
+    setContent(showProgress = false)
+
+    composeRule.onAllNodes(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertCountEquals(0)
+  }
+
+  private val isInSearchResults = hasAnyAncestor(hasTestTag(OVERDUE_SEARCH_RESULTS_TEST_TAG))
+
+  private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
+
+  private fun searchResult(
+      isSelected: Boolean = false,
+      isOverdueSelectAndDownloadEnabled: Boolean = true
+  ): OverdueAppointmentSearchListItem {
     return OverdueAppointmentRow(
         appointmentUuid = appointmentUuid,
         patientUuid = patientUuid,
@@ -148,7 +218,7 @@ class OverdueSearchScreenViewTest {
         phoneNumber = "9876543210",
         overdueDays = 10,
         villageName = "Babri",
-        isOverdueSelectAndDownloadEnabled = true,
+        isOverdueSelectAndDownloadEnabled = isOverdueSelectAndDownloadEnabled,
         isSelected = isSelected
     )
   }
@@ -160,6 +230,7 @@ class OverdueSearchScreenViewTest {
       showSearchResults: Boolean = true,
       showDownloadAndShareButtons: Boolean = false,
       selectedOverdueAppointmentsCount: Int? = null,
+      showProgress: Boolean = false,
   ) {
     val searchResults = flowOf(PagingData.from(results))
     composeRule.setContent {
@@ -169,7 +240,7 @@ class OverdueSearchScreenViewTest {
             searchQuery = searchQuery,
             searchSuggestions = searchSuggestions,
             allowedCharacters = allowedCharacters,
-            showProgress = false,
+            showProgress = showProgress,
             showNoSearchResults = showNoSearchResults,
             showSearchResults = showSearchResults,
             searchResults = searchResults.collectAsLazyPagingItems(),
@@ -179,8 +250,8 @@ class OverdueSearchScreenViewTest {
             onSearchQueryChange = { searchQuery = it },
             onSearchInputsChange = { searchInputs = it },
             onOverduePatientClick = { clickedPatients.add(it) },
-            onCallPatientClick = {},
-            onAppointmentCheckboxClick = {},
+            onCallPatientClick = { calledPatients.add(it) },
+            onAppointmentCheckboxClick = { checkboxClickedAppointments.add(it) },
             onSelectAllClick = { selectAllClicks++ },
             onClearSelectedClick = { clearSelectedClicks++ },
             onDownloadClick = { downloadClicks++ },

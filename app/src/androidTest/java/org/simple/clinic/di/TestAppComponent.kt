@@ -47,6 +47,7 @@ import org.simple.clinic.rules.SaveDatabaseRule
 import org.simple.clinic.rules.ServerAuthenticationRule
 import org.simple.clinic.rules.ServerRegistrationAtFacilityRule
 import org.simple.clinic.security.pin.BruteForceProtectionAndroidTest
+import org.simple.clinic.security.pin.PinEntryCardTest
 import org.simple.clinic.signature.SignatureRepositoryAndroidTest
 import org.simple.clinic.storage.DaoWithUpsertAndroidTest
 import org.simple.clinic.storage.DatabaseEncryptorTest
@@ -174,4 +175,5 @@ interface TestAppComponent {
   fun inject(target: CVDRiskSyncIntegrationTest)
   fun inject(target: ReturnScoreRepositoryAndroidTest)
   fun inject(target: ReturnScoreSyncIntegrationTest)
+  fun inject(target: PinEntryCardTest)
 }

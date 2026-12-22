@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,8 +28,11 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleGreenTheme
@@ -117,7 +119,7 @@ private fun RegisteredFacility(registeredFacilityNameAndDate: String) {
           .padding(top = dimensionResource(R.dimen.spacing_24)),
       text = stringResource(R.string.patientsummary_registered_faciliy_title),
       textAlign = TextAlign.Center,
-      style = SimpleTheme.typography.subtitle1Medium
+      style = SimpleTheme.typography.subtitle1Medium.withTextViewMetrics()
   )
 
   Text(
@@ -130,10 +132,15 @@ private fun RegisteredFacility(registeredFacilityNameAndDate: String) {
           .testTag(PATIENT_SUMMARY_REGISTERED_FACILITY_TEST_TAG),
       text = registeredFacilityNameAndDate,
       textAlign = TextAlign.Center,
-      style = MaterialTheme.typography.body1,
+      style = SimpleTheme.typography.material.body1.withTextViewMetrics(),
       color = SimpleTheme.colors.material.onSurface
   )
 }
+
+private fun TextStyle.withTextViewMetrics(): TextStyle = copy(
+    lineHeight = TextUnit.Unspecified,
+    platformStyle = PlatformTextStyle(includeFontPadding = true)
+)
 
 @Composable
 private fun DoneButtonFrame(

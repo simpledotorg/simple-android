@@ -26,7 +26,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.TextUnit
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.summary.teleconsultation.contactdoctor.DoctorListItem
@@ -102,12 +105,12 @@ private fun DoctorItem(
     Column(modifier = Modifier.weight(1f)) {
       Text(
           text = doctor.name,
-          style = SimpleTheme.typography.body0Medium,
+          style = SimpleTheme.typography.body0Medium.withTextViewMetrics(),
           color = SimpleTheme.colors.material.onSurface
       )
       Text(
           text = doctor.number,
-          style = SimpleTheme.typography.body2Numeric,
+          style = SimpleTheme.typography.body2Numeric.withTextViewMetrics(),
           color = SimpleTheme.colors.onSurface67
       )
     }
@@ -129,6 +132,11 @@ private fun DoctorItem(
     )
   }
 }
+
+private fun TextStyle.withTextViewMetrics(): TextStyle = copy(
+    lineHeight = TextUnit.Unspecified,
+    platformStyle = PlatformTextStyle(includeFontPadding = true)
+)
 
 @Composable
 private fun CircularImageButton(

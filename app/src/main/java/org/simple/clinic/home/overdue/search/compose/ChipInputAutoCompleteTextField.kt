@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -94,6 +95,7 @@ fun ChipInputAutoCompleteTextField(
     BasicTextField(
         modifier = Modifier
             .weight(1f)
+            .widthIn(min = dimensionResource(R.dimen.spacing_128))
             .padding(horizontal = dimensionResource(R.dimen.spacing_4))
             .focusRequester(focusRequester)
             .onPreviewKeyEvent { keyEvent ->

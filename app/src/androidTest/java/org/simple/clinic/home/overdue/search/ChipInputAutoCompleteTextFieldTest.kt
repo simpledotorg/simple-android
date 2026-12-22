@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
 import org.junit.Test
 import org.simple.clinic.R
@@ -107,6 +108,24 @@ class ChipInputAutoCompleteTextFieldTest {
         .performKeyPress(KeyEvent(android.view.KeyEvent(ACTION_DOWN, KEYCODE_DEL)))
 
     assertThat(inputs).containsExactly("Babri")
+  }
+
+  @Test
+  fun theTextFieldShouldKeepItsMinimumWidthNextToWideChips() {
+    val name = "Ramesh Kumar Singh Chauhan Prasad"
+    val minimumFieldWidth = with(composeRule.density) { (128.dp - 8.dp).toPx() }
+    setContent()
+
+    (4..name.length).forEach { length ->
+      inputs = listOf(name.take(length), name.take(length))
+      composeRule.waitForIdle()
+
+      val fieldWidth = composeRule.onNodeWithTag(CHIP_INPUT_TEXT_FIELD_TEST_TAG).fetchSemanticsNode().boundsInRoot.width
+
+      assertWithMessage("text field width with two chips of $length characters")
+          .that(fieldWidth)
+          .isAtLeast(minimumFieldWidth)
+    }
   }
 
   @Test

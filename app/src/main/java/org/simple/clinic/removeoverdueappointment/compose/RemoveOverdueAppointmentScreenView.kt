@@ -2,20 +2,14 @@ package org.simple.clinic.removeoverdueappointment.compose
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.RadioButton
-import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import org.simple.clinic.common.ui.components.TopAppBar
@@ -23,21 +17,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.RemoveAppointmentReason
 import org.simple.clinic.contactpatient.views.RemoveAppointmentReasonItem
+import org.simple.clinic.common.ui.components.RadioButtonRow
+import androidx.compose.foundation.layout.PaddingValues
 
 const val REMOVE_OVERDUE_APPOINTMENT_BACK_TEST_TAG = "REMOVE_OVERDUE_APPOINTMENT_BACK"
 const val REMOVE_OVERDUE_APPOINTMENT_DONE_TEST_TAG = "REMOVE_OVERDUE_APPOINTMENT_DONE"
@@ -127,45 +118,23 @@ private fun RemoveAppointmentReasonRow(
     onClick: () -> Unit,
 ) {
   Column(modifier = Modifier.fillMaxWidth()) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = item.isSelected,
-                role = Role.RadioButton,
-                onClick = onClick
-            )
-            .testTag(removeAppointmentReasonTestTag(item.reason))
-            .padding(start = dimensionResource(R.dimen.spacing_10)),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-      Box(
-          modifier = Modifier.width(32.dp),
-          contentAlignment = Alignment.Center
-      ) {
-        RadioButton(
-            selected = item.isSelected,
-            onClick = null,
-            colors = RadioButtonDefaults.colors(selectedColor = colorResource(R.color.simple_light_blue_500))
-        )
-      }
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_10)))
-      Text(
-          modifier = Modifier
-              .weight(1f)
-              .padding(vertical = dimensionResource(R.dimen.spacing_16)),
-          text = stringResource(item.reason.displayText),
-          style = SimpleTheme.typography.material.body1.copy(
-              lineHeight = TextUnit.Unspecified,
-              platformStyle = PlatformTextStyle(includeFontPadding = true)
-          ),
-          color = if (item.isSelected) {
-            SimpleTheme.colors.material.onSurface
-          } else {
-            SimpleTheme.colors.onSurface67
-          }
-      )
-    }
+    RadioButtonRow(
+        modifier = Modifier.testTag(removeAppointmentReasonTestTag(item.reason)),
+        text = stringResource(item.reason.displayText),
+        selected = item.isSelected,
+        onClick = onClick,
+        textColor = if (item.isSelected) {
+          SimpleTheme.colors.material.onSurface
+        } else {
+          SimpleTheme.colors.onSurface67
+        },
+        textPadding = PaddingValues(
+            start = dimensionResource(R.dimen.spacing_10),
+            top = dimensionResource(R.dimen.spacing_16),
+            bottom = dimensionResource(R.dimen.spacing_16)
+        ),
+        contentPadding = PaddingValues(start = dimensionResource(R.dimen.spacing_10))
+    )
 
     if (item.showDivider) {
       Divider(

@@ -1,29 +1,24 @@
 package org.simple.clinic.teleconsultlog.medicinefrequency.compose
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.Divider
-import androidx.compose.material.RadioButton
-import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency
+import org.simple.clinic.common.ui.components.RadioButtonRow
+import androidx.compose.foundation.layout.PaddingValues
 
 const val MEDICINE_FREQUENCY_TITLE_TEST_TAG = "MEDICINE_FREQUENCY_TITLE"
 const val MEDICINE_FREQUENCY_SAVE_TEST_TAG = "MEDICINE_FREQUENCY_SAVE"
@@ -107,29 +102,14 @@ private fun FrequencyRadioButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Row(
-      modifier = modifier
-          .fillMaxWidth()
-          .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-          .padding(
-              top = dimensionResource(R.dimen.spacing_16),
-              bottom = dimensionResource(R.dimen.spacing_16),
-              end = dimensionResource(R.dimen.spacing_16)
-          ),
-      verticalAlignment = Alignment.CenterVertically
-  ) {
-    RadioButton(
-        selected = selected,
-        onClick = null,
-        colors = RadioButtonDefaults.colors(selectedColor = colorResource(R.color.simple_light_blue_500))
-    )
-    Text(
-        modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_16)),
-        text = text,
-        style = SimpleTheme.typography.material.body1,
-        color = if (selected) SimpleTheme.colors.material.primary else SimpleTheme.colors.material.onSurface
-    )
-  }
+  RadioButtonRow(
+      modifier = modifier,
+      text = text,
+      selected = selected,
+      onClick = onClick,
+      textColor = if (selected) SimpleTheme.colors.material.primary else SimpleTheme.colors.material.onSurface,
+      textPadding = PaddingValues(dimensionResource(R.dimen.spacing_16))
+  )
 }
 
 private val previewOptions = listOf(

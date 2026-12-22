@@ -6,21 +6,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.RadioButton
-import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
@@ -28,6 +23,9 @@ import org.simple.clinic.overdue.download.OverdueListFileFormat
 import org.simple.clinic.common.ui.components.TextButton
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.foundation.layout.defaultMinSize
+import org.simple.clinic.common.ui.components.RadioButtonRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.offset
 
 const val SELECT_OVERDUE_DOWNLOAD_FORMAT_TITLE_TEST_TAG = "SELECT_OVERDUE_DOWNLOAD_FORMAT_TITLE"
 const val SELECT_OVERDUE_DOWNLOAD_FORMAT_PDF_TEST_TAG = "SELECT_OVERDUE_DOWNLOAD_FORMAT_PDF"
@@ -144,25 +142,14 @@ private fun FileFormatRadioButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Row(
-      modifier = modifier
-          .fillMaxWidth()
-          .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-          .padding(vertical = dimensionResource(R.dimen.spacing_8)),
-      verticalAlignment = Alignment.CenterVertically
-  ) {
-    RadioButton(
-        selected = selected,
-        onClick = null,
-        colors = RadioButtonDefaults.colors(selectedColor = colorResource(R.color.simple_light_blue_500))
-    )
-    Text(
-        modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_16)),
-        text = text,
-        style = SimpleTheme.typography.body0,
-        color = SimpleTheme.colors.material.onSurface
-    )
-  }
+  RadioButtonRow(
+      modifier = modifier.offset(x = -dimensionResource(R.dimen.spacing_4)),
+      text = text,
+      selected = selected,
+      onClick = onClick,
+      textStyle = SimpleTheme.typography.body0,
+      textPadding = PaddingValues(dimensionResource(R.dimen.spacing_8))
+  )
 }
 
 @Preview

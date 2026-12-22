@@ -1,31 +1,24 @@
 package org.simple.clinic.summary.teleconsultation.status.compose
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.Divider
-import androidx.compose.material.RadioButton
-import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultStatus
+import org.simple.clinic.common.ui.components.RadioButtonRow
 
 const val TELECONSULT_STATUS_TITLE_TEST_TAG = "TELECONSULT_STATUS_TITLE"
 const val TELECONSULT_STATUS_YES_TEST_TAG = "TELECONSULT_STATUS_YES"
@@ -112,25 +105,12 @@ private fun StatusRadioButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Row(
-      modifier = modifier
-          .fillMaxWidth()
-          .heightIn(min = 48.dp)
-          .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
-      verticalAlignment = Alignment.CenterVertically
-  ) {
-    RadioButton(
-        selected = selected,
-        onClick = null,
-        colors = RadioButtonDefaults.colors(selectedColor = colorResource(R.color.simple_light_blue_500))
-    )
-    Text(
-        modifier = Modifier.padding(start = dimensionResource(R.dimen.spacing_16)),
-        text = text,
-        style = SimpleTheme.typography.material.body1,
-        color = SimpleTheme.colors.material.onSurface
-    )
-  }
+  RadioButtonRow(
+      modifier = modifier,
+      text = text,
+      selected = selected,
+      onClick = onClick
+  )
 }
 
 @Preview

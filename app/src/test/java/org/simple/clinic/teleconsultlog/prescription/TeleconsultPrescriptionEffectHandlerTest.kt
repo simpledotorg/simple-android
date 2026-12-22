@@ -32,6 +32,7 @@ class TeleconsultPrescriptionEffectHandlerTest {
   private val teleconsultRecordRepository = mock<TeleconsultRecordRepository>()
   private val prescriptionRepository = mock<PrescriptionRepository>()
   private val medicalRegistrationIdPreference = mock<Preference<Optional<String>>>()
+  private val viewEffectHandler = TeleconsultPrescriptionViewEffectHandler(uiActions)
   private val effectHandler = TeleconsultPrescriptionEffectHandler(
       patientRepository = patientRepository,
       signatureRepository = signatureRepository,
@@ -39,7 +40,7 @@ class TeleconsultPrescriptionEffectHandlerTest {
       prescriptionRepository = prescriptionRepository,
       schedulersProvider = TestSchedulersProvider.trampoline(),
       medicalRegistrationIdPreference = medicalRegistrationIdPreference,
-      uiActions = uiActions
+      viewEffectsConsumer = viewEffectHandler::handle
   )
   private val effectHandlerTestCase = EffectHandlerTestCase(effectHandler.build())
 

@@ -4,4 +4,6 @@ import org.simple.clinic.facility.Facility
 
 sealed class FacilitySelectionEffect
 
-data class ForwardSelectedFacility(val facility: Facility) : FacilitySelectionEffect()
+sealed class FacilitySelectionViewEffect : FacilitySelectionEffect()
+
+data class ForwardSelectedFacility(val facility: Facility) : FacilitySelectionViewEffect()

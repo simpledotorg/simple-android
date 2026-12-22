@@ -5,23 +5,26 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import com.jakewharton.rxbinding3.widget.editorActions
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenForgotpinCreatepinBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.forgotpin.compose.ForgotPinCreateNewPinScreenView
 import org.simple.clinic.forgotpin.confirmpin.ForgotPinConfirmPinScreen
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.widgets.hideKeyboard
-import org.simple.clinic.widgets.showKeyboard
 import javax.inject.Inject
 
 class ForgotPinCreateNewPinScreen : BaseScreen<
@@ -38,23 +41,17 @@ class ForgotPinCreateNewPinScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: ForgotPinCreateNewEffectHandler.Factory
 
-  private val topContainer
-    get() = binding.logoContainer
+  private val composeView
+    get() = binding.composeView
 
-  private val createPinEditText
-    get() = binding.createPinEditText
+  private val pinTextChanges = PublishSubject.create<String>()
+  private val pinSubmits = PublishSubject.create<Unit>()
 
-  private val userFullNameTextView
-    get() = binding.userFullNameTextView
-
-  private val facilityNameTextView
-    get() = binding.facilityNameTextView
-
-  private val createPinErrorTextView
-    get() = binding.createPinErrorTextView
-
-  private val appLockRoot
-    get() = binding.applockRoot
+  private var userName by mutableStateOf("")
+  private var facilityName by mutableStateOf("")
+  private var pin by mutableStateOf("")
+  private var showInvalidPinError by mutableStateOf(false)
+  private var requestKeyboard by mutableStateOf(false)
 
   override fun defaultModel() = ForgotPinCreateNewModel.create()
 
@@ -88,41 +85,79 @@ class ForgotPinCreateNewPinScreen : BaseScreen<
     context.injector<Injector>().inject(this)
   }
 
+  companion object {
+    private const val KEY_PIN = "forgot_pin_new_pin"
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      pin = savedInstanceState.getString(KEY_PIN).orEmpty()
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_PIN, pin)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    topContainer.applyStatusBarPadding()
-    createPinEditText.showKeyboard()
+    requestKeyboard = true
+
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ForgotPinCreateNewPinScreenView(
+              userName = userName,
+              facilityName = facilityName,
+              pin = pin,
+              showInvalidPinError = showInvalidPinError,
+              requestKeyboard = requestKeyboard,
+              onKeyboardRequested = { requestKeyboard = false },
+              onPinChange = ::updatePin,
+              onPinSubmit = { pinSubmits.onNext(Unit) }
+          )
+        }
+      }
+    }
+  }
+
+  private fun updatePin(newPin: String) {
+    pin = newPin
+    pinTextChanges.onNext(newPin)
   }
 
   private fun pinTextChanges() =
-      createPinEditText
-          .textChanges()
-          .map { ForgotPinCreateNewPinTextChanged(it.toString()) }
+      pinTextChanges
+          .startWith(Observable.fromCallable { pin })
+          .map { ForgotPinCreateNewPinTextChanged(it) }
 
   private fun pinSubmitClicked() =
-      createPinEditText
-          .editorActions { it == EditorInfo.IME_ACTION_DONE }
+      pinSubmits
           .map { ForgotPinCreateNewPinSubmitClicked }
 
   override fun showUserName(name: String) {
-    userFullNameTextView.text = name
+    userName = name
   }
 
   override fun showFacility(name: String) {
-    facilityNameTextView.text = name
+    facilityName = name
   }
 
   override fun showInvalidPinError() {
-    createPinErrorTextView.visibility = View.VISIBLE
+    showInvalidPinError = true
   }
 
   override fun showConfirmPinScreen(pin: String) {
-    appLockRoot.hideKeyboard()
+    composeView.hideKeyboard()
     router.push(ForgotPinConfirmPinScreen.Key(pin))
   }
 
   override fun hideInvalidPinError() {
-    createPinErrorTextView.visibility = View.GONE
+    showInvalidPinError = false
   }
 
   interface Injector {

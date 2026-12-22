@@ -1,20 +1,24 @@
 package org.simple.clinic.textInputdatepicker
 
 import android.content.Context
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
-import com.jakewharton.rxbinding3.widget.textChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.toObservable
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetTextInputDatePickerBinding
 import org.simple.clinic.datepicker.SelectedDate
 import org.simple.clinic.di.DateFormatter
@@ -23,8 +27,9 @@ import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
+import org.simple.clinic.textInputdatepicker.compose.TextInputDatePickerSheetView
 import org.simple.clinic.util.UserInputDatePaddingCharacter
-import org.simple.clinic.widgets.setTextAndCursor
+import org.simple.clinic.widgets.UiEvent
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -35,8 +40,14 @@ class TextInputDatePickerSheet : BaseBottomSheet<
     TextInputDatePickerModel,
     TextInputDatePickerEvent,
     TextInputDatePickerEffect,
-    Unit>(),
+    TextInputDatePickerViewEffect>(),
     TextInputDatePickerUiActions {
+
+  companion object {
+    private const val KEY_DAY = "org.simple.clinic.textInputdatepicker.TextInputDatePickerSheet.KEY_DAY"
+    private const val KEY_MONTH = "org.simple.clinic.textInputdatepicker.TextInputDatePickerSheet.KEY_MONTH"
+    private const val KEY_YEAR = "org.simple.clinic.textInputdatepicker.TextInputDatePickerSheet.KEY_YEAR"
+  }
 
   @Inject
   lateinit var router: Router
@@ -62,20 +73,15 @@ class TextInputDatePickerSheet : BaseBottomSheet<
   @DateFormatter(DateFormatter.Type.FullYear)
   lateinit var yearDateFormatter: DateTimeFormatter
 
-  private val imageTextInputSheetClose
-    get() = binding.imageTextInputSheetClose
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+  private val dayTextChanges = PublishSubject.create<String>()
+  private val monthTextChanges = PublishSubject.create<String>()
+  private val yearTextChanges = PublishSubject.create<String>()
 
-  private val dateErrorTextView
-    get() = binding.dateErrorTextView
-
-  private val dayEditText
-    get() = binding.dayEditText
-
-  private val monthEditText
-    get() = binding.monthEditText
-
-  private val yearEditText
-    get() = binding.yearEditText
+  private var day by mutableStateOf(TextFieldValue(""))
+  private var month by mutableStateOf(TextFieldValue(""))
+  private var year by mutableStateOf(TextFieldValue(""))
+  private var dateError by mutableStateOf<String?>(null)
 
   override fun defaultModel() = TextInputDatePickerModel.create(screenKey.minDate, screenKey.maxDate, screenKey.prefilledDate)
 
@@ -86,11 +92,10 @@ class TextInputDatePickerSheet : BaseBottomSheet<
 
   override fun events() = Observable
       .mergeArray(
-          sheetCloseClicks(),
+          composeUiEvents,
           dayTextChanges(),
           monthTextChanges(),
-          yearTextChanges(),
-          imeDoneClicks()
+          yearTextChanges()
       )
       .compose(ReportAnalyticsEvents())
       .cast<TextInputDatePickerEvent>()
@@ -102,59 +107,99 @@ class TextInputDatePickerSheet : BaseBottomSheet<
 
   override fun createInit() = TextInputDatePickerInit()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<TextInputDatePickerViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectsHandler() = TextInputDatePickerViewEffectHandler(this)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
     context.injector<Injector>().inject(this)
   }
 
-  private fun sheetCloseClicks() = imageTextInputSheetClose
-      .clicks()
-      .map { DismissSheetClicked }
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    savedInstanceState?.let(::restoreTextFields)
+  }
 
-  private fun dayTextChanges() = dayEditText
-      .textChanges()
-      .map(CharSequence::toString)
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_DAY, day.text)
+    outState.putString(KEY_MONTH, month.text)
+    outState.putString(KEY_YEAR, year.text)
+  }
+
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          TextInputDatePickerSheetView(
+              day = day,
+              month = month,
+              year = year,
+              dateError = dateError,
+              onDayChange = { newDay -> day = onTextChanged(day, newDay, dayTextChanges) },
+              onMonthChange = { newMonth -> month = onTextChanged(month, newMonth, monthTextChanges) },
+              onYearChange = { newYear -> year = onTextChanged(year, newYear, yearTextChanges) },
+              onDoneClick = { composeUiEvents.onNext(DoneClicked) },
+              onCloseClick = { composeUiEvents.onNext(DismissSheetClicked) }
+          )
+        }
+      }
+    }
+  }
+
+  private fun restoreTextFields(savedInstanceState: Bundle) {
+    day = textFieldValueWithCursorAtEnd(savedInstanceState.getString(KEY_DAY).orEmpty())
+    month = textFieldValueWithCursorAtEnd(savedInstanceState.getString(KEY_MONTH).orEmpty())
+    year = textFieldValueWithCursorAtEnd(savedInstanceState.getString(KEY_YEAR).orEmpty())
+  }
+
+  private fun onTextChanged(
+      current: TextFieldValue,
+      new: TextFieldValue,
+      textChanges: PublishSubject<String>
+  ): TextFieldValue {
+    if (new.text != current.text) {
+      textChanges.onNext(new.text)
+    }
+    return new
+  }
+
+  private fun textFieldValueWithCursorAtEnd(text: String) = TextFieldValue(text = text, selection = TextRange(text.length))
+
+  private fun dayTextChanges(): Observable<UiEvent> = Observable
+      .defer { dayTextChanges.startWith(day.text) }
       .map(::DayChanged)
 
-  private fun monthTextChanges() = monthEditText
-      .textChanges()
-      .map(CharSequence::toString)
+  private fun monthTextChanges(): Observable<UiEvent> = Observable
+      .defer { monthTextChanges.startWith(month.text) }
       .map(::MonthChanged)
 
-  private fun yearTextChanges() = yearEditText
-      .textChanges()
-      .map(CharSequence::toString)
+  private fun yearTextChanges(): Observable<UiEvent> = Observable
+      .defer { yearTextChanges.startWith(year.text) }
       .map(::YearChanged)
-
-  private fun imeDoneClicks() = listOf(dayEditText, monthEditText, yearEditText)
-      .map { it.editorActions { actionID -> actionID == EditorInfo.IME_ACTION_DONE } }
-      .toObservable()
-      .flatMap { it }
-      .map { DoneClicked }
 
   override fun dismissSheet() {
     router.pop()
   }
 
   override fun hideErrorMessage() {
-    dateErrorTextView.visibility = View.GONE
+    dateError = null
   }
 
   override fun showInvalidDateError() {
-    dateErrorTextView.visibility = View.VISIBLE
-    dateErrorTextView.text = getString(R.string.sheet_text_input_date_picker_enter_valid_date)
+    dateError = getString(R.string.sheet_text_input_date_picker_enter_valid_date)
   }
 
   override fun showDateIsInPastError() {
-    dateErrorTextView.visibility = View.VISIBLE
-    dateErrorTextView.text = getString(R.string.sheet_text_input_date_picker_date_cannot_be_in_past)
+    dateError = getString(R.string.sheet_text_input_date_picker_date_cannot_be_in_past)
   }
 
   override fun showMaximumDateRangeError() {
-    dateErrorTextView.visibility = View.VISIBLE
-    dateErrorTextView.text = getString(R.string.sheet_text_input_date_picker_date_cannot_be_after_one_year)
+    dateError = getString(R.string.sheet_text_input_date_picker_date_cannot_be_after_one_year)
   }
 
   override fun userEnteredDateSelected(userEnteredDate: LocalDate) {
@@ -162,9 +207,18 @@ class TextInputDatePickerSheet : BaseBottomSheet<
   }
 
   override fun setDateOnInputFields(date: LocalDate) {
-    dayEditText.setTextAndCursor(dayDateFormatter.format(date))
-    monthEditText.setTextAndCursor(monthDateFormatter.format(date))
-    yearEditText.setTextAndCursor(yearDateFormatter.format(date))
+    setText(dayDateFormatter.format(date), dayTextChanges) { day = it }
+    setText(monthDateFormatter.format(date), monthTextChanges) { month = it }
+    setText(yearDateFormatter.format(date), yearTextChanges) { year = it }
+  }
+
+  private fun setText(
+      text: String,
+      textChanges: PublishSubject<String>,
+      update: (TextFieldValue) -> Unit
+  ) {
+    update(textFieldValueWithCursorAtEnd(text))
+    textChanges.onNext(text)
   }
 
   @Parcelize

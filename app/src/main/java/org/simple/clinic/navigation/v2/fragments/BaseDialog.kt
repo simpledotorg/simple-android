@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.get
@@ -16,6 +17,7 @@ import com.spotify.mobius.Init
 import com.spotify.mobius.Next.noChange
 import com.spotify.mobius.Update
 import com.spotify.mobius.android.MobiusLoopViewModel
+import com.spotify.mobius.disposables.Disposable as MobiusDisposable
 import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import io.reactivex.Observable
@@ -23,7 +25,6 @@ import io.reactivex.ObservableTransformer
 import io.reactivex.disposables.CompositeDisposable
 import org.simple.clinic.mobius.ViewEffectsHandler
 import org.simple.clinic.mobius.ViewRenderer
-import org.simple.clinic.mobius.eventSources
 import org.simple.clinic.mobius.first
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.util.unsafeLazy
@@ -37,6 +38,7 @@ abstract class BaseDialog<K : ScreenKey, B : ViewBinding, M : Parcelable, E, F, 
   private lateinit var viewModel: MobiusLoopViewModel<M, E, F, V>
 
   private val eventsDisposable = CompositeDisposable()
+  private val additionalEventSourcesDisposables = mutableListOf<MobiusDisposable>()
   protected val screenKey by unsafeLazy { ScreenKey.key<K>(this) }
 
   private var _binding: B? = null
@@ -72,7 +74,6 @@ abstract class BaseDialog<K : ScreenKey, B : ViewBinding, M : Parcelable, E, F, 
     viewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
       private fun loop(viewEffectsConsumer: Consumer<V>) = RxMobius
           .loop(createUpdate(), createEffectHandler(viewEffectsConsumer))
-          .eventSources(additionalEventSources())
 
       @Suppress("UNCHECKED_CAST")
       override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -90,6 +91,14 @@ abstract class BaseDialog<K : ScreenKey, B : ViewBinding, M : Parcelable, E, F, 
 
     eventsDisposable.add(events().subscribe { viewModel.dispatchEvent(it!!) })
 
+    additionalEventSourcesDisposables += additionalEventSources().map { eventSource ->
+      eventSource.subscribe { viewModel.dispatchEvent(it!!) }
+    }
+
+    if (_binding == null) {
+      observeViewEffects(this)
+    }
+
     return _binding?.root
   }
 
@@ -104,9 +113,13 @@ abstract class BaseDialog<K : ScreenKey, B : ViewBinding, M : Parcelable, E, F, 
     val uiRenderer = uiRenderer()
     viewModel.models.observe(viewLifecycleOwner, uiRenderer::render)
 
+    observeViewEffects(viewLifecycleOwner)
+  }
+
+  private fun observeViewEffects(lifecycleOwner: LifecycleOwner) {
     val viewEffectHandler = viewEffectHandler()
     viewModel.viewEffects.setObserver(
-        viewLifecycleOwner,
+        lifecycleOwner,
         { liveViewEffect -> viewEffectHandler.handle(liveViewEffect) },
         { pausedViewEffects -> pausedViewEffects.forEach(viewEffectHandler::handle) }
     )
@@ -115,6 +128,8 @@ abstract class BaseDialog<K : ScreenKey, B : ViewBinding, M : Parcelable, E, F, 
   override fun onDestroyView() {
     super.onDestroyView()
     eventsDisposable.dispose()
+    additionalEventSourcesDisposables.forEach(MobiusDisposable::dispose)
+    additionalEventSourcesDisposables.clear()
   }
 
   override fun onSaveInstanceState(outState: Bundle) {

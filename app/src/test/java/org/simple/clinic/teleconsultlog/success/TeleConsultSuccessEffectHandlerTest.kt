@@ -22,10 +22,11 @@ class TeleConsultSuccessEffectHandlerTest {
   private val patientUuid = UUID.fromString("12111fab-1585-4d8f-982d-d3cd5b48ad1a")
   private val teleconsultRecordId = UUID.fromString("13dcd7dc-129b-4436-8bcc-39b318e10f59")
   private val patient = TestData.patient(uuid = patientUuid)
+  private val viewEffectHandler = TeleConsultSuccessViewEffectHandler(uiActions)
   private val effectHandler = TeleConsultSuccessEffectHandler(
       schedulersProvider = TestSchedulersProvider.trampoline(),
       patientRepository = patientRepository,
-      uiActions = uiActions
+      viewEffectsConsumer = viewEffectHandler::handle
   ).build()
   private val testCase = EffectHandlerTestCase(effectHandler)
 

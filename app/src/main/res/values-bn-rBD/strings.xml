@@ -210,7 +210,6 @@
   <string name="loginpin_go_back">আপনার ফোন নম্বর স্ক্রিনে ফিরুন</string>
 
   <!-- App lock -->
-  <string name="applock_logout">আপনি নন?</string>
   <string name="applock_reset_pin_alert_title">সুরক্ষা PIN রিসেট করবেন?</string>
   <string name="applock_reset_pin_alert_message">আপনি কি আপনার সুরক্ষা PIN রিসেট করতে চাওয়ার বিষয়ে নিশ্চিত?</string>
   <string name="applock_reset_pin_alert_confirm">রিসেট করুন</string>
@@ -623,10 +622,6 @@
   <string name="screen_teleconsult_success_no">না</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">টেলিকনসাল্ট রেকর্ড করা হয়েছে</string>
   <string name="screen_teleconsult_success_patient_information">%1$s, %2$s, %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">সংরক্ষণ করুন</string>
 
   <!-- Teleconsult Record Screen -->
@@ -936,7 +931,6 @@
   <string name="purge_notification_desc">ডাটাবেস রক্ষণাবেক্ষণ প্রগতিতে রয়েছে। এটি সম্পন্ন হতে এক মিনিট সময় নেবে।</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">বিএমআই</string>
   <string name="bmi_entry_height_in_cm">উচ্চতা (সেমি)</string>
   <string name="bmi_entry_weight_in_kg">ওজন (কেজি)</string>
   <string name="bmi_x">বিএমআই: %s</string>

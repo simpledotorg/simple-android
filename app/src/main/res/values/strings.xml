@@ -103,7 +103,6 @@
   <string name="patientedit_gender_female" translatable="false">@string/gender_female</string>
   <string name="patientedit_gender_male" translatable="false">@string/gender_male</string>
   <string name="patientedit_gender_transgender" translatable="false">@string/gender_transgender</string>
-  <string name="patientedit_error_empty_gender" translatable="false">@string/patiententry_error_empty_gender</string>
   <string name="patientedit_colony_or_village" translatable="false">@string/patiententry_village_colony_ward</string>
   <string name="patientedit_district" translatable="false">@string/patiententry_district</string>
   <string name="patientedit_state" translatable="false">@string/patiententry_state</string>
@@ -263,7 +262,6 @@
   <string name="loginpin_go_back">Go back to phone number screen</string>
 
   <!-- App lock -->
-  <string name="applock_logout">Not you?</string>
   <string name="applock_reset_pin_alert_title">Reset Security PIN?</string>
   <string name="applock_reset_pin_alert_message">Are you sure you want to reset your security PIN?</string>
   <string name="applock_reset_pin_alert_confirm">Reset</string>
@@ -716,10 +714,6 @@
   <string name="screen_teleconsult_success_no">No</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">Teleconsult Recorded</string>
   <string name="screen_teleconsult_success_patient_information">%1$s, %2$s, %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">Save</string>
 
   <!-- Teleconsult Record Screen -->
@@ -976,6 +970,7 @@
   <!-- Overdue Instant Search -->
   <string name="overdue_search_patient_name_or_village">Search by name or village</string>
   <string name="overdue_search_hint">Enter name or village</string>
+  <string name="overdue_search_remove_chip_content_description">Remove %1$s</string>
   <string name="overdue_search_no_search_results_title">No patients found</string>
   <string name="overdue_search_no_search_results_desc">You will see all overdue patients from your search here</string>
 
@@ -1121,7 +1116,6 @@ The Simple app contains private health information of patients (“Data”).\n\n
   <string name="purge_notification_desc">Database maintenance in progress. This will only take a minute.</string>
 
   <!-- BMI entry -->
-  <string name="bmi_entry_sheet_title_enter_bmi">BMI</string>
   <string name="bmi_entry_height_in_cm">Height (cm)</string>
   <string name="bmi_entry_weight_in_kg">Weight (kg)</string>
   <string name="bmi_x">BMI: %s</string>

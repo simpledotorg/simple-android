@@ -5,16 +5,18 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.activity.permissions.ActivityPermissionResult
 import org.simple.clinic.activity.permissions.RequestPermissions
 import org.simple.clinic.activity.permissions.RuntimePermissions
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenRegistrationLocationPermissionBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -22,9 +24,8 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.ScreenResultBus
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.registration.facility.RegistrationFacilitySelectionScreen
+import org.simple.clinic.registration.location.compose.RegistrationLocationPermissionScreenView
 import org.simple.clinic.user.OngoingRegistrationEntry
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
@@ -36,20 +37,10 @@ class RegistrationLocationPermissionScreen : BaseScreen<
     RegistrationLocationPermissionEffect,
     RegistrationLocationPermissionViewEffect>(), RegistrationLocationPermissionUi {
 
-  private val allowAccessButton
-    get() = binding.allowAccessButton
+  private val composeView
+    get() = binding.composeView
 
-  private val skipButton
-    get() = binding.skipButton
-
-  private val appbar
-    get() = binding.appbar
-
-  private val toolbar
-    get() = binding.toolbar
-
-  private val registrationRationaleContainer
-    get() = binding.registrationlocationRationaleContainer
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
   @Inject
   lateinit var router: Router
@@ -83,11 +74,7 @@ class RegistrationLocationPermissionScreen : BaseScreen<
         .streamResults()
         .ofType<ActivityPermissionResult>()
 
-    return Observable
-        .merge(
-            allowLocationClicks(),
-            skipClicks()
-        )
+    return composeUiEvents
         .compose(RequestPermissions<UiEvent>(runtimePermissions, permissionResults))
         .compose(ReportAnalyticsEvents())
         .cast()
@@ -103,24 +90,18 @@ class RegistrationLocationPermissionScreen : BaseScreen<
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    appbar.applyStatusBarPadding()
-    registrationRationaleContainer.applyInsetsBottomPadding()
-
-    toolbar.setNavigationOnClickListener {
-      router.pop()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RegistrationLocationPermissionScreenView(
+              onBackClick = { router.pop() },
+              onSkipClick = { composeUiEvents.onNext(SkipClicked) },
+              onAllowAccessClick = { composeUiEvents.onNext(RequestLocationPermission()) }
+          )
+        }
+      }
     }
-  }
-
-  private fun allowLocationClicks(): Observable<RegistrationLocationPermissionEvent> {
-    return allowAccessButton
-        .clicks()
-        .map { RequestLocationPermission() }
-  }
-
-  private fun skipClicks(): Observable<RegistrationLocationPermissionEvent> {
-    return skipButton
-        .clicks()
-        .map { SkipClicked }
   }
 
   override fun openFacilitySelectionScreen(registrationEntry: OngoingRegistrationEntry) {

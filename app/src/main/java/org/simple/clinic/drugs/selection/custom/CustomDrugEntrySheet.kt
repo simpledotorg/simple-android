@@ -5,13 +5,14 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.view.focusChanges
-import com.jakewharton.rxbinding3.widget.editorActions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -20,10 +21,12 @@ import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetCustomDrugEntryBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.drugs.search.DrugFrequency
 import org.simple.clinic.drugs.selection.PrescribedDrugsScreenKey
+import org.simple.clinic.drugs.selection.custom.compose.CustomDrugEntrySheetView
 import org.simple.clinic.drugs.selection.custom.drugfrequency.SelectDrugFrequencyDialog
 import org.simple.clinic.feature.Features
 import org.simple.clinic.navigation.v2.Router
@@ -32,11 +35,8 @@ import org.simple.clinic.navigation.v2.Succeeded
 import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.util.setFragmentResultListener
 import org.simple.clinic.util.unsafeLazy
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.InProgress
 import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.hideKeyboard
-import org.simple.clinic.widgets.showKeyboard
-import org.simple.clinic.widgets.textChanges
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -62,32 +62,31 @@ class CustomDrugEntrySheet : BaseBottomSheet<
   lateinit var effectHandlerFactory: CustomDrugEntryEffectHandler.Factory
 
   private val hotEvents: PublishSubject<CustomDrugEntryEvent> = PublishSubject.create()
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+  private val dosageTextChanges = PublishSubject.create<String>()
+  private val dosageFocusChanges = PublishSubject.create<Boolean>()
 
   private val openAs by unsafeLazy { screenKey.openAs }
 
-  private val titleTextView
-    get() = binding.titleTextView
+  private val composeView
+    get() = binding.composeView
 
-  private val removeButton
-    get() = binding.removeButton
+  private var showProgress by mutableStateOf(false)
+  private var showCustomDrugEntryUi by mutableStateOf(true)
+  private var title by mutableStateOf("")
+  private var showRemoveButton by mutableStateOf(true)
+  private var dosage by mutableStateOf(TextFieldValue(""))
+  private var dosageHasFocus = false
+  private var frequencyLabel by mutableStateOf<String?>(null)
+  private var saveButtonTextRes by mutableStateOf(R.string.custom_drug_entry_sheet_save_button_text)
+  private var isSaveInProgress by mutableStateOf(false)
+  private var requestDosageFocus by mutableStateOf(false)
+  private var clearDosageFocus by mutableStateOf(false)
 
-  private val drugDosageEditText
-    get() = binding.drugDosageEditText
-
-  private val drugFrequencyEditText
-    get() = binding.drugFrequencyEditText
-
-  private val saveButton
-    get() = binding.saveButton
-
-  private val customDrugEntrySheetUiGroup
-    get() = binding.customDrugEntrySheetUiGroup
-
-  private val saveButtonFrame
-    get() = binding.saveButtonFrame
-
-  private val progressIndicator
-    get() = binding.progressIndicator
+  companion object {
+    private const val KEY_DOSAGE_TEXT = "custom_drug_entry_dosage_text"
+    private const val KEY_FREQUENCY_LABEL = "custom_drug_entry_frequency_label"
+  }
 
   override fun defaultModel() = CustomDrugEntryModel.default(openAs, getString(R.string.custom_drug_entry_sheet_dosage_placeholder))
 
@@ -113,15 +112,10 @@ class CustomDrugEntrySheet : BaseBottomSheet<
       .mergeArray(
           drugDosageChanges(),
           drugDosageFocusChanges(),
-          saveClicks(),
-          removeClicks(),
-          editFrequencyClicks(),
-          imeActionDoneClicks(),
+          composeUiEvents,
           hotEvents
       ).compose(ReportAnalyticsEvents())
       .cast<CustomDrugEntryEvent>()
-
-  private fun imeActionDoneClicks() = drugDosageEditText.editorActions { it == EditorInfo.IME_ACTION_DONE }.map { ImeActionDoneClicked }
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -129,30 +123,22 @@ class CustomDrugEntrySheet : BaseBottomSheet<
     context.injector<Injector>().inject(this)
   }
 
-  private fun drugDosageChanges() = drugDosageEditText.textChanges(::DosageEdited)
+  private fun drugDosageChanges(): Observable<UiEvent> = dosageEditedEvents(
+      dosageTextChanges = dosageTextChanges,
+      currentDosage = dosage.text
+  ).cast()
 
-  private fun drugDosageFocusChanges() = drugDosageEditText.focusChanges().map(::DosageFocusChanged)
-
-  private fun editFrequencyClicks() = drugFrequencyEditText.clicks().map { EditFrequencyClicked }
-
-  private fun saveClicks(): Observable<UiEvent> {
-    val dosageImeClicks = drugDosageEditText
-        .editorActions { it == EditorInfo.IME_ACTION_DONE }
-        .map { Unit }
-
-    return saveButton
-        .clicks()
-        .mergeWith(dosageImeClicks)
-        .map { AddMedicineButtonClicked(screenKey.patientUuid) }
-  }
-
-  private fun removeClicks(): Observable<UiEvent> =
-      removeButton
-          .clicks()
-          .map { RemoveDrugButtonClicked }
+  private fun drugDosageFocusChanges(): Observable<UiEvent> = dosageFocusChanges
+      .startWith(dosageHasFocus)
+      .map(::DosageFocusChanged)
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      dosage = restoredDosage(savedInstanceState.getString(KEY_DOSAGE_TEXT))
+      frequencyLabel = savedInstanceState.getString(KEY_FREQUENCY_LABEL)
+    }
 
     setFragmentResultListener(SelectDrugFrequency) { _, result ->
       if (result is Succeeded)
@@ -160,10 +146,65 @@ class CustomDrugEntrySheet : BaseBottomSheet<
     }
   }
 
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_DOSAGE_TEXT, dosage.text)
+    outState.putString(KEY_FREQUENCY_LABEL, frequencyLabel)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    drugDosageEditText.imeOptions = EditorInfo.IME_ACTION_DONE
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          CustomDrugEntrySheetView(
+              showProgress = showProgress,
+              showCustomDrugEntryUi = showCustomDrugEntryUi,
+              title = title,
+              showRemoveButton = showRemoveButton,
+              dosage = dosage,
+              frequencyLabel = frequencyLabel ?: stringResource(R.string.custom_drug_entry_sheet_frequency_none),
+              saveButtonText = stringResource(saveButtonTextRes),
+              isSaveInProgress = isSaveInProgress,
+              requestDosageFocus = requestDosageFocus,
+              clearDosageFocus = clearDosageFocus,
+              onDosageFocusRequestHandled = { requestDosageFocus = false },
+              onDosageFocusClearHandled = { clearDosageFocus = false },
+              onDosageChange = ::onDosageChanged,
+              onDosageFocusChange = ::onDosageFocusChanged,
+              onFrequencyClick = { composeUiEvents.onNext(EditFrequencyClicked) },
+              onRemoveClick = { composeUiEvents.onNext(RemoveDrugButtonClicked) },
+              onSaveClick = { composeUiEvents.onNext(AddMedicineButtonClicked(screenKey.patientUuid)) }
+          )
+        }
+      }
+    }
+  }
+
+  private fun onDosageChanged(newDosage: TextFieldValue) {
+    val hasTextChanged = newDosage.text != dosage.text
+    dosage = newDosage
+    if (hasTextChanged) {
+      dosageTextChanges.onNext(newDosage.text)
+    }
+  }
+
+  private fun onDosageFocusChanged(hasFocus: Boolean) {
+    if (hasFocus != dosageHasFocus) {
+      dosageHasFocus = hasFocus
+      dosageFocusChanges.onNext(hasFocus)
+    }
+  }
+
+  private fun setDosageText(text: String) {
+    dosage = TextFieldValue(text = text, selection = TextRange.Zero)
+    dosageTextChanges.onNext(text)
+  }
+
+  private fun setDosageCursor(position: Int) {
+    dosage = dosage.copy(selection = TextRange(position.coerceIn(0, dosage.text.length)))
   }
 
   override fun showEditFrequencyDialog(frequency: DrugFrequency?) {
@@ -171,48 +212,46 @@ class CustomDrugEntrySheet : BaseBottomSheet<
   }
 
   override fun setDrugFrequency(frequencyLabel: String) {
-    drugFrequencyEditText.setText(frequencyLabel)
+    this.frequencyLabel = frequencyLabel
   }
 
   override fun setSheetTitle(drugName: String?, dosage: String?, frequencyLabel: String) {
     val hasDrugFrequency = frequencyLabel != getString(R.string.custom_drug_entry_sheet_frequency_none)
     val frequency = if (hasDrugFrequency) frequencyLabel else null
 
-    titleTextView.text = listOfNotNull(drugName, dosage, frequency).joinToString()
+    title = listOfNotNull(drugName, dosage, frequency).joinToString()
   }
 
   override fun showProgressBar() {
-    progressIndicator.visibility = VISIBLE
+    showProgress = true
   }
 
   override fun hideCustomDrugEntryUi() {
-    customDrugEntrySheetUiGroup.visibility = GONE
-    saveButtonFrame.visibility = GONE
+    showCustomDrugEntryUi = false
   }
 
   override fun hideProgressBar() {
-    progressIndicator.visibility = GONE
+    showProgress = false
   }
 
   override fun showCustomDrugEntryUi() {
-    customDrugEntrySheetUiGroup.visibility = VISIBLE
-    saveButtonFrame.visibility = VISIBLE
+    showCustomDrugEntryUi = true
   }
 
   override fun showKeyboard() {
-    drugDosageEditText.showKeyboard()
+    requestDosageFocus = true
   }
 
   override fun clearFocusFromDosageEditText() {
-    drugDosageEditText.clearFocus()
+    clearDosageFocus = true
   }
 
   override fun setCursorPosition(position: Int) {
-    drugDosageEditText.post { drugDosageEditText.setSelection(position) }
+    setDosageCursor(position)
   }
 
   override fun showSaveButtonProgressState() {
-    saveButton.setButtonState(InProgress)
+    isSaveInProgress = true
   }
 
   override fun closeSheetAndGoToEditMedicineScreen() {
@@ -220,35 +259,35 @@ class CustomDrugEntrySheet : BaseBottomSheet<
   }
 
   override fun hideKeyboard() {
-    binding.rootLayout.hideKeyboard()
+    composeView.hideKeyboard()
   }
 
   override fun setDrugDosageText(dosage: String) {
-    drugDosageEditText.setText(dosage)
+    setDosageText(dosage)
   }
 
   override fun setDrugDosage(dosage: String?) {
-    drugDosageEditText.setText(dosage)
+    setDosageText(dosage.orEmpty())
   }
 
   override fun moveDrugDosageCursorToBeginning() {
-    drugDosageEditText.post { drugDosageEditText.setSelection(0) }
+    setDosageCursor(0)
   }
 
   override fun showRemoveButton() {
-    removeButton.visibility = VISIBLE
+    showRemoveButton = true
   }
 
   override fun hideRemoveButton() {
-    removeButton.visibility = GONE
+    showRemoveButton = false
   }
 
   override fun setButtonTextAsSave() {
-    saveButton.text = getString(R.string.custom_drug_entry_sheet_save_button_text)
+    saveButtonTextRes = R.string.custom_drug_entry_sheet_save_button_text
   }
 
   override fun setButtonTextAsAdd() {
-    saveButton.text = getString(R.string.custom_drug_entry_sheet_add_button_text)
+    saveButtonTextRes = R.string.custom_drug_entry_sheet_add_button_text
   }
 
   @Parcelize

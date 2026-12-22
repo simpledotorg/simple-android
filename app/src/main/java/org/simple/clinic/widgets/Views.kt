@@ -3,31 +3,19 @@ package org.simple.clinic.widgets
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
-import android.text.TextWatcher
 import android.util.DisplayMetrics
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewPropertyAnimator
 import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
-import android.widget.RadioGroup
-import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.ViewFlipper
-import androidx.annotation.ColorRes
 import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.IdRes
 import androidx.annotation.StyleRes
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
-import androidx.core.graphics.drawable.DrawableCompat
-import androidx.core.view.doOnDetach
 import androidx.core.view.isGone
-import androidx.core.widget.NestedScrollView
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.DynamicAnimation.ALPHA
 import androidx.dynamicanimation.animation.DynamicAnimation.ROTATION
@@ -47,23 +35,9 @@ import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.fragment.app.FragmentManager
 import androidx.viewpager2.widget.ViewPager2
-import com.jakewharton.rxbinding3.widget.textChanges
-import io.reactivex.Observable
 import org.simple.clinic.R
 import timber.log.Timber
 import java.time.Duration
-
-fun EditText.showKeyboard() {
-  val openKeyboard = Runnable {
-    requestFocus()
-    val inputMethodManager = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.showSoftInput(this, InputMethodManager.SHOW_IMPLICIT)
-  }
-
-  postDelayed(openKeyboard, 100)
-
-  doOnDetach { removeCallbacks(openKeyboard) }
-}
 
 fun ViewGroup.hideKeyboard() {
   post {
@@ -72,42 +46,9 @@ fun ViewGroup.hideKeyboard() {
   }
 }
 
-fun EditText.setTextWithWatcher(textToSet: CharSequence?, textWatcher: TextWatcher) {
-  // Preserving the cursor position before setting the text
-  val selectionStart = selectionStart
-
-  removeTextChangedListener(textWatcher)
-  setText(textToSet)
-
-  // Cannot rely on textToSet to get length as it's possible that the
-  // EditText modifies the text using InputFilters.
-  val length = length()
-  val selection = if (selectionStart in 1..length) {
-    selectionStart
-  } else {
-    length
-  }
-
-  setSelection(selection)
-  addTextChangedListener(textWatcher)
-}
-
-fun EditText.setTextAndCursor(textToSet: CharSequence?) {
-  setText(textToSet)
-
-  // Cannot rely on textToSet. It's possible that the
-  // EditText modifies the text using InputFilters.
-  setSelection(text.length)
-}
-
 fun View.setPadding(@DimenRes paddingRes: Int) {
   val padding = resources.getDimensionPixelSize(paddingRes)
   setPaddingRelative(padding, padding, padding, padding)
-}
-
-fun View.setPaddingBottom(@DimenRes paddingRes: Int) {
-  val newPaddingBottom = resources.getDimensionPixelSize(paddingRes)
-  setPaddingRelative(paddingStart, paddingTop, paddingEnd, newPaddingBottom)
 }
 
 fun View.setPaddingTop(@DimenRes paddingRes: Int) {
@@ -120,37 +61,10 @@ fun View.setHorizontalPadding(@DimenRes paddingRes: Int) {
   setPaddingRelative(padding, paddingTop, padding, paddingBottom)
 }
 
-fun View.setTopMarginRes(@DimenRes topMarginRes: Int) {
-  val marginLayoutParams = layoutParams as ViewGroup.MarginLayoutParams
-  marginLayoutParams.topMargin = resources.getDimensionPixelSize(topMarginRes)
-  layoutParams = marginLayoutParams
-}
-
 fun View.setBottomMarginRes(@DimenRes bottomMarginRes: Int) {
   val marginLayoutParams = layoutParams as ViewGroup.MarginLayoutParams
   marginLayoutParams.bottomMargin = resources.getDimensionPixelSize(bottomMarginRes)
   layoutParams = marginLayoutParams
-}
-
-fun View.setTopMargin(topMargin: Int) {
-  val marginLayoutParams = layoutParams as ViewGroup.MarginLayoutParams
-  marginLayoutParams.topMargin = topMargin
-  layoutParams = marginLayoutParams
-}
-
-fun View.setBottomMargin(bottomMargin: Int) {
-  val marginLayoutParams = layoutParams as ViewGroup.MarginLayoutParams
-  marginLayoutParams.bottomMargin = bottomMargin
-  layoutParams = marginLayoutParams
-}
-
-fun TextView.setCompoundDrawableStart(@DrawableRes drawableRes: Int) {
-  val drawable = ContextCompat.getDrawable(context, drawableRes)
-  setCompoundDrawablesRelativeWithIntrinsicBounds(
-      drawable,
-      compoundDrawablesRelative[1],
-      compoundDrawablesRelative[2],
-      compoundDrawablesRelative[3])
 }
 
 fun TextView.setCompoundDrawableEnd(@DrawableRes drawableRes: Int) {
@@ -160,30 +74,6 @@ fun TextView.setCompoundDrawableEnd(@DrawableRes drawableRes: Int) {
       compoundDrawablesRelative[1],
       drawable,
       compoundDrawablesRelative[3])
-}
-
-
-fun TextView.setCompoundDrawableStart(drawable: Drawable?) {
-  setCompoundDrawablesRelativeWithIntrinsicBounds(
-      drawable,
-      compoundDrawablesRelative[1],
-      compoundDrawablesRelative[2],
-      compoundDrawablesRelative[3])
-}
-
-fun TextView.setCompoundDrawableStartWithTint(
-    @DrawableRes drawableRes: Int,
-    @ColorRes tintColorRes: Int
-) {
-  val drawable = ResourcesCompat.getDrawable(resources, drawableRes, context.theme)!!
-      .let { source ->
-        val drawable = source.mutate()
-        val tintColor = ResourcesCompat.getColor(resources, tintColorRes, context.theme)
-        DrawableCompat.setTint(drawable, tintColor)
-        drawable
-      }
-
-  setCompoundDrawableStart(drawable)
 }
 
 /**
@@ -208,37 +98,6 @@ fun View.executeOnNextMeasure(runnable: () -> Unit) {
       return true
     }
   })
-}
-
-/**
- * Like [View.getTop], but works even when a View is not the immediate child of [superParent].
- */
-fun View.topRelativeTo(superParent: ViewGroup): Int {
-  var totalDistance = 0
-  var nextView = this
-
-  while (true) {
-    totalDistance += nextView.top
-    if (nextView.parent == superParent) {
-      break
-    }
-    nextView = nextView.parent as View
-
-    if ((nextView.parent as ViewGroup).id == android.R.id.content) {
-      throw AssertionError("${resources.getResourceEntryName(superParent.id)} isn't the parent of ${resources.getResourceEntryName(id)}")
-    }
-  }
-
-  return totalDistance
-}
-
-@Suppress("FoldInitializerAndIfToElvis")
-fun ViewGroup.indexOfChildId(@IdRes childId: Int): Int {
-  val child = findViewById<View>(childId)
-  if (child == null) {
-    throw AssertionError("${resources.getResourceEntryName(childId)} isn't a part of ${resources.getResourceEntryName(id)}")
-  }
-  return indexOfChild(child)
 }
 
 fun View.resourceName() = resourceNameForId(resources, id)
@@ -286,68 +145,8 @@ fun TextView.setTextAppearanceCompat(@StyleRes resourceId: Int) {
   setTextAppearance(resourceId)
 }
 
-fun ScrollView.scrollToChild(view: View, onScrollComplete: () -> Unit = {}) {
-  val runnable = Runnable { onScrollComplete() }
-  post {
-    val distanceToScrollFromTop = view.topRelativeTo(this)
-
-    smoothScrollTo(0, distanceToScrollFromTop)
-
-    postDelayed(runnable, 400)
-  }
-
-  doOnDetach { removeCallbacks(runnable) }
-}
-
-fun NestedScrollView.scrollToChild(view: View, onScrollComplete: () -> Unit = {}) {
-  val runnable = Runnable { onScrollComplete() }
-  post {
-    val distanceToScrollFromTop = view.topRelativeTo(this)
-
-    smoothScrollTo(0, distanceToScrollFromTop)
-
-    postDelayed(runnable, 400)
-  }
-
-  doOnDetach { removeCallbacks(runnable) }
-}
-
-var ViewFlipper.displayedChildResId: Int
-  @IdRes
-  get() = getChildAt(displayedChild).id
-  set(@IdRes id) {
-    val child = findViewById<View>(id)
-    val childIndex = indexOfChild(child)
-    if (childIndex == -1) {
-      throw AssertionError("No child found with ID ${resources.getResourceEntryName(id)}")
-    } else {
-      displayedChild = childIndex
-    }
-  }
-
-fun <T> EditText.textChanges(mapper: (String) -> T): Observable<T> {
-  return this.textChanges()
-      .map { it.toString() }
-      .map(mapper)
-}
-
-fun View.visibleOrGone(isVisible: Boolean) {
-  visibility = if (isVisible) View.VISIBLE else View.GONE
-}
-
-fun MenuItem.visibleOrGone(isVisible: Boolean) {
-  this.isVisible = isVisible
-  this.isEnabled = isVisible
-}
-
 fun ViewPropertyAnimator.setDuration(duration: Duration): ViewPropertyAnimator {
   return setDuration(duration.toMillis())
-}
-
-fun RadioGroup.checkWithListener(@IdRes id: Int, onCheckedChangeListener: RadioGroup.OnCheckedChangeListener) {
-  setOnCheckedChangeListener(null)
-  check(id)
-  setOnCheckedChangeListener(onCheckedChangeListener)
 }
 
 fun View.spring(

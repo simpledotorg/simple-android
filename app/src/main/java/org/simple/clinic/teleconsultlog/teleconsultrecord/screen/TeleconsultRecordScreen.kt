@@ -6,14 +6,17 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import com.jakewharton.rxbinding3.appcompat.navigationClicks
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenTeleconsultRecordBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.HandlesBack
@@ -29,11 +32,8 @@ import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultationType
 import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultationType.Audio
 import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultationType.Message
 import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultationType.Video
+import org.simple.clinic.teleconsultlog.teleconsultrecord.screen.compose.TeleconsultRecordScreenView
 import org.simple.clinic.util.UserClock
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.Enabled
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.InProgress
 import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
@@ -44,31 +44,13 @@ class TeleconsultRecordScreen :
         TeleconsultRecordModel,
         TeleconsultRecordEvent,
         TeleconsultRecordEffect,
-        Unit>(),
+        TeleconsultRecordViewEffect>(),
     TeleconsultRecordUi,
     UiActions,
     HandlesBack {
 
-  private val appbar
-    get() = binding.appbar
-
-  private val toolbar
-    get() = binding.toolbar
-
-  private val teleconsultTypeRadioGroup
-    get() = binding.teleconsultTypeRadioGroup
-
-  private val patientTookMedicineCheckBox
-    get() = binding.patientTookMedicineCheckBox
-
-  private val buttonFrame
-    get() = binding.buttonFrame
-
-  private val doneButton
-    get() = binding.doneButton
-
-  private val patientConsentedCheckBox
-    get() = binding.patientConsentedCheckBox
+  private val composeView
+    get() = binding.composeView
 
   @Inject
   lateinit var router: Router
@@ -82,13 +64,19 @@ class TeleconsultRecordScreen :
   @Inject
   lateinit var activity: AppCompatActivity
 
-  private val radioIdToTeleconsultationType = mapOf(
-      R.id.teleconsultTypeAudioRadioButton to Audio,
-      R.id.teleconsultTypeVideoRadioButton to Video,
-      R.id.teleconsultTypeMessageRadioButton to Message
-  )
-
   private val hardwareBackClicks = PublishSubject.create<BackClicked>()
+
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+
+  private var title by mutableStateOf("")
+
+  private var selectedTeleconsultationType by mutableStateOf<TeleconsultationType?>(null)
+
+  private var patientTookMedicines by mutableStateOf(false)
+
+  private var patientConsented by mutableStateOf(false)
+
+  private var isDoneInProgress by mutableStateOf(true)
 
   override fun defaultModel() = TeleconsultRecordModel.create(
       patientUuid = screenKey.patientUuid,
@@ -102,8 +90,8 @@ class TeleconsultRecordScreen :
 
   override fun events() = Observable
       .merge(
-          doneClicks(),
-          backClicks()
+          composeUiEvents,
+          hardwareBackClicks
       )
       .compose(ReportAnalyticsEvents())
       .cast<TeleconsultRecordEvent>()
@@ -112,7 +100,9 @@ class TeleconsultRecordScreen :
 
   override fun createInit() = TeleconsultRecordInit()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Unit>) = effectHandlerFactory.create(this).build()
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<TeleconsultRecordViewEffect>) = effectHandlerFactory.create(viewEffectsConsumer).build()
+
+  override fun viewEffectHandler() = TeleconsultRecordViewEffectHandler(this)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
@@ -121,14 +111,31 @@ class TeleconsultRecordScreen :
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
-    buttonFrame.applyInsetsBottomPadding()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          TeleconsultRecordScreenView(
+              title = title,
+              teleconsultationType = selectedTeleconsultationType,
+              patientTookMedicines = patientTookMedicines,
+              patientConsented = patientConsented,
+              isDoneInProgress = isDoneInProgress,
+              onBackClick = { composeUiEvents.onNext(BackClicked) },
+              onTeleconsultationTypeSelected = { selectedTeleconsultationType = it },
+              onPatientTookMedicinesChange = { patientTookMedicines = it },
+              onPatientConsentedChange = { patientConsented = it },
+              onDoneClick = ::onDoneClicked
+          )
+        }
+      }
+    }
   }
 
   override fun renderPatientDetails(patient: Patient) {
     val ageValue = patient.ageDetails.estimateAge(userClock)
     val patientGender = patient.gender
-    toolbar.title = requireContext().getString(
+    title = requireContext().getString(
         R.string.screen_teleconsult_record_patient_details,
         patient.fullName,
         requireContext().getString(patientGender.displayLetterRes),
@@ -137,21 +144,18 @@ class TeleconsultRecordScreen :
   }
 
   override fun setTeleconsultationType(teleconsultationType: TeleconsultationType) {
-    val id = when (teleconsultationType) {
-      Audio -> R.id.teleconsultTypeAudioRadioButton
-      Video -> R.id.teleconsultTypeVideoRadioButton
-      Message -> R.id.teleconsultTypeMessageRadioButton
-      is TeleconsultationType.Unknown -> -1
+    selectedTeleconsultationType = when (teleconsultationType) {
+      Audio, Video, Message -> teleconsultationType
+      is TeleconsultationType.Unknown -> null
     }
-    teleconsultTypeRadioGroup.check(id)
   }
 
   override fun setPatientTookMedicines(patientTookMedicines: Answer) {
-    patientTookMedicineCheckBox.isChecked = booleanForAnswer(patientTookMedicines)
+    this.patientTookMedicines = booleanForAnswer(patientTookMedicines)
   }
 
   override fun setPatientConsented(patientConsented: Answer) {
-    patientConsentedCheckBox.isChecked = booleanForAnswer(patientConsented)
+    this.patientConsented = booleanForAnswer(patientConsented)
   }
 
   override fun goBackToPreviousScreen() {
@@ -170,37 +174,21 @@ class TeleconsultRecordScreen :
   }
 
   override fun hideProgress() {
-    doneButton.setButtonState(Enabled)
+    isDoneInProgress = false
   }
 
   override fun showProgress() {
-    doneButton.setButtonState(InProgress)
+    isDoneInProgress = true
   }
 
-  private fun doneClicks(): Observable<UiEvent> {
-    return doneButton
-        .clicks()
-        .map {
-          val teleconsultationType = radioIdToTeleconsultationType.getValue(teleconsultTypeRadioGroup.checkedRadioButtonId)
-          val patientTookMedicines = answerForBoolean(patientTookMedicineCheckBox.isChecked)
-          val patientConsented = answerForBoolean(patientConsentedCheckBox.isChecked)
+  private fun onDoneClicked() {
+    val teleconsultationType = selectedTeleconsultationType ?: return
 
-          DoneClicked(
-              teleconsultationType = teleconsultationType,
-              patientTookMedicines = patientTookMedicines,
-              patientConsented = patientConsented
-          )
-        }
-  }
-
-  private fun backClicks(): Observable<TeleconsultRecordEvent> {
-    val toolbarBackClicks = toolbar
-        .navigationClicks()
-        .map { BackClicked }
-
-    return toolbarBackClicks
-        .mergeWith(hardwareBackClicks)
-        .cast()
+    composeUiEvents.onNext(DoneClicked(
+        teleconsultationType = teleconsultationType,
+        patientTookMedicines = answerForBoolean(patientTookMedicines),
+        patientConsented = answerForBoolean(patientConsented)
+    ))
   }
 
   override fun onBackPressed(): Boolean {

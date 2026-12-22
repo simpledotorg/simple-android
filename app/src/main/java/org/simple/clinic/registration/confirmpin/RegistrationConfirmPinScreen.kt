@@ -5,24 +5,26 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.SECURITY_PIN_LENGTH
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenRegistrationConfirmPinBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
+import org.simple.clinic.registration.confirmpin.compose.RegistrationConfirmPinScreenView
 import org.simple.clinic.registration.location.RegistrationLocationPermissionScreen
 import org.simple.clinic.registration.pin.RegistrationPinScreenKey
 import org.simple.clinic.user.OngoingRegistrationEntry
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.widgets.hideKeyboard
-import org.simple.clinic.widgets.showKeyboard
 import javax.inject.Inject
 
 class RegistrationConfirmPinScreen :
@@ -36,29 +38,21 @@ class RegistrationConfirmPinScreen :
     RegistrationConfirmPinUi,
     RegistrationConfirmPinUiActions {
 
-      private val registrationConfirmPinLogoContainer
-        get() = binding.registrationconfirmpinLogoContainer
-
-  private val confirmPinEditText
-    get() = binding.confirmPinEditText
-
-  private val backButton
-    get() = binding.backButton
-
-  private val resetPinButton
-    get() = binding.resetPinButton
-
-  private val errorStateViewGroup
-    get() = binding.errorStateViewGroup
-
-  private val pinHintTextView
-    get() = binding.pinHintTextView
+  private val composeView
+    get() = binding.composeView
 
   @Inject
   lateinit var router: Router
 
   @Inject
   lateinit var effectHandlerFactory: RegistrationConfirmPinEffectHandler.Factory
+
+  private val confirmPinTextChanges = PublishSubject.create<String>()
+  private val resetPinClicks = PublishSubject.create<RegistrationResetPinClicked>()
+  private val imeDoneClicks = PublishSubject.create<RegistrationConfirmPinDoneClicked>()
+
+  private var confirmPin by mutableStateOf("")
+  private var showPinMismatchError by mutableStateOf(false)
 
   override fun defaultModel() = RegistrationConfirmPinModel.create(screenKey.registrationEntry)
 
@@ -70,7 +64,7 @@ class RegistrationConfirmPinScreen :
   override fun events() = Observable
       .merge(
           confirmPinTextChanges(),
-          resetPinClicks(),
+          resetPinClicks,
           doneClicks()
       )
       .compose(ReportAnalyticsEvents())
@@ -92,39 +86,56 @@ class RegistrationConfirmPinScreen :
     context.injector<Injector>().inject(this)
   }
 
+  companion object {
+    private const val KEY_CONFIRM_PIN = "registration_confirm_pin"
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      confirmPin = savedInstanceState.getString(KEY_CONFIRM_PIN).orEmpty()
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_CONFIRM_PIN, confirmPin)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    registrationConfirmPinLogoContainer.applyStatusBarPadding()
 
-    backButton.setOnClickListener {
-      router.pop()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RegistrationConfirmPinScreenView(
+              confirmPin = confirmPin,
+              pinLength = SECURITY_PIN_LENGTH,
+              showPinMismatchError = showPinMismatchError,
+              onConfirmPinChange = ::updateConfirmPin,
+              onBackClick = { router.pop() },
+              onDoneClick = { imeDoneClicks.onNext(RegistrationConfirmPinDoneClicked()) },
+              onResetPinClick = { resetPinClicks.onNext(RegistrationResetPinClicked()) }
+          )
+        }
+      }
     }
+  }
 
-    // Showing the keyboard again in case the user returns from location permission screen.
-    confirmPinEditText.showKeyboard()
+  private fun updateConfirmPin(newConfirmPin: String) {
+    confirmPin = newConfirmPin
+    confirmPinTextChanges.onNext(newConfirmPin)
   }
 
   private fun confirmPinTextChanges() =
-      confirmPinEditText
-          .textChanges()
-          .map(CharSequence::toString)
+      Observable
+          .defer { confirmPinTextChanges.startWith(confirmPin) }
           .map(::RegistrationConfirmPinTextChanged)
 
-  private fun resetPinClicks() =
-      resetPinButton
-          .clicks()
-          .map { RegistrationResetPinClicked() }
-
-  private fun doneClicks(): Observable<RegistrationConfirmPinDoneClicked>? {
-    val imeDoneClicks = confirmPinEditText
-        .editorActions { it == EditorInfo.IME_ACTION_DONE }
-        .map { RegistrationConfirmPinDoneClicked() }
-
-    val pinAutoSubmits = confirmPinEditText
-        .textChanges()
-        // Because PIN is auto-submitted when 4 digits are entered, restoring the
-        // existing PIN will immediately take the user to the next screen.
-        .skip(1)
+  private fun doneClicks(): Observable<RegistrationConfirmPinDoneClicked> {
+    val pinAutoSubmits = confirmPinTextChanges
         .filter { it.length == SECURITY_PIN_LENGTH }
         .map { RegistrationConfirmPinDoneClicked() }
 
@@ -132,12 +143,11 @@ class RegistrationConfirmPinScreen :
   }
 
   override fun showPinMismatchError() {
-    errorStateViewGroup.visibility = View.VISIBLE
-    pinHintTextView.visibility = View.GONE
+    showPinMismatchError = true
   }
 
   override fun clearPin() {
-    confirmPinEditText.text = null
+    updateConfirmPin("")
   }
 
   override fun openFacilitySelectionScreen(entry: OngoingRegistrationEntry) {

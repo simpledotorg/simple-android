@@ -14,9 +14,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.tabs.TabLayoutMediator
-import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -27,6 +32,7 @@ import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.activity.permissions.RequestPermissions
 import org.simple.clinic.activity.permissions.RuntimePermissions
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenHomeBinding
 import org.simple.clinic.deeplink.OpenPatientSummary
 import org.simple.clinic.deeplink.OpenPatientSummaryWithTeleconsultLog
@@ -40,6 +46,7 @@ import org.simple.clinic.home.HomeScreen.ScreenRequest.ChangeCurrentFacility
 import org.simple.clinic.home.HomeTab.OVERDUE
 import org.simple.clinic.home.HomeTab.PATIENTS
 import org.simple.clinic.home.HomeTab.REPORTS
+import org.simple.clinic.home.compose.HomeScreenTopBar
 import org.simple.clinic.home.help.HelpScreen
 import org.simple.clinic.home.report.ReportsScreen
 import org.simple.clinic.main.TheActivity
@@ -51,8 +58,8 @@ import org.simple.clinic.settings.SettingsScreen
 import org.simple.clinic.summary.OpenIntention
 import org.simple.clinic.summary.PatientSummaryScreenKey
 import org.simple.clinic.util.UtcClock
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.exhaustive
+import org.simple.clinic.widgets.UiEvent
 import org.simple.clinic.widgets.findCurrentFragment
 import org.simple.clinic.widgets.hideKeyboard
 import java.time.Instant
@@ -98,24 +105,23 @@ class HomeScreen :
   private val viewPager
     get() = binding.viewPager
 
-  private val homeTabLayout
-    get() = binding.homeTabLayout
-
-  private val appbar
-    get() = binding.appbar
-
-  private val toolbar
-    get() = binding.toolbar
-
-  private val helpButton
-    get() = binding.helpButton
-
-  private val facilitySelectButton
-    get() = binding.facilitySelectButton
+  private val composeView
+    get() = binding.composeView
 
   private val hotEvents = PublishSubject.create<HomeScreenEvent>()
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
   private val tabs = listOf(PATIENTS, OVERDUE, REPORTS)
+
+  private var facilityName by mutableStateOf("")
+  private var selectedTabIndex by mutableIntStateOf(0)
+  private var overdueAppointmentCount by mutableStateOf<Int?>(null)
+
+  private val pageChangeCallback = object : ViewPager2.OnPageChangeCallback() {
+    override fun onPageSelected(position: Int) {
+      selectedTabIndex = position
+    }
+  }
 
   override fun defaultModel() = HomeScreenModel.create()
 
@@ -128,7 +134,7 @@ class HomeScreen :
 
   override fun events() = Observable
       .mergeArray(
-          facilitySelectionClicks(),
+          composeUiEvents,
           hotEvents
       )
       .compose(RequestPermissions(runtimePermissions, screenResults.streamResults().ofType()))
@@ -150,10 +156,8 @@ class HomeScreen :
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
 
-    setupToolBar()
-    setupHelpClicks()
+    setupTopBar()
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       hotEvents.onNext(RequestNotificationPermission(
@@ -167,9 +171,8 @@ class HomeScreen :
     viewPager.adapter = HomeScreenTabPagerAdapter(fragmentManager = childFragmentManager,
         lifecycle = viewLifecycleOwner.lifecycle,
         screens = tabs)
-    TabLayoutMediator(homeTabLayout, viewPager) { tab, position ->
-      tab.text = resources.getString(tabs[position].title)
-    }.attach()
+    selectedTabIndex = viewPager.currentItem
+    viewPager.registerOnPageChangeCallback(pageChangeCallback)
 
     // The WebView in "Progress" tab is expensive to load. Pre-instantiating
     // it when the app starts reduces its time-to-display.
@@ -185,6 +188,7 @@ class HomeScreen :
   }
 
   override fun onDestroyView() {
+    viewPager.unregisterOnPageChangeCallback(pageChangeCallback)
     viewPager.adapter = null
     super.onDestroyView()
   }
@@ -198,34 +202,30 @@ class HomeScreen :
     hotEvents.onNext(OverdueAppointmentCountUpdated(count))
   }
 
-  private fun setupToolBar() {
-    toolbar.apply {
-      inflateMenu(R.menu.home)
-      setOnMenuItemClickListener { menuItem ->
-        when (menuItem.itemId) {
-          R.id.openSettings -> {
-            router.push(SettingsScreen.Key())
-            true
-          }
-
-          else -> false
+  private fun setupTopBar() {
+    composeView.apply {
+      consumeWindowInsets = false
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          HomeScreenTopBar(
+              facilityName = facilityName,
+              tabTitles = tabs.map { it.title },
+              selectedTabIndex = selectedTabIndex,
+              badgedTabIndex = tabs.indexOf(OVERDUE),
+              badgeCount = overdueAppointmentCount,
+              onFacilityClick = { composeUiEvents.onNext(HomeFacilitySelectionClicked) },
+              onHelpClick = { router.push(HelpScreen.Key()) },
+              onSettingsClick = { router.push(SettingsScreen.Key()) },
+              onTabClick = { index -> viewPager.setCurrentItem(index, true) }
+          )
         }
       }
     }
   }
 
-  private fun setupHelpClicks() {
-    helpButton.setOnClickListener {
-      router.push(HelpScreen.Key())
-    }
-  }
-
-  private fun facilitySelectionClicks() = facilitySelectButton
-      .clicks()
-      .map { HomeFacilitySelectionClicked }
-
   override fun setFacility(facilityName: String) {
-    facilitySelectButton.text = facilityName
+    this.facilityName = facilityName
   }
 
   override fun openFacilitySelection() {
@@ -244,24 +244,11 @@ class HomeScreen :
   }
 
   override fun showOverdueAppointmentCount(count: Int) {
-    val overdueTabIndex = tabs.indexOf(OVERDUE)
-    val overdueTab = homeTabLayout.getTabAt(overdueTabIndex)
-
-    overdueTab?.run {
-      @Suppress("UsePropertyAccessSyntax")
-      getOrCreateBadge().apply {
-        isVisible = true
-        maxCharacterCount = 5
-        number = count
-      }
-    }
+    overdueAppointmentCount = count
   }
 
   override fun removeOverdueAppointmentCount() {
-    val overdueTabIndex = tabs.indexOf(OVERDUE)
-    val overdueTab = homeTabLayout.getTabAt(overdueTabIndex)
-
-    overdueTab?.removeBadge()
+    overdueAppointmentCount = null
   }
 
   private fun handleDeepLinkResult() {

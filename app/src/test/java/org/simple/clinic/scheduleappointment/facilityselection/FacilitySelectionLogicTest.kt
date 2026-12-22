@@ -48,7 +48,7 @@ class FacilitySelectionLogicTest {
   private fun setupController() {
     val effectHandler = FacilitySelectionEffectHandler(
         schedulers = TestSchedulersProvider.trampoline(),
-        uiActions = uiActions
+        viewEffectsConsumer = FacilitySelectionViewEffectHandler(uiActions)::handle
     )
     val uiRenderer = FacilitySelectionUiRenderer(ui)
 

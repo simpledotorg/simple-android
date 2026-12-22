@@ -1,5 +1,6 @@
 package org.simple.clinic.settings.changelanguage
 
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -14,12 +15,12 @@ class ChangeLanguageEffectHandler @AssistedInject constructor(
     private val schedulersProvider: SchedulersProvider,
     private val settingsRepository: SettingsRepository,
     private val dataSync: DataSync,
-    @Assisted private val uiActions: UiActions
+    @Assisted private val viewEffectsConsumer: Consumer<ChangeLanguageViewEffect>
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: UiActions): ChangeLanguageEffectHandler
+    fun create(viewEffectsConsumer: Consumer<ChangeLanguageViewEffect>): ChangeLanguageEffectHandler
   }
 
   fun build(): ObservableTransformer<ChangeLanguageEffect, ChangeLanguageEvent> {
@@ -28,8 +29,7 @@ class ChangeLanguageEffectHandler @AssistedInject constructor(
         .addTransformer(LoadCurrentLanguageEffect::class.java, loadCurrentSelectedLanguage(settingsRepository, schedulersProvider.io()))
         .addTransformer(LoadSupportedLanguagesEffect::class.java, loadSupportedLanguages(settingsRepository, schedulersProvider.io()))
         .addTransformer(UpdateCurrentLanguageEffect::class.java, updateCurrentLanguage(settingsRepository, schedulersProvider.io()))
-        .addAction(GoBack::class.java, uiActions::goBackToPreviousScreen, schedulersProvider.ui())
-        .addAction(RestartActivity::class.java, uiActions::restartActivity, schedulersProvider.ui())
+        .addConsumer(ChangeLanguageViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
         .addAction(TriggerSync::class.java) { dataSync.fireAndForgetSync() }
         .build()
   }

@@ -266,7 +266,7 @@ private fun SettingsList(
         SyncMedicalRecordsButton(
             modifier = Modifier
                 .padding(top = 48.dp)
-                .testTag("SETTINGS_LOGOUT_BUTTON"),
+                .testTag("SETTINGS_SYNC_MEDICAL_RECORDS_BUTTON"),
             syncMedicalRecords = syncMedicalRecordClick
         )
       }

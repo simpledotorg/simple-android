@@ -1,30 +1,30 @@
 package org.simple.clinic.registration.name
 
-import android.animation.LayoutTransition
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
-import com.jakewharton.rxbinding3.view.clicks
-import com.jakewharton.rxbinding3.widget.editorActions
-import com.jakewharton.rxbinding3.widget.textChanges
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenRegistrationFullNameBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
+import org.simple.clinic.registration.name.compose.RegistrationNameScreenView
 import org.simple.clinic.registration.pin.RegistrationPinScreenKey
 import org.simple.clinic.user.OngoingRegistrationEntry
-import org.simple.clinic.util.applyInsetsBottomPadding
-import org.simple.clinic.util.applyStatusBarMargin
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.setTextAndCursor
 import javax.inject.Inject
 
 class RegistrationFullNameScreen :
@@ -38,32 +38,20 @@ class RegistrationFullNameScreen :
     RegistrationNameUi,
     RegistrationNameUiActions {
 
-  private val appLogoContainer
-    get() = binding.appLogoContainer
-
-  private val backButton
-    get() = binding.backButton
-
-  private val cardViewContentLayout
-    get() = binding.cardViewContentLayout
-
-  private val fullNameEditText
-    get() = binding.fullNameEditText
-
-  private val validationErrorTextView
-    get() = binding.validationErrorTextView
-
-  private val nextButtonFrame
-    get() = binding.nextButtonFrame
-
-  private val nextButton
-    get() = binding.nextButton
+  private val composeView
+    get() = binding.composeView
 
   @Inject
   lateinit var router: Router
 
   @Inject
   lateinit var effectHandlerFactory: RegistrationNameEffectHandler.Factory
+
+  private val fullNameTextChanges = PublishSubject.create<String>()
+  private val doneClicks = PublishSubject.create<RegistrationFullNameDoneClicked>()
+
+  private var fullName by mutableStateOf(TextFieldValue(""))
+  private var errorMessage by mutableStateOf<String?>(null)
 
   override fun defaultModel() = RegistrationNameModel.create(screenKey.registrationEntry)
 
@@ -75,7 +63,7 @@ class RegistrationFullNameScreen :
   override fun events() = Observable
       .merge(
           nameTextChanges(),
-          doneClicks()
+          doneClicks
       )
       .compose(ReportAnalyticsEvents())
       .cast<RegistrationNameEvent>()
@@ -97,55 +85,69 @@ class RegistrationFullNameScreen :
     context.injector<Injector>().inject(this)
   }
 
+  companion object {
+    private const val KEY_FULL_NAME = "registration_full_name"
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      val savedText = savedInstanceState.getString(KEY_FULL_NAME).orEmpty()
+      fullName = TextFieldValue(text = savedText, selection = TextRange(savedText.length))
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_FULL_NAME, fullName.text)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 
-    appLogoContainer.applyStatusBarPadding()
-    backButton.applyStatusBarMargin()
-    nextButtonFrame.applyInsetsBottomPadding()
-
-    backButton.setOnClickListener {
-      router.pop()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          RegistrationNameScreenView(
+              fullName = fullName,
+              errorMessage = errorMessage,
+              onFullNameChange = ::updateFullName,
+              onBackClick = { router.pop() },
+              onDoneClick = { doneClicks.onNext(RegistrationFullNameDoneClicked()) }
+          )
+        }
+      }
     }
-
-    cardViewContentLayout.layoutTransition.setDuration(200)
-    cardViewContentLayout.layoutTransition.setStagger(LayoutTransition.CHANGE_APPEARING, 0)
-    cardViewContentLayout.layoutTransition.setStagger(LayoutTransition.CHANGE_DISAPPEARING, 0)
-    cardViewContentLayout.layoutTransition.setStagger(LayoutTransition.CHANGING, 0)
-
-    view.post { fullNameEditText.requestFocus() }
   }
 
   private fun nameTextChanges() =
-      fullNameEditText
-          .textChanges()
-          .map(CharSequence::toString)
+      Observable
+          .defer { fullNameTextChanges.startWith(fullName.text) }
           .map { it.trim() }
           .map(::RegistrationFullNameTextChanged)
 
-  private fun doneClicks(): Observable<RegistrationFullNameDoneClicked> {
-    val nextClicked = nextButton
-        .clicks()
-        .map { RegistrationFullNameDoneClicked() }
-
-    val imeActionClicks = fullNameEditText
-        .editorActions() { it == EditorInfo.IME_ACTION_DONE }
-        .map { RegistrationFullNameDoneClicked() }
-
-    return imeActionClicks.mergeWith(nextClicked)
+  private fun updateFullName(newFullName: TextFieldValue) {
+    val hasTextChanged = newFullName.text != fullName.text
+    fullName = newFullName
+    if (hasTextChanged) {
+      fullNameTextChanges.onNext(newFullName.text)
+    }
   }
 
   override fun preFillUserDetails(ongoingEntry: OngoingRegistrationEntry) {
-    fullNameEditText.setTextAndCursor(ongoingEntry.fullName)
+    val prefilledFullName = ongoingEntry.fullName.orEmpty()
+    fullName = TextFieldValue(text = prefilledFullName, selection = TextRange(prefilledFullName.length))
+    fullNameTextChanges.onNext(prefilledFullName)
   }
 
   override fun showEmptyNameValidationError() {
-    validationErrorTextView.visibility = View.VISIBLE
-    validationErrorTextView.text = resources.getString(R.string.registrationname_error_empty_name)
+    errorMessage = getString(R.string.registrationname_error_empty_name)
   }
 
   override fun hideValidationError() {
-    validationErrorTextView.visibility = View.GONE
+    errorMessage = null
   }
 
   override fun openRegistrationPinEntryScreen(registrationEntry: OngoingRegistrationEntry) {

@@ -47,6 +47,7 @@ import org.simple.clinic.rules.SaveDatabaseRule
 import org.simple.clinic.rules.ServerAuthenticationRule
 import org.simple.clinic.rules.ServerRegistrationAtFacilityRule
 import org.simple.clinic.security.pin.BruteForceProtectionAndroidTest
+import org.simple.clinic.security.pin.PinEntryCardTest
 import org.simple.clinic.signature.SignatureRepositoryAndroidTest
 import org.simple.clinic.storage.DaoWithUpsertAndroidTest
 import org.simple.clinic.storage.DatabaseEncryptorTest
@@ -58,6 +59,8 @@ import org.simple.clinic.storage.migrations.Migration57AndroidTest
 import org.simple.clinic.storage.migrations.Migration58AndroidTest
 import org.simple.clinic.storage.migrations.Migration59AndroidTest
 import org.simple.clinic.summary.addphone.MissingPhoneReminderRepositoryAndroidTest
+import org.simple.clinic.summary.assignedfacility.AssignedFacilityCardTest
+import org.simple.clinic.summary.bloodsugar.BloodSugarSummaryCardTest
 import org.simple.clinic.summary.teleconsultation.sync.TeleconsultationFacilityRepositoryAndroidTest
 import org.simple.clinic.summary.teleconsultation.sync.TeleconsultationFacilityWithMedicalOfficersTest
 import org.simple.clinic.sync.AppointmentSyncIntegrationTest
@@ -174,4 +177,7 @@ interface TestAppComponent {
   fun inject(target: CVDRiskSyncIntegrationTest)
   fun inject(target: ReturnScoreRepositoryAndroidTest)
   fun inject(target: ReturnScoreSyncIntegrationTest)
+  fun inject(target: PinEntryCardTest)
+  fun inject(target: AssignedFacilityCardTest)
+  fun inject(target: BloodSugarSummaryCardTest)
 }

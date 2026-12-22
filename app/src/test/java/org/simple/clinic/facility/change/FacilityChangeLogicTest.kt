@@ -66,7 +66,7 @@ class FacilityChangeLogicTest {
     val effectHandler = FacilityChangeEffectHandler(
         schedulers = TestSchedulersProvider.trampoline(),
         currentFacility = Lazy { currentFacility },
-        uiActions = uiActions
+        viewEffectsConsumer = FacilityChangeViewEffectHandler(uiActions)::handle
     )
 
     testFixture = MobiusTestFixture(

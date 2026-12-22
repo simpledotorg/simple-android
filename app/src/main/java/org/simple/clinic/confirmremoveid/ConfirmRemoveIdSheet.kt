@@ -6,7 +6,10 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import kotlinx.parcelize.Parcelize
+import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.confirmremoveid.compose.ConfirmRemoveIdSheetView
 import org.simple.clinic.databinding.SheetConfirmRemoveIdBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
@@ -40,8 +43,17 @@ class ConfirmRemoveIdSheet : BaseBottomSheet<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    binding.backButton.setOnClickListener { router.pop() }
-    binding.removeButton.setOnClickListener { router.popWithResult(Succeeded(RemoveIdConfirmed)) }
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ConfirmRemoveIdSheetView(
+              onBackClick = { router.pop() },
+              onRemoveClick = { router.popWithResult(Succeeded(RemoveIdConfirmed)) }
+          )
+        }
+      }
+    }
   }
 
   @Parcelize

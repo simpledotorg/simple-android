@@ -6,14 +6,20 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import kotlinx.parcelize.Parcelize
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenEnterDrugStockBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.drugstockreminders.enterdrugstock.compose.EnterDrugStockScreenView
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.util.applyStatusBarPadding
 import javax.inject.Inject
 
 class EnterDrugStockScreen : BaseScreen<
@@ -30,14 +36,10 @@ class EnterDrugStockScreen : BaseScreen<
   @Inject
   lateinit var effectHandler: EnterDrugStockEffectHandler
 
-  private val appbar
-    get() = binding.appbar
+  private val composeView
+    get() = binding.composeView
 
-  private val toolbar
-    get() = binding.toolbar
-
-  private val webView
-    get() = binding.webView
+  private var drugStockFormUrl by mutableStateOf<String?>(null)
 
   override fun defaultModel() = EnterDrugStockModel.create()
 
@@ -57,20 +59,35 @@ class EnterDrugStockScreen : BaseScreen<
     context.injector<Injector>().inject(this)
   }
 
-  @SuppressLint("SetJavaScriptEnabled")
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appbar.applyStatusBarPadding()
-    toolbar.setNavigationOnClickListener { router.pop() }
 
-    webView.settings.javaScriptEnabled = true
-    webView.webViewClient = EnterDrugStockWebViewClient(
-        backClicked = { router.pop() }
-    )
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          EnterDrugStockScreenView(
+              drugStockFormUrl = drugStockFormUrl,
+              createWebView = ::createWebView,
+              onCloseClick = { router.pop() }
+          )
+        }
+      }
+    }
+  }
+
+  @SuppressLint("SetJavaScriptEnabled")
+  private fun createWebView(context: Context): WebView {
+    return WebView(context).apply {
+      settings.javaScriptEnabled = true
+      webViewClient = EnterDrugStockWebViewClient(
+          backClicked = { router.pop() }
+      )
+    }
   }
 
   override fun loadDrugStockForm(drugStockFormUrl: String) {
-    webView.loadUrl(drugStockFormUrl)
+    this.drugStockFormUrl = drugStockFormUrl
   }
 
   interface Injector {

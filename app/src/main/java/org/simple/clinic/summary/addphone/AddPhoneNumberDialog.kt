@@ -6,8 +6,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.spotify.mobius.functions.Consumer
@@ -16,12 +23,13 @@ import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.DialogPatientsummaryAddphoneBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseDialog
-import org.simple.clinic.widgets.showKeyboard
+import org.simple.clinic.summary.addphone.compose.AddPhoneNumberDialogView
 import java.util.UUID
 import javax.inject.Inject
 
@@ -31,7 +39,12 @@ class AddPhoneNumberDialog : BaseDialog<
     AddPhoneNumberModel,
     AddPhoneNumberEvent,
     AddPhoneNumberEffect,
-    Nothing>(), AddPhoneNumberUi, UiActions {
+    AddPhoneNumberViewEffect>(), AddPhoneNumberUi, UiActions {
+
+  companion object {
+    private const val KEY_PHONE_NUMBER = "org.simple.clinic.summary.addphone.AddPhoneNumberDialog.KEY_PHONE_NUMBER"
+    private const val KEY_ERROR_MESSAGE = "org.simple.clinic.summary.addphone.AddPhoneNumberDialog.KEY_ERROR_MESSAGE"
+  }
 
   @Inject
   lateinit var effectHandlerFactory: AddPhoneNumberEffectHandler.Factory
@@ -39,13 +52,10 @@ class AddPhoneNumberDialog : BaseDialog<
   @Inject
   lateinit var router: Router
 
-  private val phoneNumberEditText
-    get() = binding.phoneNumberEditText
-
-  private val phoneNumberInputLayout
-    get() = binding.phoneNumberInputLayout
-
   private val hotEvents = PublishSubject.create<AddPhoneNumberEvent>()
+
+  private var phoneNumber by mutableStateOf(TextFieldValue(""))
+  private var errorMessage by mutableStateOf<String?>(null)
 
   override fun defaultModel() = AddPhoneNumberModel.create(screenKey.patientUuid)
 
@@ -60,13 +70,29 @@ class AddPhoneNumberDialog : BaseDialog<
 
   override fun createUpdate() = AddPhoneNumberUpdate()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Nothing>) = effectHandlerFactory
-      .create(this)
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<AddPhoneNumberViewEffect>) = effectHandlerFactory
+      .create(viewEffectsConsumer)
       .build()
+
+  override fun viewEffectHandler() = AddPhoneNumberViewEffectHandler(this)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)
     context.injector<Injector>().inject(this)
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    savedInstanceState?.getString(KEY_PHONE_NUMBER)?.let { savedPhoneNumber ->
+      phoneNumber = TextFieldValue(text = savedPhoneNumber, selection = TextRange(savedPhoneNumber.length))
+    }
+    errorMessage = savedInstanceState?.getString(KEY_ERROR_MESSAGE)
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_PHONE_NUMBER, phoneNumber.text)
+    outState.putString(KEY_ERROR_MESSAGE, errorMessage)
   }
 
   override fun onCreateView(
@@ -88,31 +114,48 @@ class AddPhoneNumberDialog : BaseDialog<
         .create()
   }
 
+  override fun onStart() {
+    super.onStart()
+    dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
+  }
+
   override fun onResume() {
     super.onResume()
 
     val alertDialog = (dialog as? AlertDialog)
 
     alertDialog?.getButton(BUTTON_POSITIVE)?.setOnClickListener {
-      hotEvents.onNext(AddPhoneNumberSaveClicked(number = phoneNumberEditText.text.toString()))
+      hotEvents.onNext(AddPhoneNumberSaveClicked(number = phoneNumber.text))
     }
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    phoneNumberEditText.showKeyboard()
+
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          AddPhoneNumberDialogView(
+              phoneNumber = phoneNumber,
+              errorMessage = errorMessage,
+              onPhoneNumberChange = { phoneNumber = it }
+          )
+        }
+      }
+    }
   }
 
   override fun showPhoneNumberBlank() {
-    phoneNumberInputLayout.error = getString(R.string.patientsummary_addphone_error_phonenumber_empty)
+    errorMessage = getString(R.string.patientsummary_addphone_error_phonenumber_empty)
   }
 
   override fun showPhoneNumberTooShortError(requiredNumberLength: Int) {
-    phoneNumberInputLayout.error = getString(R.string.patientsummary_addphone_error_phonenumber_length_less, requiredNumberLength.toString())
+    errorMessage = getString(R.string.patientsummary_addphone_error_phonenumber_length_less, requiredNumberLength.toString())
   }
 
   override fun clearPhoneNumberError() {
-    phoneNumberInputLayout.error = null
+    errorMessage = null
   }
 
   override fun closeDialog() {

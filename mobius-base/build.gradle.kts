@@ -48,4 +48,7 @@ dependencies {
   implementation(libs.androidx.viewmodel)
   implementation(libs.androidx.viewmodel.savedstate)
   implementation(libs.androidx.lifecycle.livedata.ktx)
+
+  testImplementation(libs.junit)
+  testImplementation(libs.truth)
 }

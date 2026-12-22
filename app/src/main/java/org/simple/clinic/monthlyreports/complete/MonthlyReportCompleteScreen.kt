@@ -5,18 +5,22 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenMonthlyReportCompleteBinding
 import org.simple.clinic.di.DateFormatter
 import org.simple.clinic.di.DateFormatter.Type.FullMonthAndYear
 import org.simple.clinic.di.injector
+import org.simple.clinic.monthlyreports.complete.compose.MonthlyReportCompleteScreenView
 import org.simple.clinic.monthlyreports.list.MonthlyReportsScreen
 import org.simple.clinic.monthlyreports.util.parseMonthlyReportMonthStringToLocalDate
 import org.simple.clinic.navigation.v2.HandlesBack
@@ -25,7 +29,6 @@ import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
 import org.simple.clinic.questionnaire.QuestionnaireType
 import org.simple.clinic.questionnaireresponse.QuestionnaireResponse
-import org.simple.clinic.util.applyInsetsBottomPadding
 import org.simple.clinic.util.scheduler.SchedulersProvider
 import org.simple.clinic.widgets.UiEvent
 import java.time.format.DateTimeFormatter
@@ -55,16 +58,14 @@ class MonthlyReportCompleteScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: MonthlyReportCompleteEffectHandler.Factory
 
-  private val monthSubmittedTextView
-    get() = binding.monthSubmittedTextView
+  private val composeView
+    get() = binding.composeView
 
-  private val doneButtonFrame
-    get() = binding.buttonFrame
-
-  private val doneButton
-    get() = binding.doneButton
+  private val doneClicks = PublishSubject.create<Unit>()
 
   private val hardwareBackClicks = PublishSubject.create<Unit>()
+
+  private var submittedMonth by mutableStateOf<String?>(null)
 
   override fun defaultModel() = MonthlyReportCompleteModel.default()
 
@@ -95,7 +96,17 @@ class MonthlyReportCompleteScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    doneButtonFrame.applyInsetsBottomPadding()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          MonthlyReportCompleteScreenView(
+              submittedMonth = submittedMonth,
+              onDoneClick = { doneClicks.onNext(Unit) }
+          )
+        }
+      }
+    }
   }
 
   override fun onAttach(context: Context) {
@@ -104,7 +115,7 @@ class MonthlyReportCompleteScreen : BaseScreen<
   }
 
   private fun doneClicks(): Observable<UiEvent> {
-    return doneButton.clicks()
+    return doneClicks
         .mergeWith(hardwareBackClicks)
         .map {
           DoneButtonClicked
@@ -126,11 +137,7 @@ class MonthlyReportCompleteScreen : BaseScreen<
   }
 
   override fun showFormSubmissionMonthAndYearTextView(response: QuestionnaireResponse) {
-    monthSubmittedTextView.text =
-        context?.resources?.getString(
-            R.string.reports_submitted_with_date,
-            fullMonthAndYearFormatter.format(parseMonthlyReportMonthStringToLocalDate(response.content))
-        )
+    submittedMonth = fullMonthAndYearFormatter.format(parseMonthlyReportMonthStringToLocalDate(response.content))
   }
 
   override fun goToMonthlyReportsScreen() {

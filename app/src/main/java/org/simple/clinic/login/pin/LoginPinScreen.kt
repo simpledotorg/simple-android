@@ -6,23 +6,30 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
 import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenLoginPinBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.login.pin.compose.LoginPinScreenView
 import org.simple.clinic.main.TheActivity
 import org.simple.clinic.navigation.v2.HandlesBack
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.security.pin.PinAuthenticated
+import org.simple.clinic.security.di.Method
+import org.simple.clinic.security.pin.PinEntryEffectHandler
+import org.simple.clinic.security.pin.compose.PinEntryCard
 import org.simple.clinic.security.pin.verification.LoginPinServerVerificationMethod.UserData
+import org.simple.clinic.security.pin.verification.PinVerificationMethod
 import org.simple.clinic.user.OngoingLoginEntry
-import org.simple.clinic.util.applyStatusBarPadding
+import org.simple.clinic.util.UtcClock
 import org.simple.clinic.util.disableAnimations
 import org.simple.clinic.util.finishWithoutAnimations
 import org.simple.clinic.widgets.UiEvent
@@ -45,19 +52,22 @@ class LoginPinScreen : BaseScreen<
   @Inject
   lateinit var activity: AppCompatActivity
 
-  private val pinEntryCardView
-    get() = binding.pinEntryCardView
+  @Inject
+  lateinit var pinEntryEffectHandlerFactory: PinEntryEffectHandler.Factory
 
-  private val backButton
-    get() = binding.backButton
+  @Inject
+  lateinit var verificationMethods: Map<Method, @JvmSuppressWildcards PinVerificationMethod>
 
-  private val phoneNumberContainer
-    get() = binding.phoneNumberContainer
+  @Inject
+  lateinit var utcClock: UtcClock
 
-  private val phoneNumberTextView
-    get() = binding.phoneNumberTextView
+  private val composeView
+    get() = binding.composeView
 
-  private val hardwareBackClicks = PublishSubject.create<PinBackClicked>()
+  private val backClicks = PublishSubject.create<PinBackClicked>()
+  private val pinAuthenticatedData = PublishSubject.create<UserData>()
+
+  private var phoneNumberState by mutableStateOf("")
 
   override fun defaultModel() = LoginPinModel.create()
 
@@ -71,7 +81,7 @@ class LoginPinScreen : BaseScreen<
   override fun events() = Observable
       .mergeArray(
           pinAuthentications(),
-          backClicks()
+          backClicks
       )
       .compose(ReportAnalyticsEvents())
       .cast<LoginPinEvent>()
@@ -91,15 +101,33 @@ class LoginPinScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    phoneNumberContainer.applyStatusBarPadding()
-    pinEntryCardView.setForgotButtonVisible(false)
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          LoginPinScreenView(
+              phoneNumber = phoneNumberState,
+              onBackClick = { backClicks.onNext(PinBackClicked) },
+              pinEntryCard = { modifier ->
+                PinEntryCard(
+                    modifier = modifier,
+                    effectHandlerFactory = pinEntryEffectHandlerFactory,
+                    pinVerificationMethod = verificationMethods.getValue(Method.LoginPinOnServer),
+                    clock = utcClock,
+                    showForgotPinButton = false,
+                    onForgotPinClick = {},
+                    onPinAuthenticated = { pinAuthenticatedData.onNext(it as UserData) }
+                )
+              }
+          )
+        }
+      }
+    }
   }
 
   private fun pinAuthentications(): Observable<UiEvent> {
-    return pinEntryCardView
-        .downstreamUiEvents
-        .ofType<PinAuthenticated>()
-        .map { mapUserDataToLoginEntry(it.data as UserData) }
+    return pinAuthenticatedData
+        .map(::mapUserDataToLoginEntry)
         .map(::LoginPinAuthenticated)
   }
 
@@ -120,18 +148,12 @@ class LoginPinScreen : BaseScreen<
   }
 
   override fun onBackPressed(): Boolean {
-    hardwareBackClicks.onNext(PinBackClicked)
+    backClicks.onNext(PinBackClicked)
     return true
   }
 
-  private fun backClicks(): Observable<PinBackClicked> {
-    val backClicksFromView = backButton.clicks().map { PinBackClicked }
-
-    return backClicksFromView.mergeWith(hardwareBackClicks)
-  }
-
   override fun showPhoneNumber(phoneNumber: String) {
-    phoneNumberTextView.text = phoneNumber
+    phoneNumberState = phoneNumber
   }
 
   override fun openHomeScreen() {

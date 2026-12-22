@@ -5,43 +5,36 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View
-import android.view.inputmethod.EditorInfo
-import com.jakewharton.rxbinding3.widget.editorActions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import io.github.inflationx.viewpump.ViewPumpContextWrapper
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.ClinicApp
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.SheetDrugDurationBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.di.InjectorProviderContextWrapper
 import org.simple.clinic.feature.Features
 import org.simple.clinic.mobius.MobiusDelegate
+import org.simple.clinic.teleconsultlog.drugduration.compose.DrugDurationSheetView
 import org.simple.clinic.teleconsultlog.drugduration.di.DrugDurationComponent
 import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.util.withLocale
 import org.simple.clinic.util.wrap
 import org.simple.clinic.widgets.BottomSheetActivity
-import org.simple.clinic.widgets.setTextAndCursor
-import org.simple.clinic.widgets.textChanges
 import java.time.Duration
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
 class DrugDurationSheet : BottomSheetActivity(), DrugDurationUi, DrugDurationUiActions {
-
-  private lateinit var binding: SheetDrugDurationBinding
-
-  private val drugDurationTitleTextView
-    get() = binding.drugDurationTitleTextView
-
-  private val drugDurationEditText
-    get() = binding.drugDurationEditText
-
-  private val drugDurationErrorTextView
-    get() = binding.drugDurationErrorTextView
 
   @Inject
   lateinit var locale: Locale
@@ -59,6 +52,7 @@ class DrugDurationSheet : BottomSheetActivity(), DrugDurationUi, DrugDurationUiA
     private const val EXTRA_DRUG_DURATION = "drugDuration"
     private const val EXTRA_SAVED_DRUG_UUID = "savedDrugUuid"
     private const val EXTRA_SAVED_DURATION = "savedDrugDuration"
+    private const val KEY_DURATION_TEXT = "durationText"
 
     fun intent(
         context: Context,
@@ -86,10 +80,18 @@ class DrugDurationSheet : BottomSheetActivity(), DrugDurationUi, DrugDurationUiA
     intent.getParcelableExtra<DrugDuration>(EXTRA_DRUG_DURATION)!!
   }
 
+  private val imeDoneClicks = PublishSubject.create<DrugDurationEvent>()
+
+  private val durationTextChanges = PublishSubject.create<DrugDurationEvent>()
+
+  private var durationText by mutableStateOf(TextFieldValue(""))
+
+  private var durationError by mutableStateOf<String?>(null)
+
   private val events by unsafeLazy {
     Observable
         .merge(
-            imeClicks(),
+            imeDoneClicks,
             durationChanges()
         )
         .compose(ReportAnalyticsEvents())
@@ -121,16 +123,35 @@ class DrugDurationSheet : BottomSheetActivity(), DrugDurationUi, DrugDurationUiA
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    binding = SheetDrugDurationBinding.inflate(layoutInflater)
-    setContentView(binding.root)
+    if (savedInstanceState != null) {
+      val savedText = savedInstanceState.getString(KEY_DURATION_TEXT).orEmpty()
+      durationText = TextFieldValue(text = savedText, selection = TextRange(savedText.length))
+    }
+
+    val title = getString(R.string.drug_duration_title, drugDuration.name, drugDuration.dosage)
+
+    val composeView = ComposeView(this).apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          DrugDurationSheetView(
+              title = title,
+              duration = durationText,
+              error = durationError,
+              onDurationChange = ::onDurationTextChanged,
+              onDoneClick = { imeDoneClicks.onNext(DrugDurationSaveClicked) }
+          )
+        }
+      }
+    }
+    setContentView(composeView)
 
     delegate.onRestoreInstanceState(savedInstanceState)
-
-    drugDurationTitleTextView.text = getString(R.string.drug_duration_title, drugDuration.name, drugDuration.dosage)
   }
 
   override fun onSaveInstanceState(outState: Bundle) {
     super.onSaveInstanceState(outState)
+    outState.putString(KEY_DURATION_TEXT, durationText.text)
     delegate.onSaveInstanceState(outState)
   }
 
@@ -157,30 +178,30 @@ class DrugDurationSheet : BottomSheetActivity(), DrugDurationUi, DrugDurationUiA
     component.inject(this)
   }
 
-  private fun imeClicks(): Observable<DrugDurationEvent> {
-    return drugDurationEditText
-        .editorActions { it == EditorInfo.IME_ACTION_DONE }
-        .map { DrugDurationSaveClicked }
+  private fun durationChanges(): Observable<DrugDurationEvent> {
+    return Observable.defer {
+      durationTextChanges.startWith(DurationChanged(durationText.text))
+    }
   }
 
-  private fun durationChanges(): Observable<DrugDurationEvent> {
-    return drugDurationEditText
-        .textChanges { DurationChanged(it) }
+  private fun onDurationTextChanged(value: TextFieldValue) {
+    val textChanged = value.text != durationText.text
+    durationText = value
+    if (textChanged) {
+      durationTextChanges.onNext(DurationChanged(value.text))
+    }
   }
 
   override fun showBlankDurationError() {
-    drugDurationErrorTextView.text = getString(R.string.drug_duration_empty_error)
-    drugDurationErrorTextView.visibility = View.VISIBLE
+    durationError = getString(R.string.drug_duration_empty_error)
   }
 
   override fun showMaxDrugDurationError(maxAllowedDurationInDays: Int) {
-    drugDurationErrorTextView.text = getString(R.string.drug_duration_max_error, maxAllowedDurationInDays.toString())
-    drugDurationErrorTextView.visibility = View.VISIBLE
+    durationError = getString(R.string.drug_duration_max_error, maxAllowedDurationInDays.toString())
   }
 
   override fun hideDurationError() {
-    drugDurationErrorTextView.text = null
-    drugDurationErrorTextView.visibility = View.GONE
+    durationError = null
   }
 
   override fun saveDrugDuration(duration: Int) {
@@ -193,6 +214,7 @@ class DrugDurationSheet : BottomSheetActivity(), DrugDurationUi, DrugDurationUiA
   }
 
   override fun prefillDrugDuration(duration: String) {
-    drugDurationEditText.setTextAndCursor(duration)
+    durationText = TextFieldValue(text = duration, selection = TextRange(duration.length))
+    durationTextChanges.onNext(DurationChanged(duration))
   }
 }

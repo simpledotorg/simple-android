@@ -1,5 +1,6 @@
 package org.simple.clinic.patientattribute.entry
 
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -8,25 +9,19 @@ import io.reactivex.ObservableTransformer
 import org.simple.clinic.util.scheduler.SchedulersProvider
 
 class BMIEntryEffectHandler @AssistedInject constructor(
-    @Assisted private val ui: BMIEntryUi,
+    @Assisted private val viewEffectsConsumer: Consumer<BMIEntryViewEffect>,
     private val schedulersProvider: SchedulersProvider,
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(ui: BMIEntryUi): BMIEntryEffectHandler
+    fun create(viewEffectsConsumer: Consumer<BMIEntryViewEffect>): BMIEntryEffectHandler
   }
 
   fun build(): ObservableTransformer<BMIEntryEffect, BMIEntryEvent> {
     return RxMobius
         .subtypeEffectHandler<BMIEntryEffect, BMIEntryEvent>()
-        .addConsumer(
-            CloseSheet::class.java,
-            { effect -> ui.closeSheet(effect.bmiReading) },
-            schedulersProvider.ui()
-        )
-        .addAction(ChangeFocusToHeight::class.java, ui::changeFocusToHeight, schedulersProvider.ui())
-        .addAction(ChangeFocusToWeight::class.java, ui::changeFocusToWeight, schedulersProvider.ui())
+        .addConsumer(BMIEntryViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
         .build()
   }
 }

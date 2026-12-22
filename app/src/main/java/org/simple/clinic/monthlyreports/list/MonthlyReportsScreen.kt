@@ -5,21 +5,26 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
-import org.simple.clinic.databinding.MonthlyReportListItemViewBinding
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenMonthlyReportsBinding
 import org.simple.clinic.di.DateFormatter
 import org.simple.clinic.di.DateFormatter.Type.MonthAndYear
 import org.simple.clinic.di.injector
 import org.simple.clinic.monthlyreports.form.QuestionnaireEntryScreen
+import org.simple.clinic.monthlyreports.list.compose.MonthlyReportsScreenView
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
@@ -28,9 +33,7 @@ import org.simple.clinic.questionnaire.MonthlyScreeningReports
 import org.simple.clinic.questionnaire.MonthlySuppliesReports
 import org.simple.clinic.questionnaire.QuestionnaireType
 import org.simple.clinic.questionnaireresponse.QuestionnaireResponse
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.util.scheduler.SchedulersProvider
-import org.simple.clinic.widgets.ItemAdapter
 import org.simple.clinic.widgets.UiEvent
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
@@ -56,29 +59,16 @@ class MonthlyReportsScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: MonthlyReportsEffectHandler.Factory
 
-  private val monthlyReportsHeader
-    get() = binding.monthlyReportsHeader
+  private val composeView
+    get() = binding.composeView
 
-  private val backButton
-    get() = binding.backButton
+  private val backClicks = PublishSubject.create<Unit>()
 
-  private val toolbarTitleTextView
-    get() = binding.toolbarTitleTextView
+  private val reportClicks = PublishSubject.create<QuestionnaireResponse>()
 
-  private val facilityTextView
-    get() = binding.facilityTextView
+  private var facilityName by mutableStateOf("")
 
-  private val monthlyReportsRecyclerView
-    get() = binding.monthlyReportsRecyclerView
-
-  private val monthlyReportItemAdapter = ItemAdapter(
-      diffCallback = MonthlyReportItem.DiffCallback(),
-      bindings = mapOf(
-          R.layout.monthly_report_list_item_view to { layoutInflater, parent ->
-            MonthlyReportListItemViewBinding.inflate(layoutInflater, parent, false)
-          }
-      )
-  )
+  private var reports by mutableStateOf(emptyList<MonthlyReportItem>())
 
   override fun defaultModel() = MonthlyReportsModel.default()
 
@@ -115,44 +105,43 @@ class MonthlyReportsScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    monthlyReportsHeader.applyStatusBarPadding()
-    monthlyReportsRecyclerView.apply {
-      layoutManager = LinearLayoutManager(context)
-      adapter = monthlyReportItemAdapter
+    val titleRes = toolbarTitle(screenKey.questionnaireType)
+
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          MonthlyReportsScreenView(
+              title = titleRes?.let { stringResource(it) }.orEmpty(),
+              facilityName = facilityName,
+              reports = reports,
+              onBackClick = { backClicks.onNext(Unit) },
+              onReportClick = reportClicks::onNext
+          )
+        }
+      }
     }
-    setToolbarTitle(screenKey.questionnaireType)
   }
 
-  private fun setToolbarTitle(questionnaireType: QuestionnaireType) {
-    toolbarTitleTextView.text = when (questionnaireType) {
-      is MonthlyScreeningReports -> requireContext().resources.getString(
-          R.string.monthly_screening_reports,
-      )
-
-      is MonthlySuppliesReports -> requireContext().resources.getString(
-          R.string.monthly_supplies_reports,
-      )
-
-      is DrugStockReports -> requireContext().resources.getString(
-          R.string.monthly_drug_stock_reports,
-      )
-
-      else -> ""
+  @StringRes
+  private fun toolbarTitle(questionnaireType: QuestionnaireType): Int? {
+    return when (questionnaireType) {
+      is MonthlyScreeningReports -> R.string.monthly_screening_reports
+      is MonthlySuppliesReports -> R.string.monthly_supplies_reports
+      is DrugStockReports -> R.string.monthly_drug_stock_reports
+      else -> null
     }
   }
 
   private fun backClicks(): Observable<UiEvent> {
-    return backButton.clicks()
+    return backClicks
         .map {
           BackButtonClicked
         }
   }
 
   private fun reportSelection(): Observable<MonthlyReportsEvent> {
-    return monthlyReportItemAdapter
-        .itemEvents
-        .ofType<MonthlyReportItem.Event.ListItemClicked>()
-        .map { it.questionnaireResponse }
+    return reportClicks
         .map {
           MonthlyReportItemClicked(screenKey.questionnaireType, it)
         }
@@ -168,12 +157,11 @@ class MonthlyReportsScreen : BaseScreen<
   }
 
   override fun setFacility(facilityName: String) {
-    facilityTextView.text = facilityName
+    this.facilityName = facilityName
   }
 
   override fun displayMonthlyReports(monthlyReports: List<QuestionnaireResponse>) {
-    val reportList = MonthlyReportItem.from(monthlyReports, monthAndYearDateFormatter)
-    monthlyReportItemAdapter.submitList(reportList)
+    reports = MonthlyReportItem.from(monthlyReports, monthAndYearDateFormatter)
   }
 
   override fun openMonthlyReportForm(questionnaireType: QuestionnaireType, questionnaireResponse: QuestionnaireResponse) {
@@ -187,11 +175,6 @@ class MonthlyReportsScreen : BaseScreen<
 
   override fun goBack() {
     router.pop()
-  }
-
-  override fun onDestroyView() {
-    monthlyReportsRecyclerView.adapter = null
-    super.onDestroyView()
   }
 
   interface Injector {

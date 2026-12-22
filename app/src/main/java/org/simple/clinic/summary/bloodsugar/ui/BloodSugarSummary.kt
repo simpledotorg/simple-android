@@ -19,7 +19,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.bloodsugar.BloodSugarMeasurementType
 import org.simple.clinic.bloodsugar.BloodSugarReading
@@ -52,6 +51,7 @@ fun BloodSugarSummary(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       TextButton(
+          textStyle = SimpleTheme.typography.buttonBig,
           leadingIcon = {
             Icon(
                 painter = painterResource(id = R.drawable.ic_add_circle_blue1_24dp),
@@ -67,6 +67,7 @@ fun BloodSugarSummary(
 
       if (canShowSeeAllButton) {
         TextButton(
+            textStyle = SimpleTheme.typography.buttonBig,
             trailingIcon = {
               Icon(
                   painter = painterResource(id = R.drawable.ic_chevron_right_blue1_24dp),

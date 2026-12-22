@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">Volver a la pantalla de número telefónico</string>
 
   <!-- App lock -->
-  <string name="applock_logout">¿No es usted?</string>
   <string name="applock_reset_pin_alert_title">¿Reestablecer NIP de seguridad?</string>
   <string name="applock_reset_pin_alert_message">¿Está seguro de querer reestablecer su NIP de seguridad?</string>
   <string name="applock_reset_pin_alert_confirm">Reestablecer</string>
@@ -618,10 +617,6 @@
   <string name="screen_teleconsult_success_no">No</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">Teleconsulta grabada</string>
   <string name="screen_teleconsult_success_patient_information">%1$s, %2$s, %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">Guardar</string>
 
   <!-- Teleconsult Record Screen -->

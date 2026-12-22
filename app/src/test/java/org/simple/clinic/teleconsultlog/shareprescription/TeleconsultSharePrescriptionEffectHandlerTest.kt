@@ -37,7 +37,7 @@ class TeleconsultSharePrescriptionEffectHandlerTest {
       patientRepository = patientRepository,
       prescriptionRepository = prescriptionRepository,
       signatureRepository = signatureRepository,
-      uiActions = uiActions,
+      viewEffectsConsumer = TeleconsultSharePrescriptionViewEffectHandler(uiActions)::handle,
       medicalRegistrationId = medicalRegistrationIdPreference,
       teleconsultSharePrescriptionRepository = teleconsultSharePrescriptionRepository
   )

@@ -7,10 +7,25 @@
 - Add `CLAUDE.md`, a Compose migration guide and plan, and a `migrate-screen-to-compose` skill for AI agents
 - Pass the PR body to the Jira reference check through an environment variable, so text in it is never run as shell
 - Remove the lint config entry for the deleted `GoogleAppIndexingWarning` issue, which intermittently failed CI lint with `UnknownIssueId`
+- Migrate XML screens, bottom sheets, dialogs and custom views to Jetpack Compose, one commit per screen
+- Add AndroidX Paging Compose
+- Remove the PinEntryEditText and itemanimators libraries
+- Expose the ids the Maestro login flow uses on the Compose select country, select state and patients screens
+- Add a baseline profile and its generator for app start-up, recent patients, the patient summary, the Overdue list and search
+- Add shared Compose components to `common-ui` for the PIN field, button frames, radio rows, confirmation sheets, measurement fields and other repeated UI, and use them on the migrated screens
+- Add Espresso v3.7.0 for the Compose UI tests, and AndroidX ProfileInstaller v1.4.1, Benchmark Macro v1.5.0 and UiAutomator v2.3.0 for the baseline profile
+- Delete the adapters, custom views and View helpers that the Compose migration left unused
 
 ### Fixes
 
 - Fix the search screen sometimes not searching for an ID entered on the scan screen
+- Fix buttons and sheet results on the patient summary, schedule appointment, reassign patient and BMI screens being ignored after a language change or rotation
+- Fix a crash when saving a BMI reading after changing the language with the BMI sheet open
+- Fix crashes and ignored actions after a language change or rotation on the change language, drug search, facility selection, facility change, date picker, phone number, remove blood sugar and teleconsult screens
+- Fix the shared or downloaded teleconsult prescription missing the doctor's signature and registration ID after a configuration change
+- Fix the lab-based cardiovascular risk not updating after adding a cholesterol reading on the patient summary
+- Fix the text date picker replacing a typed date with the prefilled one after the app is restored
+- Fix the teleconsult success screen's Yes and No buttons sitting under the navigation bar with three-button navigation
 
 ## 2026.12.01
 

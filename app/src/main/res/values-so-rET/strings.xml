@@ -202,7 +202,6 @@
   <string name="loginpin_go_back">Ku noqo shaashadda lambarka taleefanka</string>
 
   <!-- App lock -->
-  <string name="applock_logout">Adiga ma aha?</string>
   <string name="applock_reset_pin_alert_title">Dib u hagaaji lambarka sirta ah ee amniga?</string>
   <string name="applock_reset_pin_alert_message">Ma hubtaa inaad rabto inaad dib u samayso lambarkaaga sirta ah ee amniga?</string>
   <string name="applock_reset_pin_alert_confirm">Dib u samee</string>
@@ -612,10 +611,6 @@
   <string name="screen_teleconsult_success_no">Maya</string>
   <string name="screen_teleconsult_success_teleconsult_recorded">La hadalka dhakhtarka onleenka ah waa la diwaangeliyay</string>
   <string name="screen_teleconsult_success_patient_information">%1$s, %2$s, %3$s</string>
-  <string name="sheet_medicine_frequency_od">OD</string>
-  <string name="sheet_medicine_frequency_bd">BD</string>
-  <string name="sheet_medicine_frequency_tds">TDS</string>
-  <string name="sheet_medicine_frequency_qds">QDS</string>
   <string name="sheet_medicine_frequency_save">Keydi</string>
 
   <!-- Teleconsult Record Screen -->

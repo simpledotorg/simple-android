@@ -7,16 +7,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.net.toUri
-import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenIntroVideoBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.introvideoscreen.compose.IntroVideoScreenView
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
@@ -26,7 +27,6 @@ import org.simple.clinic.simplevideo.SimpleVideo
 import org.simple.clinic.simplevideo.SimpleVideoConfig
 import org.simple.clinic.simplevideo.SimpleVideoConfig.Type.TrainingVideo
 import org.simple.clinic.user.OngoingRegistrationEntry
-import org.simple.clinic.util.applyStatusBarMargin
 import javax.inject.Inject
 
 class IntroVideoScreen : BaseScreen<
@@ -37,17 +37,10 @@ class IntroVideoScreen : BaseScreen<
     IntroVideoEffect,
     IntroVideoViewEffect>(), UiActions {
 
-  private val introVideoSubtitle
-    get() = binding.introVideoSubtitle
+  private val composeView
+    get() = binding.composeView
 
-  private val introVideoImageView
-    get() = binding.introVideoImageView
-
-  private val watchVideoButton
-    get() = binding.watchVideoButton
-
-  private val skipButton
-    get() = binding.skipButton
+  private val composeUiEvents = PublishSubject.create<IntroVideoEvent>()
 
   @Inject
   lateinit var router: Router
@@ -66,9 +59,20 @@ class IntroVideoScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    skipButton.applyStatusBarMargin()
+    val videoDuration = simpleVideo.duration
 
-    introVideoSubtitle.text = resources.getString(R.string.simple_video_duration, simpleVideo.duration)
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          IntroVideoScreenView(
+              videoDuration = videoDuration,
+              onVideoClick = { composeUiEvents.onNext(VideoClicked) },
+              onSkipClick = { composeUiEvents.onNext(SkipClicked) }
+          )
+        }
+      }
+    }
   }
 
   override fun openVideo() {
@@ -77,21 +81,6 @@ class IntroVideoScreen : BaseScreen<
 
   override fun openHome() {
     router.push(RegistrationLoadingScreen.Key(screenKey.registrationEntry))
-  }
-
-  private fun videoClicks(): Observable<IntroVideoEvent> {
-    val clicksFromVideoImage = introVideoImageView.clicks().map { VideoClicked }
-    val clicksFromWatchVideoButton = watchVideoButton.clicks().map { VideoClicked }
-
-    return clicksFromVideoImage
-        .mergeWith(clicksFromWatchVideoButton)
-        .cast()
-  }
-
-  private fun skipClicks(): Observable<IntroVideoEvent> {
-    return skipButton
-        .clicks()
-        .map { SkipClicked }
   }
 
   private fun openYoutubeLinkForSimpleVideo() {
@@ -122,11 +111,7 @@ class IntroVideoScreen : BaseScreen<
 
   override fun viewEffectHandler() = IntroVideoViewEffectHandler(this)
 
-  override fun events() = Observable
-      .mergeArray(
-          videoClicks(),
-          skipClicks()
-      )
+  override fun events() = composeUiEvents
       .compose(ReportAnalyticsEvents())
       .cast<IntroVideoEvent>()
 

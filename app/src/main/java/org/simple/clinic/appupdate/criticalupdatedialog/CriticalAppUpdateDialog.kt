@@ -6,27 +6,30 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.net.toUri
-import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ContactType
 import org.simple.clinic.PLAY_STORE_URL_FOR_SIMPLE
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.appupdate.AppUpdateNudgePriority
+import org.simple.clinic.appupdate.criticalupdatedialog.compose.CriticalAppUpdateDialogView
+import org.simple.clinic.appupdate.criticalupdatedialog.compose.CriticalUpdateReason
+import org.simple.clinic.appupdate.criticalupdatedialog.compose.SupportContact
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.DialogCriticalAppUpdateBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseDialog
 import org.simple.clinic.platform.crash.CrashReporter
 import org.simple.clinic.util.UserClock
-import org.simple.clinic.util.resolveColor
 import org.simple.clinic.widgets.UiEvent
 import java.time.LocalDate
 import javax.inject.Inject
@@ -46,6 +49,12 @@ class CriticalAppUpdateDialog : BaseDialog<
   @Inject
   lateinit var userClock: UserClock
 
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
+
+  private var showHelp by mutableStateOf(false)
+  private var supportContact by mutableStateOf<SupportContact?>(null)
+  private var criticalUpdateReason by mutableStateOf<CriticalUpdateReason?>(null)
+
   override fun defaultModel() = CriticalAppUpdateModel.create(screenKey.appUpdateNudgePriority)
 
   override fun uiRenderer() = CriticalAppUpdateUiRenderer(this, LocalDate.now(userClock))
@@ -62,10 +71,8 @@ class CriticalAppUpdateDialog : BaseDialog<
   override fun bindView(layoutInflater: LayoutInflater, container: ViewGroup?) = DialogCriticalAppUpdateBinding
       .inflate(layoutInflater, container, false)
 
-  override fun events() = Observable.mergeArray(
-      updateButtonClicks(),
-      contactSupportButtonClicks()
-  ).compose(ReportAnalyticsEvents())
+  override fun events() = composeUiEvents
+      .compose(ReportAnalyticsEvents())
       .cast<CriticalAppUpdateEvent>()
 
   override fun onAttach(context: Context) {
@@ -79,71 +86,42 @@ class CriticalAppUpdateDialog : BaseDialog<
     return super.onCreateView(inflater, container, savedInstanceState)
   }
 
-  private val helpSectionGroup
-    get() = binding.helpSectionGroup
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
 
-  private val criticalUpdateReason
-    get() = binding.criticalUpdateReason
-
-  private val supportTeamContactButton
-    get() = binding.supportTeamContactButton
-
-  private val updateNowButton
-    get() = binding.updateNowButton
-
-  private fun updateButtonClicks(): Observable<UiEvent> {
-    return updateNowButton
-        .clicks()
-        .map { UpdateAppClicked }
-  }
-
-  private fun contactSupportButtonClicks(): Observable<UiEvent> {
-    return supportTeamContactButton
-        .clicks()
-        .map { ContactHelpClicked }
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          CriticalAppUpdateDialogView(
+              reason = criticalUpdateReason,
+              supportContact = if (showHelp) supportContact else null,
+              onUpdateNowClick = { composeUiEvents.onNext(UpdateAppClicked) },
+              onContactSupportClick = { composeUiEvents.onNext(ContactHelpClicked) }
+          )
+        }
+      }
+    }
   }
 
   override fun showHelp() {
-    helpSectionGroup.visibility = VISIBLE
+    showHelp = true
   }
 
   override fun hideHelp() {
-    helpSectionGroup.visibility = GONE
+    showHelp = false
   }
 
   override fun renderCriticalAppUpdateReason(appStalenessInMonths: Int) {
-    criticalUpdateReason.text = resources.getString(R.string.critical_update_required_reason, appStalenessInMonths)
+    criticalUpdateReason = CriticalUpdateReason.AppStaleness(months = appStalenessInMonths)
   }
 
   override fun renderCriticalSecurityAppUpdateReason() {
-    criticalUpdateReason.text = resources.getString(R.string.critical_security_update_required_reason)
+    criticalUpdateReason = CriticalUpdateReason.Security
   }
 
   override fun showSupportContactPhoneNumber(number: String, contactType: ContactType) {
-    when (contactType) {
-      ContactType.Telegram -> setupTelegramButton()
-      ContactType.WhatsApp -> setupWhatsappButton()
-      is ContactType.Unknown -> setupDefaultButton()
-    }
-
-    supportTeamContactButton.text = number
-  }
-
-  private fun setupWhatsappButton() {
-    supportTeamContactButton.setBackgroundColor(requireContext().resolveColor(R.color.simple_green_100))
-    supportTeamContactButton.setTextColor(requireContext().resolveColor(R.color.simple_green_500))
-    supportTeamContactButton.setIconResource(R.drawable.ic_whatsapp_logo)
-  }
-
-  private fun setupTelegramButton() {
-    supportTeamContactButton.setBackgroundColor(requireContext().resolveColor(R.color.simple_light_blue_100))
-    supportTeamContactButton.setTextColor(requireContext().resolveColor(R.color.simple_light_blue_500))
-    supportTeamContactButton.setIconResource(R.drawable.ic_telegram_logo)
-  }
-
-  private fun setupDefaultButton() {
-    supportTeamContactButton.setBackgroundColor(requireContext().resolveColor(R.color.simple_light_blue_100))
-    supportTeamContactButton.setTextColor(requireContext().resolveColor(R.color.simple_light_blue_500))
+    supportContact = SupportContact(displayText = number, contactType = contactType)
   }
 
   override fun openContactUrl(url: String) {

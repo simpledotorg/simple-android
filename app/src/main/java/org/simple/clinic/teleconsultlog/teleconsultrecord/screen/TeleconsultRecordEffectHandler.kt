@@ -1,5 +1,6 @@
 package org.simple.clinic.teleconsultlog.teleconsultrecord.screen
 
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.Lazy
 import dagger.assisted.Assisted
@@ -25,22 +26,20 @@ class TeleconsultRecordEffectHandler @AssistedInject constructor(
     private val schedulersProvider: SchedulersProvider,
     private val utcClock: UtcClock,
     private val uuidGenerator: UuidGenerator,
-    @Assisted private val uiActions: UiActions
+    @Assisted private val viewEffectsConsumer: Consumer<TeleconsultRecordViewEffect>
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: UiActions): TeleconsultRecordEffectHandler
+    fun create(viewEffectsConsumer: Consumer<TeleconsultRecordViewEffect>): TeleconsultRecordEffectHandler
   }
 
   fun build(): ObservableTransformer<TeleconsultRecordEffect, TeleconsultRecordEvent> {
     return RxMobius.subtypeEffectHandler<TeleconsultRecordEffect, TeleconsultRecordEvent>()
-        .addAction(GoBack::class.java, uiActions::goBackToPreviousScreen, schedulersProvider.ui())
-        .addAction(NavigateToTeleconsultSuccess::class.java, { uiActions.navigateToTeleconsultSuccessScreen() }, schedulersProvider.ui())
+        .addConsumer(TeleconsultRecordViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
         .addTransformer(LoadTeleconsultRecord::class.java, loadTeleconsultRecordDetails())
         .addTransformer(CreateTeleconsultRecord::class.java, createTeleconsultRecord())
         .addTransformer(LoadPatientDetails::class.java, loadPatientDetails())
-        .addAction(ShowTeleconsultNotRecordedWarning::class.java, uiActions::showTeleconsultNotRecordedWarning, schedulersProvider.ui())
         .addTransformer(ValidateTeleconsultRecord::class.java, validateTeleconsultRecord())
         .addTransformer(ClonePatientPrescriptions::class.java, clonePatientPrescriptions())
         .build()

@@ -7,10 +7,11 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -19,6 +20,7 @@ import io.reactivex.subjects.Subject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetScheduleAppointmentBinding
 import org.simple.clinic.datepicker.DatePickerKeyFactory
 import org.simple.clinic.datepicker.SelectedDate
@@ -33,13 +35,13 @@ import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.newentry.ButtonState
 import org.simple.clinic.overdue.AppointmentConfig
 import org.simple.clinic.overdue.TimeToAppointment
+import org.simple.clinic.scheduleappointment.compose.ScheduleAppointmentSheetView
 import org.simple.clinic.scheduleappointment.facilityselection.FacilitySelectionScreen
 import org.simple.clinic.summary.AppointmentSheetOpenedFrom
 import org.simple.clinic.summary.teleconsultation.status.TeleconsultStatusSheet
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.setFragmentResultListener
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.Enabled
-import org.simple.clinic.widgets.ProgressMaterialButton.ButtonState.InProgress
+import org.simple.clinic.widgets.UiEvent
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -89,35 +91,17 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
   @Inject
   lateinit var datePickerKeyFactory: DatePickerKeyFactory
 
-  private val changeFacilityButton
-    get() = binding.changeFacilityButton
+  private val composeUiEvents = PublishSubject.create<UiEvent>()
 
-  private val incrementDateButton
-    get() = binding.incrementDateButton
-
-  private val decrementDateButton
-    get() = binding.decrementDateButton
-
-  private val notNowButton
-    get() = binding.notNowButton
-
-  private val doneButton
-    get() = binding.doneButton
-
-  private val nextButton
-    get() = binding.nextButton
-
-  private val changeAppointmentDate
-    get() = binding.changeAppointmentDate
-
-  private val currentAppointmentDate
-    get() = binding.currentAppointmentDate
-
-  private val currentDateTextView
-    get() = binding.currentDateTextView
-
-  private val selectedFacilityName
-    get() = binding.selectedFacilityName
+  private var timeToAppointment by mutableStateOf("")
+  private var appointmentDate by mutableStateOf("")
+  private var facilityName by mutableStateOf("")
+  private var isIncrementEnabled by mutableStateOf(true)
+  private var isDecrementEnabled by mutableStateOf(true)
+  private var showDoneButton by mutableStateOf(true)
+  private var isDoneInProgress by mutableStateOf(true)
+  private var showNextButton by mutableStateOf(false)
+  private var isNextInProgress by mutableStateOf(false)
 
   private val calendarDateSelectedEvents: Subject<AppointmentCalendarDateSelected> = PublishSubject.create()
   private val facilityChanges: DeferredEventSource<ScheduleAppointmentEvent> = DeferredEventSource()
@@ -140,12 +124,7 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
 
   override fun events() = Observable
       .mergeArray(
-          decrementClicks(),
-          incrementClicks(),
-          notNowClicks(),
-          doneClicks(),
-          appointmentDateClicks(),
-          nextClicks(),
+          composeUiEvents,
           calendarDateSelectedEvents
       )
       .compose(ReportAnalyticsEvents())
@@ -180,8 +159,30 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    changeFacilityButton.setOnClickListener {
-      openFacilitySelection()
+    binding.composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ScheduleAppointmentSheetView(
+              timeToAppointment = timeToAppointment,
+              appointmentDate = appointmentDate,
+              facilityName = facilityName,
+              isIncrementEnabled = isIncrementEnabled,
+              isDecrementEnabled = isDecrementEnabled,
+              showDoneButton = showDoneButton,
+              isDoneInProgress = isDoneInProgress,
+              showNextButton = showNextButton,
+              isNextInProgress = isNextInProgress,
+              onDecrementClick = { composeUiEvents.onNext(AppointmentDateDecremented) },
+              onIncrementClick = { composeUiEvents.onNext(AppointmentDateIncremented) },
+              onChangeDateClick = { composeUiEvents.onNext(ManuallySelectAppointmentDateClicked) },
+              onChangeFacilityClick = ::openFacilitySelection,
+              onNotNowClick = { composeUiEvents.onNext(SchedulingSkipped) },
+              onDoneClick = { composeUiEvents.onNext(DoneClicked) },
+              onNextClick = { composeUiEvents.onNext(NextClicked) }
+          )
+        }
+      }
     }
   }
 
@@ -217,18 +218,6 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
     facilityChanges.notify(patientFacilityChanged)
   }
 
-  private fun incrementClicks() = incrementDateButton.clicks().map { AppointmentDateIncremented }
-
-  private fun decrementClicks() = decrementDateButton.clicks().map { AppointmentDateDecremented }
-
-  private fun notNowClicks() = notNowButton.clicks().map { SchedulingSkipped }
-
-  private fun doneClicks() = doneButton.clicks().map { DoneClicked }
-
-  private fun nextClicks() = nextButton.clicks().map { NextClicked }
-
-  private fun appointmentDateClicks() = changeAppointmentDate.clicks().map { ManuallySelectAppointmentDateClicked }
-
   private fun openFacilitySelection() {
     router.pushExpectingResult(Request.SelectFacility, FacilitySelectionScreen.Key())
   }
@@ -255,8 +244,8 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
       appointmentDate: LocalDate,
       timeToAppointment: TimeToAppointment
   ) {
-    currentAppointmentDate.text = dateFormatter.format(appointmentDate)
-    currentDateTextView.text = displayTextForTimeToAppointment(timeToAppointment)
+    this.appointmentDate = dateFormatter.format(appointmentDate)
+    this.timeToAppointment = displayTextForTimeToAppointment(timeToAppointment)
   }
 
   private fun displayTextForTimeToAppointment(timeToAppointment: TimeToAppointment): String {
@@ -270,11 +259,11 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
   }
 
   override fun enableIncrementButton(state: Boolean) {
-    incrementDateButton.isEnabled = state
+    isIncrementEnabled = state
   }
 
   override fun enableDecrementButton(state: Boolean) {
-    decrementDateButton.isEnabled = state
+    isDecrementEnabled = state
   }
 
   override fun showManualDateSelector(date: LocalDate) {
@@ -289,39 +278,39 @@ class ScheduleAppointmentSheet : BaseBottomSheet<
   }
 
   override fun showPatientFacility(facilityName: String) {
-    selectedFacilityName.text = facilityName
+    this.facilityName = facilityName
   }
 
   override fun showProgress() {
-    doneButton.setButtonState(InProgress)
+    isDoneInProgress = true
   }
 
   override fun hideProgress() {
-    doneButton.setButtonState(Enabled)
+    isDoneInProgress = false
   }
 
   override fun showDoneButton() {
-    doneButton.visibility = VISIBLE
+    showDoneButton = true
   }
 
   override fun showNextButton() {
-    nextButton.visibility = VISIBLE
+    showNextButton = true
   }
 
   override fun hideDoneButton() {
-    doneButton.visibility = GONE
+    showDoneButton = false
   }
 
   override fun hideNextButton() {
-    nextButton.visibility = GONE
+    showNextButton = false
   }
 
   override fun showNextButtonProgress() {
-    nextButton.setButtonState(InProgress)
+    isNextInProgress = true
   }
 
   override fun hideNextButtonProgress() {
-    nextButton.setButtonState(Enabled)
+    isNextInProgress = false
   }
 
   @Parcelize

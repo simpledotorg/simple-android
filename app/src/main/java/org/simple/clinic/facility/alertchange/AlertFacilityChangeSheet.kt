@@ -8,19 +8,23 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.jakewharton.rxbinding3.view.clicks
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
-import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.SheetAlertFacilityChangeBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.facility.alertchange.AlertFacilityChangeEvent.FacilityChanged
 import org.simple.clinic.facility.alertchange.AlertFacilityChangeEvent.YesButtonClicked
 import org.simple.clinic.facility.alertchange.Continuation.ContinueToActivity
+import org.simple.clinic.facility.alertchange.compose.AlertFacilityChangeSheetView
 import org.simple.clinic.facility.change.FacilityChangeScreen
 import org.simple.clinic.feature.Features
 import org.simple.clinic.navigation.v2.Router
@@ -59,17 +63,12 @@ class AlertFacilityChangeSheet : BaseBottomSheet<
   private val currentFacilityName
     get() = screenKey.currentFacilityName
 
-  private val rootView
-    get() = binding.root
+  private val composeView
+    get() = binding.composeView
 
-  private val facilityName
-    get() = binding.facilityName
+  private var showAlert by mutableStateOf(false)
 
-  private val yesButton
-    get() = binding.yesButton
-
-  private val changeButton
-    get() = binding.changeButton
+  private val yesButtonClicks = PublishSubject.create<Unit>()
 
   private val hotEvents = PublishSubject.create<AlertFacilityChangeEvent>()
 
@@ -117,21 +116,30 @@ class AlertFacilityChangeSheet : BaseBottomSheet<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    facilityName.text = getString(R.string.alertfacilitychange_facility_name, currentFacilityName)
-
-    changeButton.setOnClickListener {
-      openFacilityChangeScreen()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          if (showAlert) {
+            AlertFacilityChangeSheetView(
+                facilityName = currentFacilityName,
+                onChangeClick = ::openFacilityChangeScreen,
+                onYesClick = { yesButtonClicks.onNext(Unit) }
+            )
+          }
+        }
+      }
     }
   }
 
   override fun showFacilityChangeAlert() {
     val backgroundDimAmount = requireContext().resolveFloat(android.R.attr.backgroundDimAmount)
     requireDialog().window!!.setDimAmount(backgroundDimAmount)
-    rootView.visibility = View.VISIBLE
+    showAlert = true
   }
 
   override fun hideFacilityChangeAlert() {
-    rootView.visibility = View.GONE
+    showAlert = false
   }
 
   override fun closeSheetWithContinuation() {
@@ -157,8 +165,7 @@ class AlertFacilityChangeSheet : BaseBottomSheet<
     }
   }
 
-  private fun yesButtonClicks() = yesButton
-      .clicks()
+  private fun yesButtonClicks() = yesButtonClicks
       .map { YesButtonClicked }
 
   private fun openFacilityChangeScreen() {

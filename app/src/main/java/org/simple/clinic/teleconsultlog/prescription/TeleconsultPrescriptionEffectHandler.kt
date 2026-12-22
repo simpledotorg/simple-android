@@ -1,6 +1,7 @@
 package org.simple.clinic.teleconsultlog.prescription
 
 import com.f2prateek.rx.preferences2.Preference
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -23,32 +24,27 @@ class TeleconsultPrescriptionEffectHandler @AssistedInject constructor(
     private val prescriptionRepository: PrescriptionRepository,
     private val schedulersProvider: SchedulersProvider,
     @TypedPreference(MedicalRegistrationId) private val medicalRegistrationIdPreference: Preference<Optional<String>>,
-    @Assisted private val uiActions: TeleconsultPrescriptionUiActions
+    @Assisted private val viewEffectsConsumer: Consumer<TeleconsultPrescriptionViewEffect>
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: TeleconsultPrescriptionUiActions): TeleconsultPrescriptionEffectHandler
+    fun create(viewEffectsConsumer: Consumer<TeleconsultPrescriptionViewEffect>): TeleconsultPrescriptionEffectHandler
   }
 
   fun build(): ObservableTransformer<TeleconsultPrescriptionEffect, TeleconsultPrescriptionEvent> {
     return RxMobius
         .subtypeEffectHandler<TeleconsultPrescriptionEffect, TeleconsultPrescriptionEvent>()
         .addTransformer(LoadPatientDetails::class.java, loadPatientDetails())
-        .addAction(GoBack::class.java, uiActions::goBackToPreviousScreen, schedulersProvider.ui())
-        .addAction(ShowSignatureRequiredError::class.java, uiActions::showSignatureRequiredError, schedulersProvider.ui())
         .addTransformer(LoadDataForNextClick::class.java, loadDataForNextClick())
         .addTransformer(AddTeleconsultIdToPrescribedDrugs::class.java, addTeleconsultIdToPrescribedDrugs())
-        .addConsumer(OpenSharePrescriptionScreen::class.java, {
-          uiActions.openSharePrescriptionScreen(it.patientUuid, it.medicalInstructions)
-        }, schedulersProvider.ui())
         .addConsumer(SaveMedicalRegistrationId::class.java, {
           medicalRegistrationIdPreference.set(Optional.of(it.medicalRegistrationId))
         }, schedulersProvider.io())
         .addConsumer(UpdateTeleconsultRecordMedicalRegistrationId::class.java, {
           teleconsultRecordRepository.updateMedicalRegistrationId(it.teleconsultRecordId, it.medicalRegistrationId)
         }, schedulersProvider.io())
-        .addAction(ShowMedicinesRequiredError::class.java, uiActions::showMedicinesRequiredError, schedulersProvider.ui())
+        .addConsumer(TeleconsultPrescriptionViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
         .build()
   }
 

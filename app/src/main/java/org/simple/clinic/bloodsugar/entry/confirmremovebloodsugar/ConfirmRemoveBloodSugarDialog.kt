@@ -30,7 +30,7 @@ class ConfirmRemoveBloodSugarDialog : BaseDialog<
     ConfirmRemoveBloodSugarModel,
     ConfirmRemoveBloodSugarEvent,
     ConfirmRemoveBloodSugarEffect,
-    Nothing>(), ConfirmRemoveBloodSugarUiActions {
+    ConfirmRemoveBloodSugarViewEffect>(), ConfirmRemoveBloodSugarUiActions {
 
   @Inject
   lateinit var effectHandler: ConfirmRemoveBloodSugarEffectHandler.Factory
@@ -50,9 +50,11 @@ class ConfirmRemoveBloodSugarDialog : BaseDialog<
 
   override fun createUpdate() = ConfirmRemoveBloodSugarUpdate()
 
-  override fun createEffectHandler(viewEffectsConsumer: Consumer<Nothing>) = effectHandler
-      .create(this)
+  override fun createEffectHandler(viewEffectsConsumer: Consumer<ConfirmRemoveBloodSugarViewEffect>) = effectHandler
+      .create(viewEffectsConsumer)
       .build()
+
+  override fun viewEffectHandler() = ConfirmRemoveBloodSugarViewEffectHandler(this)
 
   override fun onAttach(context: Context) {
     super.onAttach(context)

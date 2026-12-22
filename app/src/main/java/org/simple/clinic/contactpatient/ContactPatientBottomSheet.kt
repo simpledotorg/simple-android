@@ -6,11 +6,11 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
-import androidx.transition.TransitionManager
-import com.google.android.material.transition.MaterialSharedAxis
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
@@ -22,6 +22,11 @@ import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.activity.permissions.ActivityPermissionResult
 import org.simple.clinic.activity.permissions.RequestPermissions
 import org.simple.clinic.activity.permissions.RuntimePermissions
+import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.contactpatient.compose.CallPatientViewState
+import org.simple.clinic.contactpatient.compose.CallResultOutcomeType
+import org.simple.clinic.contactpatient.compose.ContactPatientSheetView
+import org.simple.clinic.contactpatient.compose.SetAppointmentReminderViewState
 import org.simple.clinic.databinding.SheetContactPatientBinding
 import org.simple.clinic.datepicker.DatePickerKeyFactory
 import org.simple.clinic.datepicker.DatePickerResult
@@ -29,6 +34,7 @@ import org.simple.clinic.datepicker.SelectedDate
 import org.simple.clinic.di.injector
 import org.simple.clinic.feature.Feature.SecureCalling
 import org.simple.clinic.feature.Features
+import org.simple.clinic.medicalhistory.Answer
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.Succeeded
@@ -36,6 +42,7 @@ import org.simple.clinic.navigation.v2.fragments.BaseBottomSheet
 import org.simple.clinic.overdue.Appointment
 import org.simple.clinic.overdue.AppointmentConfig
 import org.simple.clinic.overdue.TimeToAppointment
+import org.simple.clinic.patient.displayLetterRes
 import org.simple.clinic.phone.Dialer
 import org.simple.clinic.phone.PhoneCaller
 import org.simple.clinic.phone.PhoneNumberMaskerConfig
@@ -43,6 +50,7 @@ import org.simple.clinic.removeoverdueappointment.RemoveOverdueAppointmentScreen
 import org.simple.clinic.util.UserClock
 import org.simple.clinic.util.onBackPressed
 import org.simple.clinic.util.setFragmentResultListener
+import org.simple.clinic.util.toLocalDateAtZone
 import org.simple.clinic.util.unsafeLazy
 import org.simple.clinic.util.valueOrEmpty
 import java.time.LocalDate
@@ -100,17 +108,18 @@ class ContactPatientBottomSheet : BaseBottomSheet<
 
   private val hotEvents: PublishSubject<ContactPatientEvent> = PublishSubject.create()
 
-  private val contentFlipper
-    get() = binding.contentFlipper
+  private val composeUiEvents: PublishSubject<ContactPatientEvent> = PublishSubject.create()
 
-  private val callPatientView
-    get() = binding.callPatientView
+  private val composeView
+    get() = binding.composeView
 
-  private val setAppointmentReminderView
-    get() = binding.setAppointmentReminderView
+  private var uiMode by mutableStateOf<UiMode?>(null)
 
-  private val progressIndicator
-    get() = binding.progressIndicator
+  private var showProgress by mutableStateOf(false)
+
+  private var callPatientViewState by mutableStateOf(CallPatientViewState())
+
+  private var setAppointmentReminderViewState by mutableStateOf(SetAppointmentReminderViewState())
 
   override fun defaultModel() = ContactPatientModel.create(
       patientUuid = patientUuid,
@@ -127,15 +136,7 @@ class ContactPatientBottomSheet : BaseBottomSheet<
 
   override fun events() = Observable
       .mergeArray(
-          normalCallClicks(),
-          secureCallClicks(),
-          agreedToVisitClicks(),
-          remindToCallLaterClicks(),
-          nextReminderDateClicks(),
-          previousReminderDateClicks(),
-          appointmentDateClicks(),
-          saveReminderDateClicks(),
-          removeFromOverdueListClicks(),
+          composeUiEvents,
           hotEvents
       )
       .compose(RequestPermissions<ContactPatientEvent>(runtimePermissions, permissionResults))
@@ -182,6 +183,32 @@ class ContactPatientBottomSheet : BaseBottomSheet<
     }
   }
 
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ContactPatientSheetView(
+              uiMode = uiMode,
+              showProgress = showProgress,
+              callPatientViewState = callPatientViewState,
+              setAppointmentReminderViewState = setAppointmentReminderViewState,
+              onAgreedToVisitClick = { composeUiEvents.onNext(PatientAgreedToVisitClicked) },
+              onRemindToCallLaterClick = { composeUiEvents.onNext(RemindToCallLaterClicked) },
+              onRemoveFromOverdueListClick = { composeUiEvents.onNext(RemoveFromOverdueListClicked) },
+              onNormalCallClick = { composeUiEvents.onNext(NormalCallClicked()) },
+              onSecureCallClick = { composeUiEvents.onNext(SecureCallClicked()) },
+              onPreviousReminderDateClick = { composeUiEvents.onNext(PreviousReminderDateClicked) },
+              onNextReminderDateClick = { composeUiEvents.onNext(NextReminderDateClicked) },
+              onAppointmentDateClick = { composeUiEvents.onNext(AppointmentDateClicked) },
+              onSaveReminderClick = { composeUiEvents.onNext(SaveAppointmentReminderClicked) }
+          )
+        }
+      }
+    }
+  }
+
   override fun onRequestPermissionsResult(
       requestCode: Int,
       permissions: Array<out String>,
@@ -192,69 +219,64 @@ class ContactPatientBottomSheet : BaseBottomSheet<
   }
 
   override fun renderPatientDetails(patientDetails: PatientDetails) {
-    callPatientView.renderPatientDetails(
-        PatientDetails(
-            patientDetails.name,
-            patientDetails.gender,
-            patientDetails.age,
-            patientDetails.phoneNumber.valueOrEmpty(),
-            patientDetails.patientAddress,
-            patientDetails.registeredFacility,
-            patientDetails.diagnosedWithDiabetes,
-            patientDetails.diagnosedWithHypertension,
-            patientDetails.lastVisited
-        ),
-        dateTimeFormatter,
-        userClock
+    val genderLetter = getString(patientDetails.gender.displayLetterRes)
+
+    callPatientViewState = callPatientViewState.copy(
+        name = getString(R.string.contactpatient_patientdetails, patientDetails.name, genderLetter, patientDetails.age.toString()),
+        phoneNumber = patientDetails.phoneNumber.valueOrEmpty(),
+        address = patientDetails.patientAddress,
+        diagnosis = diagnosisText(patientDetails.diagnosedWithDiabetes, patientDetails.diagnosedWithHypertension),
+        registeredFacility = patientDetails.registeredFacility,
+        lastVisited = patientDetails.lastVisited?.let { dateTimeFormatter.format(it.toLocalDateAtZone(userClock.zone)) }
     )
   }
 
   override fun showSecureCallUi() {
-    callPatientView.secureCallingSectionVisible = true
+    callPatientViewState = callPatientViewState.copy(secureCallingSectionVisible = true)
   }
 
   override fun hideSecureCallUi() {
-    callPatientView.secureCallingSectionVisible = false
+    callPatientViewState = callPatientViewState.copy(secureCallingSectionVisible = false)
   }
 
   override fun showNormalCallButtonText() {
-    callPatientView.normalCallButtonText = getString(R.string.contactpatient_call_normal)
+    callPatientViewState = callPatientViewState.copy(normalCallButtonText = R.string.contactpatient_call_normal)
   }
 
   override fun showCallButtonText() {
-    callPatientView.normalCallButtonText = getString(R.string.contactpatient_call)
+    callPatientViewState = callPatientViewState.copy(normalCallButtonText = R.string.contactpatient_call)
   }
 
   override fun showPatientWithNoPhoneNumberUi() {
-    callPatientView.showPatientWithNoPhoneNumberLayout = true
+    callPatientViewState = callPatientViewState.copy(showPatientWithNoPhoneNumberLayout = true)
   }
 
   override fun hidePatientWithNoPhoneNumberUi() {
-    callPatientView.showPatientWithNoPhoneNumberLayout = false
+    callPatientViewState = callPatientViewState.copy(showPatientWithNoPhoneNumberLayout = false)
   }
 
   override fun showPatientWithPhoneNumberUi() {
-    callPatientView.showPatientWithPhoneNumberLayout = true
+    callPatientViewState = callPatientViewState.copy(showPatientWithPhoneNumberLayout = true)
   }
 
   override fun hidePatientWithPhoneNumberUi() {
-    callPatientView.showPatientWithPhoneNumberLayout = false
+    callPatientViewState = callPatientViewState.copy(showPatientWithPhoneNumberLayout = false)
   }
 
   override fun setResultOfCallLabelText() {
-    callPatientView.setResultOfCallLabelText = getString(R.string.contactpatient_result_of_call)
+    callPatientViewState = callPatientViewState.copy(resultOfCallLabel = R.string.contactpatient_result_of_call)
   }
 
   override fun setResultLabelText() {
-    callPatientView.setResultOfCallLabelText = getString(R.string.contactpatient_result)
+    callPatientViewState = callPatientViewState.copy(resultOfCallLabel = R.string.contactpatient_result)
   }
 
   override fun setRegisterAtLabelText() {
-    callPatientView.setRegisteredFacilityLabelText = getString(R.string.contactpatient_patient_registered_at)
+    callPatientViewState = callPatientViewState.copy(registeredFacilityLabel = R.string.contactpatient_patient_registered_at)
   }
 
   override fun setTransferredFromLabelText() {
-    callPatientView.setRegisteredFacilityLabelText = getString(R.string.contactpatient_patient_transfer_from)
+    callPatientViewState = callPatientViewState.copy(registeredFacilityLabel = R.string.contactpatient_patient_transfer_from)
   }
 
   override fun directlyCallPatient(patientPhoneNumber: String, dialer: Dialer) {
@@ -277,7 +299,10 @@ class ContactPatientBottomSheet : BaseBottomSheet<
       selectedAppointmentReminderPeriod: TimeToAppointment,
       selectedDate: LocalDate
   ) {
-    setAppointmentReminderView.renderSelectedAppointmentDate(selectedAppointmentReminderPeriod, selectedDate)
+    setAppointmentReminderViewState = setAppointmentReminderViewState.copy(
+        selectedAppointmentRelativeDate = displayTextForReminderPeriod(selectedAppointmentReminderPeriod),
+        selectedAppointmentActualDate = dateTimeFormatter.format(selectedDate)
+    )
   }
 
   override fun showManualDatePicker(
@@ -293,67 +318,65 @@ class ContactPatientBottomSheet : BaseBottomSheet<
   }
 
   override fun disablePreviousReminderDateStepper() {
-    setAppointmentReminderView.disablePreviousReminderDateStepper()
+    setAppointmentReminderViewState = setAppointmentReminderViewState.copy(previousDateStepperEnabled = false)
   }
 
   override fun enablePreviousReminderDateStepper() {
-    setAppointmentReminderView.enablePreviousReminderDateStepper()
+    setAppointmentReminderViewState = setAppointmentReminderViewState.copy(previousDateStepperEnabled = true)
   }
 
   override fun disableNextReminderDateStepper() {
-    setAppointmentReminderView.disableNextReminderDateStepper()
+    setAppointmentReminderViewState = setAppointmentReminderViewState.copy(nextDateStepperEnabled = false)
   }
 
   override fun enableNextReminderDateStepper() {
-    setAppointmentReminderView.enableNextReminderDateStepper()
+    setAppointmentReminderViewState = setAppointmentReminderViewState.copy(nextDateStepperEnabled = true)
   }
 
   override fun showCallResult() {
-    callPatientView.callResultOutcomeViewVisible = true
+    callPatientViewState = callPatientViewState.copy(callResultOutcomeVisible = true)
   }
 
   override fun hideCallResult() {
-    callPatientView.callResultOutcomeViewVisible = false
+    callPatientViewState = callPatientViewState.copy(callResultOutcomeVisible = false)
   }
 
   override fun setupAgreedToVisitCallResultOutcome() {
-    callPatientView.callResultOutcomeText = getString(R.string.call_result_outcome_agreed_to_visit)
-    callPatientView.setupCallResultViewForAgreedToVisit()
+    callPatientViewState = callPatientViewState.copy(
+        callResultOutcomeText = getString(R.string.call_result_outcome_agreed_to_visit),
+        callResultOutcomeType = CallResultOutcomeType.AgreedToVisit
+    )
   }
 
   override fun setupRemindToCallLaterCallResultOutcome(appointmentReminderDate: LocalDate) {
     val formattedDate = dateTimeFormatter.format(appointmentReminderDate)
-    callPatientView.callResultOutcomeText = resources.getString(
-        R.string.call_result_outcome_remind_to_call_later,
-        formattedDate
+    callPatientViewState = callPatientViewState.copy(
+        callResultOutcomeText = getString(R.string.call_result_outcome_remind_to_call_later, formattedDate),
+        callResultOutcomeType = CallResultOutcomeType.RemindToCallLater
     )
-    callPatientView.setupCallResultViewForRemindToCallLater()
   }
 
   override fun setupRemovedFromListCallResultOutcome(removeReasonStringRes: Int) {
     val removeReason = getString(removeReasonStringRes)
-    callPatientView.callResultOutcomeText = getString(R.string.call_result_outcome_removed, removeReason)
-    callPatientView.setupCallResultViewForRemovedFromList()
+    callPatientViewState = callPatientViewState.copy(
+        callResultOutcomeText = getString(R.string.call_result_outcome_removed, removeReason),
+        callResultOutcomeType = CallResultOutcomeType.RemovedFromList
+    )
   }
 
   override fun setCallResultUpdatedAtDate(callResultUpdatedAt: LocalDate) {
     val formattedDate = dateTimeFormatter.format(callResultUpdatedAt)
-    callPatientView.callResultLastUpdatedDate = getString(
-        R.string.call_result_outcome_saved_at,
-        formattedDate
+    callPatientViewState = callPatientViewState.copy(
+        callResultLastUpdatedDate = getString(R.string.call_result_outcome_saved_at, formattedDate)
     )
   }
 
   override fun switchToCallPatientView() {
-    callPatientView.visibility = VISIBLE
-    setAppointmentReminderView.visibility = GONE
+    uiMode = UiMode.CallPatient
   }
 
   override fun switchToSetAppointmentReminderView() {
-    sharedAxis(contentFlipper)
-
-    callPatientView.visibility = GONE
-    setAppointmentReminderView.visibility = VISIBLE
+    uiMode = UiMode.SetAppointmentReminder
   }
 
   override fun openRemoveOverdueAppointmentScreen(appointment: Appointment) {
@@ -364,114 +387,75 @@ class ContactPatientBottomSheet : BaseBottomSheet<
   }
 
   override fun showPatientWithPhoneNumberCallResults() {
-    callPatientView.showPatientWithCallResultLayout = true
+    renderPatientWithPhoneNumberResults(true)
   }
 
   override fun hidePatientWithPhoneNumberCallResults() {
-    callPatientView.showPatientWithCallResultLayout = false
+    renderPatientWithPhoneNumberResults(false)
   }
 
   override fun showProgress() {
-    progressIndicator.visibility = VISIBLE
+    showProgress = true
   }
 
   override fun hideProgress() {
-    progressIndicator.visibility = GONE
+    showProgress = false
   }
 
   override fun showPatientWithNoPhoneNumberResults() {
-    callPatientView.showPatientWithNoPhoneNumberResults = true
+    callPatientViewState = callPatientViewState.copy(
+        resultOfCallLabelVisible = true,
+        agreedToVisitVisible = true,
+        remindToCallLaterVisible = false,
+        callResultsSeparatorVisible = false,
+        removeFromOverdueListVisible = true
+    )
   }
 
   override fun showDeadPatientStatus() {
-    callPatientView.showPatientDiedStatus = true
+    callPatientViewState = callPatientViewState.copy(showPatientDiedStatus = true)
   }
 
   override fun hideDeadPatientStatus() {
-    callPatientView.showPatientDiedStatus = false
+    callPatientViewState = callPatientViewState.copy(showPatientDiedStatus = false)
+  }
+
+  private fun renderPatientWithPhoneNumberResults(isVisible: Boolean) {
+    callPatientViewState = callPatientViewState.copy(
+        resultOfCallLabelVisible = isVisible,
+        agreedToVisitVisible = isVisible,
+        remindToCallLaterVisible = isVisible,
+        callResultsSeparatorVisible = isVisible,
+        removeFromOverdueListVisible = isVisible
+    )
+  }
+
+  private fun diagnosisText(
+      diagnosedWithDiabetes: Answer?,
+      diagnosedWithHypertension: Answer?
+  ): String {
+    return listOf(
+        diagnosedWithDiabetes to getString(R.string.contactpatient_diagnosis_diabetes),
+        diagnosedWithHypertension to getString(R.string.contactpatient_diagnosis_hypertension)
+    )
+        .filter { (answer, _) -> answer is Answer.Yes }
+        .map { (_, diagnosisTitle) -> diagnosisTitle }
+        .ifEmpty { listOf(getString(R.string.contactpatient_diagnosis_none)) }
+        .joinToString()
+  }
+
+  private fun displayTextForReminderPeriod(timeToAppointment: TimeToAppointment): String {
+    val quantityStringResourceId = when (timeToAppointment) {
+      is TimeToAppointment.Days -> R.plurals.contactpatient_days
+      is TimeToAppointment.Weeks -> R.plurals.contactpatient_weeks
+      is TimeToAppointment.Months -> R.plurals.contactpatient_months
+    }
+
+    return resources.getQuantityString(quantityStringResourceId, timeToAppointment.value, "${timeToAppointment.value}")
   }
 
   private fun backPressed() {
     hotEvents.onNext(BackClicked)
-  }
-
-  private fun normalCallClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { callPatientView.normalCallButtonClicked = null }
-
-      callPatientView.normalCallButtonClicked = { emitter.onNext(NormalCallClicked()) }
-    }
-  }
-
-  private fun secureCallClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { callPatientView.secureCallButtonClicked = null }
-
-      callPatientView.secureCallButtonClicked = { emitter.onNext(SecureCallClicked()) }
-    }
-  }
-
-  private fun agreedToVisitClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { callPatientView.agreedToVisitClicked = null }
-
-      callPatientView.agreedToVisitClicked = { emitter.onNext(PatientAgreedToVisitClicked) }
-    }
-  }
-
-  private fun remindToCallLaterClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { callPatientView.remindToCallLaterClicked = null }
-
-      callPatientView.remindToCallLaterClicked = { emitter.onNext(RemindToCallLaterClicked) }
-    }
-  }
-
-  private fun nextReminderDateClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { setAppointmentReminderView.incrementStepperClicked = null }
-
-      setAppointmentReminderView.incrementStepperClicked = { emitter.onNext(NextReminderDateClicked) }
-    }
-  }
-
-  private fun previousReminderDateClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { setAppointmentReminderView.decrementStepperClicked = null }
-
-      setAppointmentReminderView.decrementStepperClicked = { emitter.onNext(PreviousReminderDateClicked) }
-    }
-  }
-
-  private fun appointmentDateClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { setAppointmentReminderView.appointmentDateClicked = null }
-
-      setAppointmentReminderView.appointmentDateClicked = { emitter.onNext(AppointmentDateClicked) }
-    }
-  }
-
-  private fun saveReminderDateClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { setAppointmentReminderView.doneClicked = null }
-
-      setAppointmentReminderView.doneClicked = { emitter.onNext(SaveAppointmentReminderClicked) }
-    }
-  }
-
-  private fun removeFromOverdueListClicks(): Observable<ContactPatientEvent> {
-    return Observable.create { emitter ->
-      emitter.setCancellable { callPatientView.removeFromOverdueListClicked = null }
-
-      callPatientView.removeFromOverdueListClicked = { emitter.onNext(RemoveFromOverdueListClicked) }
-    }
-  }
-
-  private fun sharedAxis(viewGroup: ViewGroup) {
-    val sharedAxis = MaterialSharedAxis(MaterialSharedAxis.Z, true).apply {
-      duration = 150
-    }
-    TransitionManager.beginDelayedTransition(viewGroup, sharedAxis)
   }
 
   @Parcelize

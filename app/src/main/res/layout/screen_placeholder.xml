@@ -1,47 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-  xmlns:tools="http://schemas.android.com/tools"
+<androidx.compose.ui.platform.ComposeView xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/composeView"
   android:layout_width="match_parent"
-  android:layout_height="match_parent">
-
-  <LinearLayout
-    android:id="@+id/loadingTextLayout"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_centerInParent="true"
-    android:orientation="vertical"
-    android:paddingStart="@dimen/spacing_32"
-    android:paddingEnd="@dimen/spacing_32"
-    android:visibility="invisible"
-    tools:visibility="visible">
-
-    <TextView
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:text="@string/placeholder_loading_title"
-      android:textAlignment="center"
-      android:textAppearance="?attr/textAppearanceHeadline6"
-      android:textColor="@color/color_on_surface_67" />
-
-    <TextView
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="@dimen/spacing_12"
-      android:text="@string/placeholder_loading_message"
-      android:textAlignment="center"
-      android:textAppearance="?attr/textAppearanceSubtitle1"
-      android:textColor="@color/color_on_surface_67" />
-  </LinearLayout>
-
-  <com.google.android.material.progressindicator.CircularProgressIndicator
-    android:id="@+id/loadingProgressBar"
-    android:layout_width="@dimen/spacing_44"
-    android:layout_height="@dimen/spacing_44"
-    android:layout_above="@+id/loadingTextLayout"
-    android:layout_centerHorizontal="true"
-    android:layout_marginBottom="@dimen/spacing_48"
-    android:indeterminate="true"
-    android:visibility="invisible"
-    tools:visibility="visible" />
-
-</RelativeLayout>
+  android:layout_height="match_parent" />

@@ -1,5 +1,6 @@
 package org.simple.clinic.summary.updatephone
 
+import com.spotify.mobius.functions.Consumer
 import com.spotify.mobius.rx2.RxMobius
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -15,22 +16,19 @@ class UpdatePhoneNumberEffectHandler @AssistedInject constructor(
     private val patientRepository: PatientRepository,
     private val validator: PhoneNumberValidator,
     private val schedulersProvider: SchedulersProvider,
-    @Assisted private val uiActions: UpdatePhoneNumberUiActions
+    @Assisted private val viewEffectsConsumer: Consumer<UpdatePhoneNumberViewEffect>
 ) {
 
   @AssistedFactory
   interface Factory {
-    fun create(uiActions: UpdatePhoneNumberUiActions): UpdatePhoneNumberEffectHandler
+    fun create(viewEffectsConsumer: Consumer<UpdatePhoneNumberViewEffect>): UpdatePhoneNumberEffectHandler
   }
 
   fun build(): ObservableTransformer<UpdatePhoneNumberEffect, UpdatePhoneNumberEvent> = RxMobius
       .subtypeEffectHandler<UpdatePhoneNumberEffect, UpdatePhoneNumberEvent>()
-      .addConsumer(PrefillPhoneNumber::class.java, { uiActions.preFillPhoneNumber(it.phoneNumber) }, schedulersProvider.ui())
+      .addConsumer(UpdatePhoneNumberViewEffect::class.java, viewEffectsConsumer::accept, schedulersProvider.ui())
       .addTransformer(LoadPhoneNumber::class.java, loadPhoneNumber())
       .addTransformer(ValidatePhoneNumber::class.java, validatePhoneNumber())
-      .addAction(ShowBlankPhoneNumberError::class.java, uiActions::showBlankPhoneNumberError, schedulersProvider.ui())
-      .addConsumer(ShowPhoneNumberTooShortError::class.java, { uiActions.showPhoneNumberTooShortError(it.minimumAllowedNumberLength) }, schedulersProvider.ui())
-      .addAction(CloseDialog::class.java, uiActions::closeDialog, schedulersProvider.ui())
       .addTransformer(SaveNewPhoneNumber::class.java, saveNewPhoneNumber())
       .addTransformer(SaveExistingPhoneNumber::class.java, saveExistingPhoneNumber())
       .build()

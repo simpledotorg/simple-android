@@ -31,5 +31,6 @@ include(
     ":simple-platform",
     ":simple-visuals",
     ":lint",
-    ":common-ui"
+    ":common-ui",
+    ":baselineprofile"
 )

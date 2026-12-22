@@ -11,6 +11,7 @@
   <dimen name="spacing_12">12dp</dimen>
   <dimen name="spacing_14">14dp</dimen>
   <dimen name="spacing_16">16dp</dimen>
+  <dimen name="spacing_20">20dp</dimen>
   <dimen name="spacing_24">24dp</dimen>
   <dimen name="spacing_32">32dp</dimen>
   <dimen name="spacing_40">40dp</dimen>
@@ -20,7 +21,9 @@
   <dimen name="spacing_56">56dp</dimen>
   <dimen name="spacing_60">60dp</dimen>
   <dimen name="spacing_64">64dp</dimen>
+  <dimen name="spacing_72">72dp</dimen>
   <dimen name="spacing_96">96dp</dimen>
+  <dimen name="spacing_104">104dp</dimen>
   <dimen name="spacing_128">128dp</dimen>
   <dimen name="spacing_150">150dp</dimen>
   <dimen name="spacing_192">192dp</dimen>
@@ -34,4 +37,16 @@
 
   <dimen name="monthly_screening_report_item_container_vertical_padding">19dp</dimen>
   <dimen name="monthly_screening_report_item_container_horizontal_padding">22dp</dimen>
+
+  <dimen name="pin_entry_min_width">168dp</dimen>
+  <dimen name="pin_entry_bottom_inset">11dp</dimen>
+  <dimen name="measurement_field_min_width">84dp</dimen>
+  <dimen name="measurement_field_date_min_width">@dimen/spacing_64</dimen>
+  <dimen name="text_field_min_height">53dp</dimen>
+  <dimen name="elevation_search_toolbar">4dp</dimen>
+  <dimen name="elevation_bottom_frame">20dp</dimen>
+  <dimen name="intro_video_height">208dp</dimen>
+  <dimen name="toolbar_title_inset_with_navigation">64dp</dimen>
+  <dimen name="date_stepper_label_start_spacing">9dp</dimen>
+  <dimen name="date_stepper_label_top_spacing">5dp</dimen>
 </resources>

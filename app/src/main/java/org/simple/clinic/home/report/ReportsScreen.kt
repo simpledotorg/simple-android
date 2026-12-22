@@ -6,18 +6,30 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
+import android.widget.FrameLayout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.isVisible
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenReportBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.home.report.compose.ReportsScreenView
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
+import org.simple.clinic.util.NestedScrollableHost
 import org.simple.clinic.widgets.UiEvent
-import org.simple.clinic.widgets.visibleOrGone
 import javax.inject.Inject
 
 class ReportsScreen : BaseScreen<
@@ -33,11 +45,14 @@ class ReportsScreen : BaseScreen<
 
   private val webViewBackClicks = PublishSubject.create<UiEvent>()
 
-  private val webView
-    get() = binding.webView
+  private val composeView
+    get() = binding.composeView
 
-  private val noReportView
-    get() = binding.noReportView
+  private var webView: WebView? = null
+  private var webViewHost: NestedScrollableHost? = null
+
+  private var showWebView by mutableStateOf(true)
+  private var showNoReport by mutableStateOf(true)
 
   override fun defaultModel() = ReportsModel.create()
 
@@ -64,30 +79,64 @@ class ReportsScreen : BaseScreen<
 
   @SuppressLint("SetJavaScriptEnabled")
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    val webView = WebView(requireContext()).apply {
+      settings.javaScriptEnabled = true
+      webViewClient = ReportsWebViewClient(
+          backClicked = { webViewBackClicks.onNext(WebBackClicked) }
+      )
+    }
+    val webViewHost = NestedScrollableHost(requireContext(), null).apply {
+      addView(webView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+    }
+    this.webView = webView
+    this.webViewHost = webViewHost
+
     super.onViewCreated(view, savedInstanceState)
-    webView.settings.javaScriptEnabled = true
-    webView.webViewClient = ReportsWebViewClient(
-        backClicked = { webViewBackClicks.onNext(WebBackClicked) }
-    )
+
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ReportsScreenView(
+              showWebView = showWebView,
+              showNoReport = showNoReport,
+              webView = { visible ->
+                AndroidView(
+                    modifier = Modifier.fillMaxSize(),
+                    factory = { webViewHost },
+                    update = { webView.isVisible = visible }
+                )
+              }
+          )
+        }
+      }
+    }
+  }
+
+  override fun onDestroyView() {
+    super.onDestroyView()
+    webView = null
+    webViewHost = null
   }
 
   override fun showReport(html: String) {
     showWebview(true)
-    webView.loadDataWithBaseURL(null, html, "text/html", Charsets.UTF_8.name(), null)
+    webView?.loadDataWithBaseURL(null, html, "text/html", Charsets.UTF_8.name(), null)
   }
 
   override fun showNoReportsAvailable() {
     showWebview(false)
-    webView.loadUrl("about:blank")
+    webView?.loadUrl("about:blank")
   }
 
   private fun showWebview(isVisible: Boolean) {
-    webView.visibleOrGone(isVisible)
-    noReportView.visibleOrGone(isVisible.not())
+    showWebView = isVisible
+    showNoReport = isVisible.not()
   }
 
   fun handleBackPress(): Boolean {
-    return if (webView.canGoBack()) {
+    val webView = webView
+    return if (webView != null && webView.canGoBack()) {
       webView.goBack()
       true
     } else {

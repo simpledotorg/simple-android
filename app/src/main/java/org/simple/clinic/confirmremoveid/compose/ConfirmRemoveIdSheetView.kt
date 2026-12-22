@@ -1,0 +1,64 @@
+package org.simple.clinic.confirmremoveid.compose
+
+import androidx.compose.material.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import org.simple.clinic.R
+import org.simple.clinic.common.ui.theme.SimpleTheme
+import androidx.compose.foundation.layout.PaddingValues
+import org.simple.clinic.common.ui.components.ConfirmationSheetContent
+
+const val CONFIRM_REMOVE_ID_BACK_TEST_TAG = "CONFIRM_REMOVE_ID_BACK"
+const val CONFIRM_REMOVE_ID_REMOVE_TEST_TAG = "CONFIRM_REMOVE_ID_REMOVE"
+
+@Composable
+fun ConfirmRemoveIdSheetView(
+    onBackClick: () -> Unit,
+    onRemoveClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+  ConfirmationSheetContent(
+      modifier = modifier,
+      title = stringResource(R.string.confirmremoveid_title),
+      message = stringResource(R.string.confirmremoveid_message),
+      negativeButtonText = stringResource(R.string.confirmremoveid_back),
+      positiveButtonText = stringResource(R.string.confirmremoveid_remove),
+      onNegativeClick = onBackClick,
+      onPositiveClick = onRemoveClick,
+      messagePadding = PaddingValues(
+          top = dimensionResource(R.dimen.spacing_24),
+          bottom = dimensionResource(R.dimen.spacing_8)
+      ),
+      negativeButtonTestTag = CONFIRM_REMOVE_ID_BACK_TEST_TAG,
+      positiveButtonTestTag = CONFIRM_REMOVE_ID_REMOVE_TEST_TAG
+  )
+}
+
+@Preview
+@Composable
+private fun ConfirmRemoveIdSheetViewPreview() {
+  SimpleTheme {
+    Surface {
+      ConfirmRemoveIdSheetView(
+          onBackClick = {},
+          onRemoveClick = {}
+      )
+    }
+  }
+}
+
+@Preview(locale = "bn")
+@Composable
+private fun ConfirmRemoveIdSheetViewBanglaPreview() {
+  SimpleTheme {
+    Surface {
+      ConfirmRemoveIdSheetView(
+          onBackClick = {},
+          onRemoveClick = {}
+      )
+    }
+  }
+}

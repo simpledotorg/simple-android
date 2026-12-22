@@ -20,6 +20,12 @@
     </receiver>
 
     <activity
+      android:name="androidx.activity.ComponentActivity"
+      android:exported="true"
+      android:theme="@style/Theme.Simple"
+      tools:replace="android:theme" />
+
+    <activity
       android:name=".playground.AwaitActivity"
       android:exported="true" />
 

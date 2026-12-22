@@ -4,29 +4,28 @@ import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.INVISIBLE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import androidx.annotation.StringRes
-import com.jakewharton.rxbinding3.widget.editorActions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.subjects.PublishSubject
 import kotlinx.parcelize.Parcelize
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenForgotpinConfirmpinBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.forgotpin.compose.ForgotPinConfirmPinScreenView
 import org.simple.clinic.home.HomeScreenKey
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.util.applyStatusBarPadding
 import org.simple.clinic.widgets.hideKeyboard
-import org.simple.clinic.widgets.showKeyboard
-import org.simple.clinic.widgets.textChanges
 import javax.inject.Inject
 
 class ForgotPinConfirmPinScreen : BaseScreen<
@@ -43,32 +42,18 @@ class ForgotPinConfirmPinScreen : BaseScreen<
   @Inject
   lateinit var router: Router
 
-  private val topContainer
-    get() = binding.forgotpinConfirmpinLogoContainer
+  private val composeView
+    get() = binding.composeView
 
-  private val pinEntryEditText
-    get() = binding.pinEntryEditText
+  private val pinTextChanges = PublishSubject.create<String>()
+  private val pinSubmits = PublishSubject.create<Unit>()
 
-  private val backButton
-    get() = binding.backButton
-
-  private val userNameTextView
-    get() = binding.userNameTextView
-
-  private val facilityNameTextView
-    get() = binding.facilityNameTextView
-
-  private val pinErrorTextView
-    get() = binding.pinErrorTextView
-
-  private val pinEntryHintTextView
-    get() = binding.pinEntryHintTextView
-
-  private val progressBar
-    get() = binding.progressBar
-
-  private val pinEntryContainer
-    get() = binding.pinEntryContainer
+  private var userName by mutableStateOf("")
+  private var facilityName by mutableStateOf("")
+  private var pin by mutableStateOf("")
+  private var errorMessage by mutableStateOf<Int?>(null)
+  private var showProgress by mutableStateOf(false)
+  private var requestKeyboard by mutableStateOf(false)
 
   override fun defaultModel() = ForgotPinConfirmPinModel.create(previousPin = screenKey.enteredPin)
 
@@ -102,28 +87,68 @@ class ForgotPinConfirmPinScreen : BaseScreen<
     context.injector<Injector>().inject(this)
   }
 
+  companion object {
+    private const val KEY_PIN = "forgot_pin_confirm_pin"
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      pin = savedInstanceState.getString(KEY_PIN).orEmpty()
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_PIN, pin)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    topContainer.applyStatusBarPadding()
-    pinEntryEditText.showKeyboard()
-    backButton.setOnClickListener { goBack() }
+    requestKeyboard = true
+
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          ForgotPinConfirmPinScreenView(
+              userName = userName,
+              facilityName = facilityName,
+              pin = pin,
+              errorMessage = errorMessage,
+              showProgress = showProgress,
+              requestKeyboard = requestKeyboard,
+              onKeyboardRequested = { requestKeyboard = false },
+              onBackClick = ::goBack,
+              onPinChange = ::updatePin,
+              onPinSubmit = { pinSubmits.onNext(Unit) }
+          )
+        }
+      }
+    }
+  }
+
+  private fun updatePin(newPin: String) {
+    pin = newPin
+    pinTextChanges.onNext(newPin)
   }
 
   private fun pinSubmits() =
-      pinEntryEditText
-          .editorActions { it == EditorInfo.IME_ACTION_DONE }
-          .map { ForgotPinConfirmPinSubmitClicked(pinEntryEditText.text.toString()) }
+      pinSubmits
+          .map { ForgotPinConfirmPinSubmitClicked(pin) }
 
   private fun pinTextChanges() =
-      pinEntryEditText
-          .textChanges { ForgotPinConfirmPinTextChanged(it) }
+      pinTextChanges
+          .startWith(Observable.fromCallable { pin })
+          .map { ForgotPinConfirmPinTextChanged(it) }
 
   override fun showUserName(name: String) {
-    userNameTextView.text = name
+    userName = name
   }
 
   override fun showFacility(name: String) {
-    facilityNameTextView.text = name
+    facilityName = name
   }
 
   private fun goBack() {
@@ -143,19 +168,16 @@ class ForgotPinConfirmPinScreen : BaseScreen<
   }
 
   override fun hideError() {
-    pinErrorTextView.visibility = GONE
-    pinEntryHintTextView.visibility = VISIBLE
+    errorMessage = null
   }
 
   override fun showProgress() {
-    progressBar.visibility = VISIBLE
-    pinEntryContainer.visibility = INVISIBLE
-    pinEntryContainer.hideKeyboard()
+    showProgress = true
+    composeView.hideKeyboard()
   }
 
   private fun hideProgress() {
-    progressBar.visibility = INVISIBLE
-    pinEntryContainer.visibility = VISIBLE
+    showProgress = false
   }
 
   override fun goToHomeScreen() {
@@ -164,10 +186,8 @@ class ForgotPinConfirmPinScreen : BaseScreen<
 
   private fun showError(@StringRes errorMessageResId: Int) {
     hideProgress()
-    pinEntryHintTextView.visibility = GONE
-    pinErrorTextView.setText(errorMessageResId)
-    pinErrorTextView.visibility = VISIBLE
-    pinEntryEditText.showKeyboard()
+    errorMessage = errorMessageResId
+    requestKeyboard = true
   }
 
   interface Injector {

@@ -5,25 +5,30 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.jakewharton.rxbinding3.view.clicks
 import com.spotify.mobius.functions.Consumer
-import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
-import io.reactivex.rxkotlin.ofType
 import io.reactivex.subjects.PublishSubject
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.databinding.ScreenAppLockBinding
 import org.simple.clinic.di.injector
+import org.simple.clinic.login.applock.compose.AppLockScreenView
 import org.simple.clinic.navigation.v2.HandlesBack
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.security.pin.PinAuthenticated
-import org.simple.clinic.util.applyStatusBarPadding
-import org.simple.clinic.widgets.showKeyboard
+import org.simple.clinic.security.di.Method
+import org.simple.clinic.security.pin.PinEntryEffectHandler
+import org.simple.clinic.security.pin.compose.PinEntryCard
+import org.simple.clinic.security.pin.verification.PinVerificationMethod
+import org.simple.clinic.util.UtcClock
+import org.simple.clinic.widgets.UiEvent
 import javax.inject.Inject
 
 class AppLockScreen : BaseScreen<
@@ -43,28 +48,22 @@ class AppLockScreen : BaseScreen<
   @Inject
   lateinit var effectHandlerFactory: AppLockEffectHandler.Factory
 
-  private val appLockLogoContainer
-    get() = binding.applockLogoContainer
+  @Inject
+  lateinit var pinEntryEffectHandlerFactory: PinEntryEffectHandler.Factory
 
-  private val logoutButton
-    get() = binding.logoutButton
+  @Inject
+  lateinit var verificationMethods: Map<Method, @JvmSuppressWildcards PinVerificationMethod>
 
-  private val pinEntryCardView
-    get() = binding.pinEntryCardView
+  @Inject
+  lateinit var utcClock: UtcClock
 
-  private val pinEditText
-    get() = binding.pinEntryCardView.pinEditText
-
-  private val forgotPinButton
-    get() = binding.pinEntryCardView.forgotPinButton
-
-  private val fullNameTextView
-    get() = binding.fullNameTextView
-
-  private val facilityTextView
-    get() = binding.facilityTextView
+  private val composeView
+    get() = binding.composeView
 
   private val hotEvents = PublishSubject.create<AppLockEvent>()
+
+  private var fullNameState by mutableStateOf("")
+  private var facilityNameState by mutableStateOf("")
 
   override fun defaultModel() = AppLockModel.create()
 
@@ -75,12 +74,8 @@ class AppLockScreen : BaseScreen<
 
   override fun viewEffectHandler() = AppLockViewEffectHandler(this)
 
-  override fun events() = Observable
-      .merge(
-          hotEvents,
-          forgotPinClicks(),
-          pinAuthentications()
-      )
+  override fun events() = hotEvents
+      .cast<UiEvent>()
       .compose(ReportAnalyticsEvents())
       .cast<AppLockEvent>()
 
@@ -99,14 +94,28 @@ class AppLockScreen : BaseScreen<
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    appLockLogoContainer.applyStatusBarPadding()
-    logoutButton.setOnClickListener {
-      Toast.makeText(context, "Work in progress", Toast.LENGTH_SHORT).show()
+    composeView.apply {
+      setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+      setContent {
+        SimpleTheme {
+          AppLockScreenView(
+              facilityName = facilityNameState,
+              fullName = fullNameState,
+              pinEntryCard = { modifier ->
+                PinEntryCard(
+                    modifier = modifier,
+                    effectHandlerFactory = pinEntryEffectHandlerFactory,
+                    pinVerificationMethod = verificationMethods.getValue(Method.Local),
+                    clock = utcClock,
+                    showForgotPinButton = true,
+                    onForgotPinClick = { hotEvents.onNext(AppLockForgotPinClicked) },
+                    onPinAuthenticated = { hotEvents.onNext(AppLockPinAuthenticated) }
+                )
+              }
+          )
+        }
+      }
     }
-
-    // The keyboard shows up on PIN field automatically when the app is
-    // starting, but not when the user comes back from FacilityChangeScreen.
-    pinEditText.showKeyboard()
   }
 
   override fun onBackPressed(): Boolean {
@@ -114,23 +123,12 @@ class AppLockScreen : BaseScreen<
     return true
   }
 
-  private fun forgotPinClicks() =
-      forgotPinButton
-          .clicks()
-          .map { AppLockForgotPinClicked }
-
-  private fun pinAuthentications() =
-      pinEntryCardView
-          .downstreamUiEvents
-          .ofType<PinAuthenticated>()
-          .map { AppLockPinAuthenticated }
-
   override fun setUserFullName(fullName: String) {
-    fullNameTextView.text = fullName
+    fullNameState = fullName
   }
 
   override fun setFacilityName(facilityName: String) {
-    facilityTextView.text = facilityName
+    facilityNameState = facilityName
   }
 
   override fun restorePreviousScreen() {

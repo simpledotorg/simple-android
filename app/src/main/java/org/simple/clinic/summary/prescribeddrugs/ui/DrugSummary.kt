@@ -17,7 +17,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.ButtonSize
 import org.simple.clinic.common.ui.components.TextButton
@@ -48,6 +47,7 @@ fun DrugSummary(
           .then(modifier)
   ) {
     TextButton(
+        textStyle = SimpleTheme.typography.buttonBig,
         leadingIcon = {
           val icon = if (prescribedDrugs.isNotEmpty()) {
             painterResource(id = R.drawable.ic_edit_medicine)
@@ -76,7 +76,7 @@ fun DrugSummary(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = dimensionResource(id = R.dimen.spacing_8)),
-        thickness = 1.dp,
+        thickness = dimensionResource(R.dimen.spacing_1),
         color = SimpleTheme.colors.onSurface11,
     )
 

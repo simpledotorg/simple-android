@@ -6,7 +6,9 @@ sealed class ConfirmFacilityChangeEffect
 
 data class ChangeFacilityEffect(val selectedFacility: Facility) : ConfirmFacilityChangeEffect()
 
-data object CloseSheet : ConfirmFacilityChangeEffect()
+sealed class ConfirmFacilityChangeViewEffect : ConfirmFacilityChangeEffect()
+
+data object CloseSheet : ConfirmFacilityChangeViewEffect()
 
 data object LoadCurrentFacility : ConfirmFacilityChangeEffect()
 

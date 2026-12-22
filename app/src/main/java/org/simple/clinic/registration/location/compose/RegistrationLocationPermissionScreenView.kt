@@ -37,6 +37,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 const val LOCATION_PERMISSION_ALLOW_ACCESS_TEST_TAG = "REGISTRATION_LOCATION_ALLOW_ACCESS"
 const val LOCATION_PERMISSION_SKIP_TEST_TAG = "REGISTRATION_LOCATION_SKIP"
 const val LOCATION_PERMISSION_BACK_BUTTON_TEST_TAG = "REGISTRATION_LOCATION_BACK"
+const val LOCATION_PERMISSION_ILLUSTRATION_TEST_TAG = "REGISTRATION_LOCATION_ILLUSTRATION"
 
 @Composable
 fun RegistrationLocationPermissionScreenView(
@@ -48,7 +49,8 @@ fun RegistrationLocationPermissionScreenView(
     Image(
         modifier = Modifier
             .fillMaxWidth()
-            .align(Alignment.Center),
+            .align(Alignment.Center)
+            .testTag(LOCATION_PERMISSION_ILLUSTRATION_TEST_TAG),
         painter = painterResource(R.drawable.illustration_location),
         contentDescription = null,
         contentScale = ContentScale.FillWidth

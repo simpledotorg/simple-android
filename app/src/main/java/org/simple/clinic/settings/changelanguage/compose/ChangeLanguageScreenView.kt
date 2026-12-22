@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -24,7 +23,7 @@ import androidx.compose.material.RadioButton
 import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
+import org.simple.clinic.common.ui.components.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +60,6 @@ fun ChangeLanguageScreenView(
   ) {
     Column(modifier = Modifier.fillMaxSize()) {
       TopAppBar(
-          windowInsets = WindowInsets.statusBars,
           backgroundColor = SimpleTheme.colors.material.surface,
           contentColor = SimpleTheme.colors.material.onSurface,
           navigationIcon = {
@@ -71,16 +69,12 @@ fun ChangeLanguageScreenView(
             ) {
               Icon(
                   painter = painterResource(R.drawable.ic_arrow_back_24dp),
-                  contentDescription = null,
-                  tint = SimpleTheme.colors.material.onSurface
+                  contentDescription = null
               )
             }
           },
           title = {
-            Text(
-                text = stringResource(R.string.changelanguage_title),
-                style = SimpleTheme.typography.material.h6
-            )
+            Text(text = stringResource(R.string.changelanguage_title))
           }
       )
 

@@ -4,14 +4,19 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextRange
@@ -94,6 +99,42 @@ class BloodPressureEntrySheetViewTest {
     composeRule.onNodeWithTag(BP_ENTRY_DIASTOLIC_TEST_TAG).performTextClearance()
 
     assertThat(diastolic.text).isEmpty()
+    assertThat(backspaces).isEqualTo(1)
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test
+  fun pressingBackspaceOnAnEmptyDiastolicFieldShouldReportABackspace() {
+    var diastolic by mutableStateOf(TextFieldValue())
+    var backspaces = 0
+    setContent(
+        diastolic = { diastolic },
+        onDiastolicChange = { diastolic = it },
+        onDiastolicBackspace = { backspaces++ }
+    )
+
+    composeRule.onNodeWithTag(BP_ENTRY_DIASTOLIC_TEST_TAG).requestFocus()
+    composeRule.onNodeWithTag(BP_ENTRY_DIASTOLIC_TEST_TAG).performKeyInput { pressKey(Key.Backspace) }
+
+    assertThat(diastolic.text).isEmpty()
+    assertThat(backspaces).isEqualTo(1)
+  }
+
+  @OptIn(ExperimentalTestApi::class)
+  @Test
+  fun pressingBackspaceOnANonEmptyDiastolicFieldShouldReportOneBackspace() {
+    var diastolic by mutableStateOf(TextFieldValue("80", selection = TextRange(2)))
+    var backspaces = 0
+    setContent(
+        diastolic = { diastolic },
+        onDiastolicChange = { diastolic = it },
+        onDiastolicBackspace = { backspaces++ }
+    )
+
+    composeRule.onNodeWithTag(BP_ENTRY_DIASTOLIC_TEST_TAG).requestFocus()
+    composeRule.onNodeWithTag(BP_ENTRY_DIASTOLIC_TEST_TAG).performKeyInput { pressKey(Key.Backspace) }
+
+    assertThat(diastolic.text).isEqualTo("8")
     assertThat(backspaces).isEqualTo(1)
   }
 

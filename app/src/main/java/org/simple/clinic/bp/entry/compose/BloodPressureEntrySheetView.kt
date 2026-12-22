@@ -440,6 +440,7 @@ private fun BloodPressureEntrySheetPreviewContent(
     dateError: String?,
     systolic: String = "120",
     diastolic: String = "80",
+    showProgress: Boolean = false,
 ) {
   SimpleTheme {
     Surface {
@@ -454,7 +455,7 @@ private fun BloodPressureEntrySheetPreviewContent(
           showEditBloodPressureTitle = showEditBloodPressureTitle,
           showRemoveButton = showEditBloodPressureTitle,
           isRemoveButtonEnabled = showEditBloodPressureTitle,
-          showProgress = false,
+          showProgress = showProgress,
           bpError = bpError,
           bpDate = "14-Dec-2026",
           dateError = dateError,
@@ -519,5 +520,17 @@ private fun BloodPressureEntrySheetLongTextPreview() {
       dateError = null,
       systolic = "1200",
       diastolic = "1800"
+  )
+}
+
+@Preview
+@Composable
+private fun BloodPressureEntrySheetProgressPreview() {
+  BloodPressureEntrySheetPreviewContent(
+      screenType = BP_ENTRY,
+      showEditBloodPressureTitle = true,
+      bpError = null,
+      dateError = null,
+      showProgress = true
   )
 }

@@ -32,6 +32,7 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -152,7 +153,10 @@ fun PatientsTabScreenView(
       }
 
       when (homeCard) {
-        is PatientsTabHomeCard.Illustration -> HomeIllustration(homeCard.illustrationRes)
+        is PatientsTabHomeCard.Illustration -> HomeIllustration(
+            modifier = Modifier.testTag(HOME_ILLUSTRATION_TEST_TAG),
+            illustrationRes = homeCard.illustrationRes
+        )
         PatientsTabHomeCard.CriticalAppUpdate -> AppUpdateCard(
             appStalenessInMonths = appStalenessInMonths,
             onUpdateNowClick = onUpdateNowClick
@@ -161,7 +165,10 @@ fun PatientsTabScreenView(
             previousMonthAndYear = homeCard.previousMonthAndYear,
             onEnterDrugStockClick = onEnterDrugStockClick
         )
-        null -> Unit
+        null -> HomeIllustration(
+            modifier = Modifier.alpha(0f),
+            illustrationRes = R.drawable.illustration_homescreen_default
+        )
       }
 
       Column(
@@ -230,10 +237,12 @@ fun PatientsTabScreenView(
 }
 
 @Composable
-private fun HomeIllustration(@DrawableRes illustrationRes: Int) {
+private fun HomeIllustration(
+    @DrawableRes illustrationRes: Int,
+    modifier: Modifier = Modifier,
+) {
   Image(
-      modifier = Modifier
-          .testTag(HOME_ILLUSTRATION_TEST_TAG)
+      modifier = modifier
           .fillMaxWidth()
           .padding(top = dimensionResource(R.dimen.spacing_16)),
       painter = painterResource(illustrationRes),

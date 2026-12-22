@@ -2,10 +2,14 @@ package org.simple.clinic.home.patients
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsPropertiesAndroid
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -57,7 +61,7 @@ class PatientsTabScreenViewTest {
 
   @Test
   fun whenTheIllustrationIsShownThenTheCardsShouldNotBeShown() {
-    setContent(homeCard = PatientsTabHomeCard.Illustration(R.drawable.illustration_homescreen_default))
+    setContent(homeCard = { PatientsTabHomeCard.Illustration(R.drawable.illustration_homescreen_default) })
 
     composeRule.onNodeWithTag(HOME_ILLUSTRATION_TEST_TAG).assertExists()
     composeRule.onNodeWithTag(APP_UPDATE_CARD_TEST_TAG).assertDoesNotExist()
@@ -65,10 +69,25 @@ class PatientsTabScreenViewTest {
   }
 
   @Test
+  fun theIllustrationSpaceShouldBeReservedBeforeTheHomeCardIsLoaded() {
+    var homeCard by mutableStateOf<PatientsTabHomeCard?>(null)
+    setContent(homeCard = { homeCard })
+
+    composeRule.onNodeWithTag(HOME_ILLUSTRATION_TEST_TAG).assertDoesNotExist()
+    val syncIndicatorTopBeforeLoad = composeRule.onNodeWithText("Sync indicator").getUnclippedBoundsInRoot().top
+
+    homeCard = PatientsTabHomeCard.Illustration(R.drawable.illustration_homescreen_default)
+
+    composeRule.onNodeWithTag(HOME_ILLUSTRATION_TEST_TAG).assertExists()
+    val syncIndicatorTopAfterLoad = composeRule.onNodeWithText("Sync indicator").getUnclippedBoundsInRoot().top
+    assertThat(syncIndicatorTopAfterLoad).isEqualTo(syncIndicatorTopBeforeLoad)
+  }
+
+  @Test
   fun clickingOnUpdateNowInTheAppUpdateCardShouldNotifyTheScreen() {
     var clicks = 0
     setContent(
-        homeCard = PatientsTabHomeCard.CriticalAppUpdate,
+        homeCard = { PatientsTabHomeCard.CriticalAppUpdate },
         appStalenessInMonths = 3,
         onUpdateNowClick = { clicks++ }
     )
@@ -83,7 +102,7 @@ class PatientsTabScreenViewTest {
   fun clickingOnEnterDrugStockShouldNotifyTheScreen() {
     var clicks = 0
     setContent(
-        homeCard = PatientsTabHomeCard.DrugStockReminder("November 2026"),
+        homeCard = { PatientsTabHomeCard.DrugStockReminder("November 2026") },
         onEnterDrugStockClick = { clicks++ }
     )
 
@@ -144,7 +163,7 @@ class PatientsTabScreenViewTest {
   }
 
   private fun setContent(
-      homeCard: PatientsTabHomeCard? = null,
+      homeCard: () -> PatientsTabHomeCard? = { null },
       appStalenessInMonths: Int? = null,
       showSyncIndicator: Boolean = true,
       userStatus: PatientsTabUserStatus = PatientsTabUserStatus.Hidden,
@@ -158,7 +177,7 @@ class PatientsTabScreenViewTest {
     composeRule.setContent {
       SimpleTheme {
         PatientsTabScreenView(
-            homeCard = homeCard,
+            homeCard = homeCard(),
             appStalenessInMonths = appStalenessInMonths,
             showSyncIndicator = showSyncIndicator,
             userStatus = userStatus,

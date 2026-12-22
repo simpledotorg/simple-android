@@ -1,16 +1,12 @@
 package org.simple.clinic.reassignpatient.compose
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.Divider
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -21,6 +17,7 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.components.OutlinedButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.TwoButtonRow
 
 const val REASSIGN_PATIENT_FACILITY_NAME_TEST_TAG = "REASSIGN_PATIENT_FACILITY_NAME"
 const val REASSIGN_PATIENT_NOT_NOW_TEST_TAG = "REASSIGN_PATIENT_NOT_NOW"
@@ -82,41 +79,39 @@ fun ReassignPatientSheetContent(
         color = SimpleTheme.colors.material.onSurface
     )
 
-    Row(
+    TwoButtonRow(
         modifier = Modifier
-            .fillMaxWidth()
             .padding(
                 top = dimensionResource(R.dimen.spacing_24),
                 bottom = dimensionResource(R.dimen.spacing_16)
             ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-      OutlinedButton(
-          modifier = Modifier
-              .weight(1f)
-              .testTag(REASSIGN_PATIENT_NOT_NOW_TEST_TAG),
-          onClick = onNotNowClick
-      ) {
-        Text(
-            text = stringResource(R.string.scheduleappointment_not_now).uppercase(),
-            textAlign = TextAlign.Center
-        )
-      }
-
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_16)))
-
-      FilledButton(
-          modifier = Modifier
-              .weight(1f)
-              .testTag(REASSIGN_PATIENT_CHANGE_TEST_TAG),
-          onClick = onChangeClick
-      ) {
-        Text(
-            text = stringResource(R.string.change_patient_facility).uppercase(),
-            textAlign = TextAlign.Center
-        )
-      }
-    }
+        negativeButton = {
+          OutlinedButton(
+              modifier = Modifier
+                  .weight(1f)
+                  .testTag(REASSIGN_PATIENT_NOT_NOW_TEST_TAG),
+              onClick = onNotNowClick
+          ) {
+            Text(
+                text = stringResource(R.string.scheduleappointment_not_now).uppercase(),
+                textAlign = TextAlign.Center
+            )
+          }
+        },
+        positiveButton = {
+          FilledButton(
+              modifier = Modifier
+                  .weight(1f)
+                  .testTag(REASSIGN_PATIENT_CHANGE_TEST_TAG),
+              onClick = onChangeClick
+          ) {
+            Text(
+                text = stringResource(R.string.change_patient_facility).uppercase(),
+                textAlign = TextAlign.Center
+            )
+          }
+        }
+    )
   }
 }
 

@@ -1,15 +1,11 @@
 package org.simple.clinic.summary.linkId.compose
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
@@ -20,6 +16,7 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.OutlinedButton
 import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.TwoButtonRow
 
 const val LINK_ID_PATIENT_NAME_TEST_TAG = "LINK_ID_PATIENT_NAME"
 const val LINK_ID_CANCEL_TEST_TAG = "LINK_ID_CANCEL"
@@ -68,40 +65,37 @@ fun LinkIdWithPatientSheetContent(
         color = SimpleTheme.colors.material.onSurface
     )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = dimensionResource(R.dimen.spacing_32)),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-      OutlinedButton(
-          modifier = Modifier
-              .weight(1f)
-              .testTag(LINK_ID_CANCEL_TEST_TAG),
-          onClick = onCancelClick
-      ) {
-        Text(
-            text = stringResource(R.string.linkidwithpatient_button_back).uppercase(),
-            textAlign = TextAlign.Center
-        )
-      }
-
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_16)))
-
-      ProgressFilledButton(
-          modifier = Modifier
-              .weight(1f)
-              .testTag(LINK_ID_ADD_TEST_TAG),
-          progressModifier = Modifier.testTag(LINK_ID_ADD_PROGRESS_TEST_TAG),
-          isInProgress = isAddInProgress,
-          onClick = onAddClick
-      ) {
-        Text(
-            text = stringResource(R.string.linkidwithpatient_button_yes).uppercase(),
-            textAlign = TextAlign.Center
-        )
-      }
-    }
+    TwoButtonRow(
+        modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_32)),
+        negativeButton = {
+          OutlinedButton(
+              modifier = Modifier
+                  .weight(1f)
+                  .testTag(LINK_ID_CANCEL_TEST_TAG),
+              onClick = onCancelClick
+          ) {
+            Text(
+                text = stringResource(R.string.linkidwithpatient_button_back).uppercase(),
+                textAlign = TextAlign.Center
+            )
+          }
+        },
+        positiveButton = {
+          ProgressFilledButton(
+              modifier = Modifier
+                  .weight(1f)
+                  .testTag(LINK_ID_ADD_TEST_TAG),
+              progressModifier = Modifier.testTag(LINK_ID_ADD_PROGRESS_TEST_TAG),
+              isInProgress = isAddInProgress,
+              onClick = onAddClick
+          ) {
+            Text(
+                text = stringResource(R.string.linkidwithpatient_button_yes).uppercase(),
+                textAlign = TextAlign.Center
+            )
+          }
+        }
+    )
   }
 }
 

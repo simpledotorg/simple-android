@@ -1,25 +1,15 @@
 package org.simple.clinic.confirmremoveid.compose
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.Surface
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
-import org.simple.clinic.common.ui.components.FilledButton
-import org.simple.clinic.common.ui.components.OutlinedButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import androidx.compose.foundation.layout.PaddingValues
+import org.simple.clinic.common.ui.components.ConfirmationSheetContent
 
 const val CONFIRM_REMOVE_ID_BACK_TEST_TAG = "CONFIRM_REMOVE_ID_BACK"
 const val CONFIRM_REMOVE_ID_REMOVE_TEST_TAG = "CONFIRM_REMOVE_ID_REMOVE"
@@ -32,63 +22,21 @@ fun ConfirmRemoveIdSheetContent(
     title: String = stringResource(R.string.confirmremoveid_title),
     message: String = stringResource(R.string.confirmremoveid_message),
 ) {
-  Column(modifier = modifier.fillMaxWidth()) {
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = dimensionResource(R.dimen.spacing_24)),
-        text = title,
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.h6,
-        color = SimpleTheme.colors.material.onSurface
-    )
-
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(
-                top = dimensionResource(R.dimen.spacing_24),
-                bottom = dimensionResource(R.dimen.spacing_8)
-            ),
-        text = message,
-        textAlign = TextAlign.Center,
-        style = SimpleTheme.typography.material.h5,
-        color = SimpleTheme.colors.material.onSurface
-    )
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(dimensionResource(R.dimen.spacing_16)),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-      OutlinedButton(
-          modifier = Modifier
-              .weight(1f)
-              .testTag(CONFIRM_REMOVE_ID_BACK_TEST_TAG),
-          onClick = onBackClick
-      ) {
-        Text(
-            text = stringResource(R.string.confirmremoveid_back).uppercase(),
-            textAlign = TextAlign.Center
-        )
-      }
-
-      Spacer(modifier = Modifier.width(dimensionResource(R.dimen.spacing_16)))
-
-      FilledButton(
-          modifier = Modifier
-              .weight(1f)
-              .testTag(CONFIRM_REMOVE_ID_REMOVE_TEST_TAG),
-          onClick = onRemoveClick
-      ) {
-        Text(
-            text = stringResource(R.string.confirmremoveid_remove).uppercase(),
-            textAlign = TextAlign.Center
-        )
-      }
-    }
-  }
+  ConfirmationSheetContent(
+      modifier = modifier,
+      title = title,
+      message = message,
+      negativeButtonText = stringResource(R.string.confirmremoveid_back),
+      positiveButtonText = stringResource(R.string.confirmremoveid_remove),
+      onNegativeClick = onBackClick,
+      onPositiveClick = onRemoveClick,
+      messagePadding = PaddingValues(
+          top = dimensionResource(R.dimen.spacing_24),
+          bottom = dimensionResource(R.dimen.spacing_8)
+      ),
+      negativeButtonTestTag = CONFIRM_REMOVE_ID_BACK_TEST_TAG,
+      positiveButtonTestTag = CONFIRM_REMOVE_ID_REMOVE_TEST_TAG
+  )
 }
 
 @Preview

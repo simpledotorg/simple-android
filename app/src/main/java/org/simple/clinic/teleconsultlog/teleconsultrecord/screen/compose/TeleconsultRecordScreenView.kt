@@ -1,20 +1,13 @@
 package org.simple.clinic.teleconsultlog.teleconsultrecord.screen.compose
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -46,6 +39,7 @@ import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.teleconsultlog.teleconsultrecord.TeleconsultationType
+import org.simple.clinic.common.ui.components.ButtonFrame
 
 const val TELECONSULT_RECORD_BACK_TEST_TAG = "TELECONSULT_RECORD_BACK"
 const val TELECONSULT_RECORD_TITLE_TEST_TAG = "TELECONSULT_RECORD_TITLE"
@@ -206,13 +200,7 @@ fun TeleconsultRecordScreenView(
       }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(SimpleTheme.colors.material.primaryVariant)
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(dimensionResource(R.dimen.spacing_12))
-    ) {
+    ButtonFrame {
       ProgressFilledButton(
           modifier = Modifier
               .fillMaxWidth()

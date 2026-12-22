@@ -4,17 +4,12 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
@@ -69,6 +64,7 @@ import org.simple.clinic.instantsearch.InstantSearchResultsItemType.SearchResult
 import org.simple.clinic.patient.PatientAgeDetails
 import java.time.LocalDate
 import java.util.UUID
+import org.simple.clinic.common.ui.components.ButtonFrame
 
 const val SEARCH_QUERY_TEST_TAG = "INSTANT_SEARCH_QUERY"
 const val SEARCH_RESULTS_TEST_TAG = "INSTANT_SEARCH_RESULTS"
@@ -388,32 +384,23 @@ private fun SearchResultsHeader(
 
 @Composable
 private fun RegisterNewPatientFrame(onClick: () -> Unit) {
-  Surface(
-      color = SimpleTheme.colors.material.primaryVariant,
-      elevation = 20.dp
-  ) {
-    Column(
+  ButtonFrame(elevation = dimensionResource(R.dimen.elevation_bottom_frame)) {
+    Text(
+        modifier = Modifier
+            .align(Alignment.CenterHorizontally)
+            .padding(vertical = dimensionResource(R.dimen.spacing_4)),
+        text = stringResource(R.string.patientsearchresults_register_patient_rationale),
+        textAlign = TextAlign.Center,
+        style = SimpleTheme.typography.material.body2,
+        color = SimpleTheme.colors.material.onSurface
+    )
+    FilledButton(
         modifier = Modifier
             .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(dimensionResource(R.dimen.spacing_12)),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .testTag(REGISTER_NEW_PATIENT_TEST_TAG),
+        onClick = onClick
     ) {
-      Text(
-          modifier = Modifier.padding(vertical = dimensionResource(R.dimen.spacing_4)),
-          text = stringResource(R.string.patientsearchresults_register_patient_rationale),
-          textAlign = TextAlign.Center,
-          style = SimpleTheme.typography.material.body2,
-          color = SimpleTheme.colors.material.onSurface
-      )
-      FilledButton(
-          modifier = Modifier
-              .fillMaxWidth()
-              .testTag(REGISTER_NEW_PATIENT_TEST_TAG),
-          onClick = onClick
-      ) {
-        Text(text = stringResource(R.string.patientsearchresults_register_patient).uppercase())
-      }
+      Text(text = stringResource(R.string.patientsearchresults_register_patient).uppercase())
     }
   }
 }

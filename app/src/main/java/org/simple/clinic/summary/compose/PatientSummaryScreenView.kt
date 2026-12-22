@@ -1,7 +1,6 @@
 package org.simple.clinic.summary.compose
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.CircularProgressIndicator
@@ -33,11 +31,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleGreenTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ButtonFrame
 
 const val PATIENT_SUMMARY_PROGRESS_TEST_TAG = "PATIENT_SUMMARY_PROGRESS"
 const val PATIENT_SUMMARY_CONTENT_TEST_TAG = "PATIENT_SUMMARY_CONTENT"
@@ -46,8 +44,6 @@ const val PATIENT_SUMMARY_DONE_BUTTON_TEST_TAG = "PATIENT_SUMMARY_DONE_BUTTON"
 const val PATIENT_SUMMARY_TELECONSULT_BUTTON_TEST_TAG = "PATIENT_SUMMARY_TELECONSULT_BUTTON"
 const val PATIENT_SUMMARY_LOG_TELECONSULT_BUTTON_TEST_TAG = "PATIENT_SUMMARY_LOG_TELECONSULT_BUTTON"
 
-private val BUTTON_FRAME_PADDING = 12.dp
-private val REGISTERED_FACILITY_TOP_PADDING = 2.dp
 
 @Composable
 fun PatientSummaryScreenView(
@@ -128,7 +124,7 @@ private fun RegisteredFacility(registeredFacilityNameAndDate: String) {
       modifier = Modifier
           .fillMaxWidth()
           .padding(
-              top = REGISTERED_FACILITY_TOP_PADDING,
+              top = dimensionResource(R.dimen.spacing_2),
               bottom = dimensionResource(R.dimen.spacing_24)
           )
           .testTag(PATIENT_SUMMARY_REGISTERED_FACILITY_TEST_TAG),
@@ -145,53 +141,48 @@ private fun DoneButtonFrame(
     onDoneClick: () -> Unit,
     onTeleconsultClick: () -> Unit,
 ) {
-  Row(
-      modifier = Modifier
-          .fillMaxWidth()
-          .background(SimpleTheme.colors.material.primaryVariant)
-          .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom))
-          .padding(BUTTON_FRAME_PADDING)
+  ButtonFrame(
+      windowInsets = WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
   ) {
-    if (showTeleconsultButton) {
-      SimpleGreenTheme {
-        FilledButton(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = dimensionResource(R.dimen.spacing_8))
-                .testTag(PATIENT_SUMMARY_TELECONSULT_BUTTON_TEST_TAG),
-            onClick = onTeleconsultClick
-        ) {
-          Text(text = stringResource(R.string.patientsummary_teleconsult).uppercase())
+    Row {
+      if (showTeleconsultButton) {
+        SimpleGreenTheme {
+          FilledButton(
+              modifier = Modifier
+                  .weight(1f)
+                  .padding(end = dimensionResource(R.dimen.spacing_8))
+                  .testTag(PATIENT_SUMMARY_TELECONSULT_BUTTON_TEST_TAG),
+              onClick = onTeleconsultClick
+          ) {
+            Text(text = stringResource(R.string.patientsummary_teleconsult).uppercase())
+          }
         }
       }
-    }
 
-    FilledButton(
-        modifier = Modifier
-            .weight(1f)
-            .padding(start = if (showTeleconsultButton) dimensionResource(R.dimen.spacing_8) else 0.dp)
-            .testTag(PATIENT_SUMMARY_DONE_BUTTON_TEST_TAG),
-        icon = {
-          Icon(
-              painter = painterResource(R.drawable.ic_done_24dp),
-              contentDescription = null
-          )
-        },
-        onClick = onDoneClick
-    ) {
-      Text(text = stringResource(R.string.patientsummary_finish_saving_patient).uppercase())
+      FilledButton(
+          modifier = Modifier
+              .weight(1f)
+              .padding(start = if (showTeleconsultButton) dimensionResource(R.dimen.spacing_8) else dimensionResource(R.dimen.spacing_0))
+              .testTag(PATIENT_SUMMARY_DONE_BUTTON_TEST_TAG),
+          icon = {
+            Icon(
+                painter = painterResource(R.drawable.ic_done_24dp),
+                contentDescription = null
+            )
+          },
+          onClick = onDoneClick
+      ) {
+        Text(text = stringResource(R.string.patientsummary_finish_saving_patient).uppercase())
+      }
     }
   }
 }
 
 @Composable
 private fun LogTeleconsultButtonFrame(onLogTeleconsultClick: () -> Unit) {
-  Box(
-      modifier = Modifier
-          .fillMaxWidth()
-          .background(colorResource(org.simple.clinic.common.R.color.simple_green_100))
-          .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom))
-          .padding(BUTTON_FRAME_PADDING)
+  ButtonFrame(
+      backgroundColor = colorResource(org.simple.clinic.common.R.color.simple_green_100),
+      windowInsets = WindowInsets.navigationBars.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
   ) {
     SimpleGreenTheme {
       FilledButton(

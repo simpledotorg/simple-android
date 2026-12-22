@@ -45,6 +45,8 @@ import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.ButtonFrame
+import org.simple.clinic.common.ui.components.ButtonFrameDefaults
 
 const val CUSTOM_DRUG_ENTRY_PROGRESS_TEST_TAG = "CUSTOM_DRUG_ENTRY_PROGRESS"
 const val CUSTOM_DRUG_ENTRY_TITLE_TEST_TAG = "CUSTOM_DRUG_ENTRY_TITLE"
@@ -126,12 +128,9 @@ fun CustomDrugEntrySheetView(
         )
       }
 
-      Box(
-          modifier = Modifier
-              .padding(top = dimensionResource(R.dimen.spacing_24))
-              .fillMaxWidth()
-              .background(SimpleTheme.colors.material.primaryVariant)
-              .padding(dimensionResource(R.dimen.spacing_12))
+      ButtonFrame(
+          modifier = Modifier.padding(top = dimensionResource(R.dimen.spacing_24)),
+          windowInsets = ButtonFrameDefaults.NoWindowInsets
       ) {
         ProgressFilledButton(
             modifier = Modifier

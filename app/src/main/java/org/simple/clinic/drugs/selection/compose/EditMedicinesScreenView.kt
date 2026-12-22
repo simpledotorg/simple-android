@@ -1,20 +1,14 @@
 package org.simple.clinic.drugs.selection.compose
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -57,6 +51,7 @@ import org.simple.clinic.storage.Timestamps
 import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency
 import java.time.Instant
 import java.util.UUID
+import org.simple.clinic.common.ui.components.ButtonFrame
 
 const val EDIT_MEDICINES_BACK_TEST_TAG = "EDIT_MEDICINES_BACK"
 const val EDIT_MEDICINES_LIST_TEST_TAG = "EDIT_MEDICINES_LIST"
@@ -111,13 +106,7 @@ fun EditMedicinesScreenView(
         onAddNewPrescriptionClick = onAddNewPrescriptionClick
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(SimpleTheme.colors.material.primaryVariant)
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(dimensionResource(R.dimen.spacing_12))
-    ) {
+    ButtonFrame {
       if (showDoneButton) {
         FilledButton(
             modifier = Modifier

@@ -18,7 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
-import org.simple.clinic.monthlyreports.compose.MonthlyReportsButtonFrame
+import androidx.compose.foundation.layout.PaddingValues
+import org.simple.clinic.common.ui.components.FilledButtonWithFrame
 
 const val MONTHLY_REPORT_COMPLETE_DONE_BUTTON_TEST_TAG = "MONTHLY_REPORT_COMPLETE_DONE_BUTTON"
 const val MONTHLY_REPORT_COMPLETE_SUBMITTED_TEXT_TEST_TAG = "MONTHLY_REPORT_COMPLETE_SUBMITTED_TEXT"
@@ -59,12 +60,14 @@ fun MonthlyReportCompleteScreenView(
       )
     }
 
-    MonthlyReportsButtonFrame(
+    FilledButtonWithFrame(
         modifier = Modifier.align(Alignment.BottomCenter),
-        text = stringResource(R.string.reports_done),
-        buttonTestTag = MONTHLY_REPORT_COMPLETE_DONE_BUTTON_TEST_TAG,
+        testTag = MONTHLY_REPORT_COMPLETE_DONE_BUTTON_TEST_TAG,
+        contentPadding = PaddingValues(dimensionResource(R.dimen.spacing_20)),
         onClick = onDoneClick
-    )
+    ) {
+      Text(text = stringResource(R.string.reports_done).uppercase())
+    }
   }
 }
 

@@ -9,21 +9,15 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -68,6 +62,7 @@ import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.patient.Gender
 import kotlin.math.roundToInt
 import org.simple.clinic.common.ui.components.TextButton
+import org.simple.clinic.common.ui.components.ButtonFrame
 
 const val PATIENT_FORM_FULL_NAME_TEST_TAG = "PATIENT_FORM_FULL_NAME"
 const val PATIENT_FORM_PHONE_NUMBER_TEST_TAG = "PATIENT_FORM_PHONE_NUMBER"
@@ -517,13 +512,7 @@ fun PatientFormSaveButtonFrame(
     buttonTestTag: String,
     progressTestTag: String,
 ) {
-  Box(
-      modifier = Modifier
-          .fillMaxWidth()
-          .background(SimpleTheme.colors.material.primaryVariant)
-          .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-          .padding(dimensionResource(R.dimen.spacing_12))
-  ) {
+  ButtonFrame {
     ProgressFilledButton(
         modifier = Modifier
             .fillMaxWidth()

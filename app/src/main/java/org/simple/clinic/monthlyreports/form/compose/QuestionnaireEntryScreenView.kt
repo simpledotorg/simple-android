@@ -29,11 +29,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
-import org.simple.clinic.monthlyreports.compose.MonthlyReportsButtonFrame
 import org.simple.clinic.monthlyreports.compose.MonthlyReportsToolbar
 import org.simple.clinic.questionnaire.component.HeaderComponentData
 import org.simple.clinic.questionnaire.component.ParagraphComponentData
 import org.simple.clinic.questionnaire.component.ViewGroupComponentData
+import androidx.compose.foundation.layout.PaddingValues
+import org.simple.clinic.common.ui.components.FilledButtonWithFrame
 
 const val QUESTIONNAIRE_ENTRY_SUBMIT_BUTTON_TEST_TAG = "QUESTIONNAIRE_ENTRY_SUBMIT_BUTTON"
 const val QUESTIONNAIRE_ENTRY_SUBMITTED_BANNER_TEST_TAG = "QUESTIONNAIRE_ENTRY_SUBMITTED_BANNER"
@@ -78,11 +79,13 @@ fun QuestionnaireEntryScreenView(
       }
     }
 
-    MonthlyReportsButtonFrame(
-        text = stringResource(R.string.reports_submit_btn_text),
-        buttonTestTag = QUESTIONNAIRE_ENTRY_SUBMIT_BUTTON_TEST_TAG,
+    FilledButtonWithFrame(
+        testTag = QUESTIONNAIRE_ENTRY_SUBMIT_BUTTON_TEST_TAG,
+        contentPadding = PaddingValues(dimensionResource(R.dimen.spacing_20)),
         onClick = onSubmitClick
-    )
+    ) {
+      Text(text = stringResource(R.string.reports_submit_btn_text).uppercase())
+    }
   }
 }
 

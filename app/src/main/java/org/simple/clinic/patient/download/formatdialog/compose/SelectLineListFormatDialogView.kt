@@ -10,7 +10,6 @@ import androidx.compose.material.RadioButton
 import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +22,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.patient.download.PatientLineListFileFormat
+import org.simple.clinic.common.ui.components.TextButton
+import androidx.compose.material.ButtonDefaults
+import androidx.compose.foundation.layout.defaultMinSize
 
 const val SELECT_LINE_LIST_FORMAT_PDF_TEST_TAG = "SELECT_LINE_LIST_FORMAT_PDF"
 const val SELECT_LINE_LIST_FORMAT_CSV_TEST_TAG = "SELECT_LINE_LIST_FORMAT_CSV"
@@ -79,7 +81,9 @@ fun SelectLineListFormatDialogView(
 
     Row(modifier = Modifier.align(Alignment.End)) {
       TextButton(
-          modifier = Modifier.testTag(SELECT_LINE_LIST_FORMAT_CANCEL_TEST_TAG),
+          modifier = Modifier
+              .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
+              .testTag(SELECT_LINE_LIST_FORMAT_CANCEL_TEST_TAG),
           onClick = onCancelClick
       ) {
         Text(
@@ -90,6 +94,7 @@ fun SelectLineListFormatDialogView(
 
       TextButton(
           modifier = Modifier
+              .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
               .padding(start = dimensionResource(R.dimen.spacing_8))
               .testTag(SELECT_LINE_LIST_FORMAT_DOWNLOAD_TEST_TAG),
           onClick = onDownloadClick

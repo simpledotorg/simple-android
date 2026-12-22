@@ -25,7 +25,6 @@ import androidx.compose.material.TabRow
 import androidx.compose.material.TabRowDefaults
 import androidx.compose.material.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +43,8 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import java.text.NumberFormat
 import java.util.Locale
+import org.simple.clinic.common.ui.components.TextButton
+import androidx.compose.foundation.layout.defaultMinSize
 
 const val FACILITY_SELECT_BUTTON_TEST_TAG = "HOME_FACILITY_SELECT_BUTTON"
 const val HELP_BUTTON_TEST_TAG = "HOME_HELP_BUTTON"
@@ -91,7 +92,9 @@ fun HomeScreenTopBar(
 
       Box(modifier = Modifier.weight(1f)) {
         TextButton(
-            modifier = Modifier.testTag(FACILITY_SELECT_BUTTON_TEST_TAG),
+            modifier = Modifier
+                .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
+                .testTag(FACILITY_SELECT_BUTTON_TEST_TAG),
             colors = ButtonDefaults.textButtonColors(contentColor = onToolbarColor),
             onClick = onFacilityClick
         ) {

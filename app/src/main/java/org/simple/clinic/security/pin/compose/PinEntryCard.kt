@@ -12,14 +12,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.Card
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +36,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.spotify.mobius.Connection
 import com.spotify.mobius.android.MobiusAndroid
 import com.spotify.mobius.rx2.RxMobius
@@ -63,6 +60,7 @@ import java.time.Duration
 import java.time.Instant
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import org.simple.clinic.common.ui.components.TextButton
 
 const val PIN_ENTRY_PIN_FIELD_TEST_TAG = "PIN_ENTRY_PIN_FIELD"
 const val PIN_ENTRY_ERROR_TEST_TAG = "PIN_ENTRY_ERROR"
@@ -250,7 +248,6 @@ fun PinEntryCardContent(
           TextButton(
               modifier = Modifier
                   .padding(top = dimensionResource(R.dimen.spacing_16))
-                  .heightIn(min = 48.dp)
                   .testTag(PIN_ENTRY_FORGOT_PIN_TEST_TAG),
               enabled = !showProgress,
               onClick = onForgotPinClick

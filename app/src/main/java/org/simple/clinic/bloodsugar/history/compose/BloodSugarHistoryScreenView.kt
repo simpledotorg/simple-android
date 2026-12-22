@@ -13,7 +13,6 @@ import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -45,6 +44,7 @@ import org.simple.clinic.patient.SyncStatus
 import org.simple.clinic.storage.Timestamps
 import java.time.Instant
 import java.util.UUID
+import org.simple.clinic.common.ui.components.TextButton
 
 const val BLOOD_SUGAR_HISTORY_BACK_TEST_TAG = "BLOOD_SUGAR_HISTORY_BACK"
 const val BLOOD_SUGAR_HISTORY_LIST_TEST_TAG = "BLOOD_SUGAR_HISTORY_LIST"

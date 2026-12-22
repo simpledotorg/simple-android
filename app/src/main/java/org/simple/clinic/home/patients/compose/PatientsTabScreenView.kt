@@ -29,7 +29,6 @@ import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Card
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +51,8 @@ import org.simple.clinic.common.ui.components.OutlinedButton
 import org.simple.clinic.common.ui.theme.SimpleInverseTheme
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.TextButton
+import androidx.compose.foundation.layout.defaultMinSize
 
 const val SEARCH_PATIENTS_BUTTON_TEST_TAG = "PATIENTS_TAB_SEARCH_PATIENTS_BUTTON"
 const val SCAN_SIMPLE_CARD_BUTTON_TEST_TAG = "PATIENTS_TAB_SCAN_SIMPLE_CARD_BUTTON"
@@ -433,6 +434,7 @@ private fun UserStatusSnackbar(
     if (actionText != null) {
       TextButton(
           modifier = Modifier
+              .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
               .semantics { testTagsAsResourceId = true }
               .testTag(actionTestTag),
           colors = ButtonDefaults.textButtonColors(

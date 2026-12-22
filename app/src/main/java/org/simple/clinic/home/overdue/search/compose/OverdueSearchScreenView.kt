@@ -27,7 +27,6 @@ import androidx.compose.material.IconButton
 import androidx.compose.material.LinearProgressIndicator
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -65,6 +64,7 @@ import org.simple.clinic.home.overdue.search.OverdueAppointmentSearchListItem.Ov
 import org.simple.clinic.home.overdue.search.OverdueAppointmentSearchListItem.SelectAllOverdueAppointmentButton
 import org.simple.clinic.patient.Gender
 import java.util.UUID
+import org.simple.clinic.common.ui.components.TextButton
 
 const val OVERDUE_SEARCH_RESULTS_TEST_TAG = "OVERDUE_SEARCH_RESULTS"
 const val OVERDUE_SEARCH_NO_RESULTS_TEST_TAG = "OVERDUE_SEARCH_NO_RESULTS"

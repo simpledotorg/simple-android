@@ -26,7 +26,6 @@ import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -58,6 +57,8 @@ import org.simple.clinic.common.ui.components.MeasurementTextField
 import org.simple.clinic.common.ui.components.MeasurementTextFieldDefaults
 import org.simple.clinic.common.ui.theme.SimpleRedTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.TextButton
+import androidx.compose.material.ButtonDefaults
 
 const val BLOOD_SUGAR_ENTRY_TITLE_TEST_TAG = "BLOOD_SUGAR_ENTRY_TITLE"
 const val BLOOD_SUGAR_READING_TEST_TAG = "BLOOD_SUGAR_READING"
@@ -334,11 +335,12 @@ private fun BloodSugarEntryHeader(
       SimpleRedTheme {
         TextButton(
             modifier = Modifier
-                .padding(end = 10.dp)
+                .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
+                .padding(end = dimensionResource(R.dimen.spacing_10))
                 .testTag(BLOOD_SUGAR_REMOVE_TEST_TAG),
             contentPadding = PaddingValues(
                 start = dimensionResource(R.dimen.spacing_8),
-                top = 14.dp,
+                top = dimensionResource(R.dimen.spacing_14),
                 end = dimensionResource(R.dimen.spacing_8),
                 bottom = dimensionResource(R.dimen.spacing_4)
             ),

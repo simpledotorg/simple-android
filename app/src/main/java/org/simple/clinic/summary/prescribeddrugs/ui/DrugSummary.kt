@@ -48,6 +48,7 @@ fun DrugSummary(
           .then(modifier)
   ) {
     TextButton(
+        textStyle = SimpleTheme.typography.buttonBig,
         leadingIcon = {
           val icon = if (prescribedDrugs.isNotEmpty()) {
             painterResource(id = R.drawable.ic_edit_medicine)

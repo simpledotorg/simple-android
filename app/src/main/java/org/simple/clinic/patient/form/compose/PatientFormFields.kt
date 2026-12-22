@@ -33,7 +33,6 @@ import androidx.compose.material.LocalMinimumInteractiveComponentEnforcement
 import androidx.compose.material.RadioButton
 import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -68,6 +67,7 @@ import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.patient.Gender
 import kotlin.math.roundToInt
+import org.simple.clinic.common.ui.components.TextButton
 
 const val PATIENT_FORM_FULL_NAME_TEST_TAG = "PATIENT_FORM_FULL_NAME"
 const val PATIENT_FORM_PHONE_NUMBER_TEST_TAG = "PATIENT_FORM_PHONE_NUMBER"

@@ -12,7 +12,6 @@ import androidx.compose.material.Card
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -59,6 +58,9 @@ import org.simple.clinic.widgets.UiEvent
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import org.simple.clinic.common.ui.components.TextButton
+import androidx.compose.material.ButtonDefaults
+import androidx.compose.foundation.layout.defaultMinSize
 
 const val TELECONSULT_MEDICINES_EDIT_TEST_TAG = "TELECONSULT_MEDICINES_EDIT"
 const val TELECONSULT_MEDICINES_EMPTY_TEST_TAG = "TELECONSULT_MEDICINES_EMPTY"
@@ -213,7 +215,9 @@ fun TeleconsultMedicinesContent(
         )
 
         TextButton(
-            modifier = Modifier.testTag(TELECONSULT_MEDICINES_EDIT_TEST_TAG),
+            modifier = Modifier
+                .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
+                .testTag(TELECONSULT_MEDICINES_EDIT_TEST_TAG),
             onClick = onEditClick
         ) {
           Text(

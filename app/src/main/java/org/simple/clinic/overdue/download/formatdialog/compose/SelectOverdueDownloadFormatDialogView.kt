@@ -13,7 +13,6 @@ import androidx.compose.material.RadioButton
 import androidx.compose.material.RadioButtonDefaults
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.overdue.download.OverdueListFileFormat
+import org.simple.clinic.common.ui.components.TextButton
+import androidx.compose.material.ButtonDefaults
+import androidx.compose.foundation.layout.defaultMinSize
 
 const val SELECT_OVERDUE_DOWNLOAD_FORMAT_TITLE_TEST_TAG = "SELECT_OVERDUE_DOWNLOAD_FORMAT_TITLE"
 const val SELECT_OVERDUE_DOWNLOAD_FORMAT_PDF_TEST_TAG = "SELECT_OVERDUE_DOWNLOAD_FORMAT_PDF"
@@ -109,7 +111,9 @@ fun SelectOverdueDownloadFormatDialogView(
 
     Row(modifier = Modifier.align(Alignment.End)) {
       TextButton(
-          modifier = Modifier.testTag(SELECT_OVERDUE_DOWNLOAD_FORMAT_CANCEL_TEST_TAG),
+          modifier = Modifier
+              .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
+              .testTag(SELECT_OVERDUE_DOWNLOAD_FORMAT_CANCEL_TEST_TAG),
           onClick = onCancelClick
       ) {
         Text(
@@ -121,6 +125,7 @@ fun SelectOverdueDownloadFormatDialogView(
       if (showPositiveButton && positiveButtonLabelRes != null) {
         TextButton(
             modifier = Modifier
+                .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
                 .padding(start = dimensionResource(R.dimen.spacing_8))
                 .testTag(SELECT_OVERDUE_DOWNLOAD_FORMAT_POSITIVE_TEST_TAG),
             onClick = onPositiveClick

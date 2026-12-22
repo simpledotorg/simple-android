@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -45,6 +44,9 @@ import org.simple.clinic.recentpatientsview.SeeAllItem
 import org.simple.clinic.recentpatientsview.SeeAllItemClicked
 import org.simple.clinic.widgets.UiEvent
 import java.util.UUID
+import org.simple.clinic.common.ui.components.TextButton
+import androidx.compose.material.ButtonDefaults
+import androidx.compose.foundation.layout.defaultMinSize
 
 const val NO_RECENT_PATIENTS_TEST_TAG = "NO_RECENT_PATIENTS"
 const val SEE_ALL_RECENT_PATIENTS_TEST_TAG = "SEE_ALL_RECENT_PATIENTS"
@@ -144,6 +146,7 @@ fun RecentPatientsContent(
           SeeAllItem -> key(SeeAllItem) {
             TextButton(
                 modifier = Modifier
+                    .defaultMinSize(minHeight = ButtonDefaults.MinHeight)
                     .testTag(SEE_ALL_RECENT_PATIENTS_TEST_TAG)
                     .fillMaxWidth()
                     .padding(horizontal = dimensionResource(R.dimen.spacing_4)),

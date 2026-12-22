@@ -10,11 +10,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Card
-import androidx.compose.material.OutlinedButton
+import org.simple.clinic.common.ui.components.OutlinedButton
 import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -29,12 +28,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
 import io.reactivex.rxkotlin.ofType
@@ -255,7 +254,7 @@ fun TeleconsultDoctorInfoContent(
       )
 
       val signatureShape = RoundedCornerShape(dimensionResource(R.dimen.spacing_4))
-      val outlineColor = SimpleTheme.colors.material.onSurface.copy(alpha = 0.34f)
+      val outlineColor = colorResource(org.simple.clinic.common.R.color.color_on_surface_34)
 
       if (signature != null) {
         Box(
@@ -264,7 +263,7 @@ fun TeleconsultDoctorInfoContent(
                 .padding(top = dimensionResource(R.dimen.spacing_16))
                 .height(dimensionResource(R.dimen.spacing_48))
                 .clip(signatureShape)
-                .border(BorderStroke(1.dp, outlineColor), signatureShape)
+                .border(BorderStroke(dimensionResource(R.dimen.spacing_1), outlineColor), signatureShape)
                 .clickable(onClick = onAddSignatureClick)
                 .padding(vertical = dimensionResource(R.dimen.spacing_4))
                 .testTag(TELECONSULT_DOCTOR_INFO_SIGNATURE_TEST_TAG)
@@ -281,15 +280,11 @@ fun TeleconsultDoctorInfoContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = dimensionResource(R.dimen.spacing_16))
-                .heightIn(min = 48.dp)
                 .testTag(TELECONSULT_DOCTOR_INFO_ADD_SIGNATURE_TEST_TAG),
-            border = BorderStroke(1.dp, outlineColor),
+            borderColor = outlineColor,
             onClick = onAddSignatureClick
         ) {
-          Text(
-              text = stringResource(R.string.view_teleconsult_doctor_info_add_signature).uppercase(),
-              style = SimpleTheme.typography.buttonBig
-          )
+          Text(text = stringResource(R.string.view_teleconsult_doctor_info_add_signature).uppercase())
         }
       }
 

@@ -1,8 +1,10 @@
 package org.simple.clinic.common.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
@@ -21,10 +23,14 @@ fun ProgressFilledButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     progressModifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
 ) {
   FilledButton(
       modifier = modifier,
+      enabled = enabled,
+      contentPadding = contentPadding,
       onClick = {
         if (!isInProgress) onClick()
       }

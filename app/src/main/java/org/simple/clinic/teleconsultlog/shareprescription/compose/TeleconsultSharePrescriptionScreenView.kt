@@ -5,7 +5,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,14 +24,11 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Card
-import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Divider
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.OutlinedButton
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
@@ -54,7 +49,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import kotlinx.coroutines.launch
 import org.simple.clinic.R
@@ -62,6 +56,8 @@ import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleGreenTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionItem
+import org.simple.clinic.common.ui.components.ProgressFilledButton
+import org.simple.clinic.common.ui.components.OutlinedButton
 
 const val TELECONSULT_SHARE_PRESCRIPTION_BACK_TEST_TAG = "TELECONSULT_SHARE_PRESCRIPTION_BACK"
 const val TELECONSULT_SHARE_PRESCRIPTION_CONTENT_TEST_TAG = "TELECONSULT_SHARE_PRESCRIPTION_CONTENT"
@@ -208,17 +204,13 @@ fun TeleconsultSharePrescriptionScreenView(
           modifier = Modifier
               .fillMaxWidth()
               .padding(horizontal = dimensionResource(R.dimen.spacing_16))
-              .defaultMinSize(minHeight = dimensionResource(R.dimen.spacing_48))
               .testTag(TELECONSULT_SHARE_PRESCRIPTION_DONE_TEST_TAG),
           onClick = onDoneClick,
-          shape = buttonShape(),
-          border = BorderStroke(1.dp, SimpleTheme.colors.material.primary),
           colors = ButtonDefaults.outlinedButtonColors(backgroundColor = ComposeColor.Transparent),
           contentPadding = buttonContentPadding()
       ) {
         Text(
             text = stringResource(R.string.screen_teleconsult_share_prescription_done).uppercase(),
-            style = SimpleTheme.typography.buttonBig,
             textAlign = TextAlign.Center
         )
       }
@@ -405,36 +397,23 @@ private fun ProgressButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-  Button(
-      modifier = modifier.defaultMinSize(minHeight = dimensionResource(R.dimen.spacing_48)),
-      onClick = {
-        if (!isInProgress) onClick()
-      },
-      shape = buttonShape(),
-      contentPadding = buttonContentPadding()
+  ProgressFilledButton(
+      modifier = modifier,
+      isInProgress = isInProgress,
+      contentPadding = buttonContentPadding(),
+      onClick = onClick
   ) {
-    if (isInProgress) {
-      CircularProgressIndicator(
-          modifier = Modifier.size(dimensionResource(R.dimen.spacing_24)),
-          color = SimpleTheme.colors.material.onPrimary
-      )
-    } else {
-      Icon(
-          painter = painterResource(iconRes),
-          contentDescription = null
-      )
-      Spacer(modifier = Modifier.size(dimensionResource(R.dimen.spacing_8)))
-      Text(
-          text = text.uppercase(),
-          style = SimpleTheme.typography.buttonBig,
-          textAlign = TextAlign.Center
-      )
-    }
+    Icon(
+        painter = painterResource(iconRes),
+        contentDescription = null
+    )
+    Spacer(modifier = Modifier.size(dimensionResource(R.dimen.spacing_8)))
+    Text(
+        text = text.uppercase(),
+        textAlign = TextAlign.Center
+    )
   }
 }
-
-@Composable
-private fun buttonShape() = RoundedCornerShape(dimensionResource(R.dimen.spacing_2))
 
 @Composable
 private fun buttonContentPadding() = PaddingValues(

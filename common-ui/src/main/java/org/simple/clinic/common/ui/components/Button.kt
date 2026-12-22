@@ -36,6 +36,8 @@ fun OutlinedButton(
     enabled: Boolean = true,
     buttonSize: ButtonSize = ButtonSize.Default,
     borderColor: Color = SimpleTheme.colors.material.primary,
+    colors: ButtonColors = ButtonDefaults.outlinedButtonColors(),
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit
 ) {
   val minHeight = buttonSize.minHeight()
@@ -51,7 +53,9 @@ fun OutlinedButton(
         BorderStroke(width = dimensionResource(R.dimen.spacing_1), borderColor)
       } else {
         BorderStroke(width = dimensionResource(R.dimen.spacing_1), SimpleTheme.colors.material.onSurface.copy(alpha = DISABLED_BORDER_ALPHA))
-      }
+      },
+      colors = colors,
+      contentPadding = contentPadding
   ) {
     icon?.let {
       it()
@@ -70,6 +74,7 @@ fun FilledButton(
     icon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     buttonSize: ButtonSize = ButtonSize.Default,
+    contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit
 ) {
   val minHeight = buttonSize.minHeight()
@@ -81,7 +86,8 @@ fun FilledButton(
       ),
       onClick = onClick,
       enabled = enabled,
-      border = null
+      border = null,
+      contentPadding = contentPadding
   ) {
     icon?.let {
       it()

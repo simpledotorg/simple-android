@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.textPrimary
 import org.simple.clinic.patient.download.PatientLineListFileFormat
 import org.simple.clinic.common.ui.components.TextButton
 import androidx.compose.material.ButtonDefaults
@@ -51,7 +52,7 @@ fun SelectLineListFormatDialogView(
         modifier = Modifier.fillMaxWidth(),
         text = stringResource(R.string.select_patient_line_list_download_format_dialog_title_download),
         style = SimpleTheme.typography.material.h6,
-        color = SimpleTheme.colors.material.onSurface
+        color = SimpleTheme.colors.textPrimary
     )
 
     Column(

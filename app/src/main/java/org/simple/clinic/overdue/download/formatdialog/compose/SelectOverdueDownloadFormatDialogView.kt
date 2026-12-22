@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.theme.textPrimary
 import org.simple.clinic.overdue.download.OverdueListFileFormat
 import org.simple.clinic.common.ui.components.TextButton
 import androidx.compose.material.ButtonDefaults
@@ -67,7 +68,7 @@ fun SelectOverdueDownloadFormatDialogView(
                   .testTag(SELECT_OVERDUE_DOWNLOAD_FORMAT_TITLE_TEST_TAG),
               text = stringResource(titleRes),
               style = SimpleTheme.typography.material.h6,
-              color = SimpleTheme.colors.material.onSurface
+              color = SimpleTheme.colors.textPrimary
           )
         }
 

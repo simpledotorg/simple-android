@@ -7,54 +7,38 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Card
 import androidx.compose.material.CircularProgressIndicator
-import androidx.compose.material.Divider
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.spotify.mobius.Connection
 import com.spotify.mobius.android.MobiusAndroid
 import com.spotify.mobius.rx2.RxMobius
@@ -62,6 +46,7 @@ import io.reactivex.rxkotlin.ofType
 import kotlinx.coroutines.delay
 import org.simple.clinic.R
 import org.simple.clinic.ReportAnalyticsEvents
+import org.simple.clinic.common.ui.components.PinEntryField
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.security.pin.PinEntryEffect
 import org.simple.clinic.security.pin.PinEntryEffectHandler
@@ -76,6 +61,8 @@ import org.simple.clinic.security.pin.verification.PinVerificationMethod
 import org.simple.clinic.util.UtcClock
 import java.time.Duration
 import java.time.Instant
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 const val PIN_ENTRY_PIN_FIELD_TEST_TAG = "PIN_ENTRY_PIN_FIELD"
 const val PIN_ENTRY_ERROR_TEST_TAG = "PIN_ENTRY_ERROR"
@@ -84,9 +71,7 @@ const val PIN_ENTRY_BRUTE_FORCE_LOCK_TEST_TAG = "PIN_ENTRY_BRUTE_FORCE_LOCK"
 const val PIN_ENTRY_PROGRESS_TEST_TAG = "PIN_ENTRY_PROGRESS"
 
 private const val PIN_LENGTH = 4
-private const val PIN_MASK = "●"
 private const val MILLIS_IN_SECOND = 1000L
-private val PIN_FIELD_BOTTOM_INSET = 11.dp
 
 @Composable
 fun PinEntryCard(
@@ -208,8 +193,7 @@ fun PinEntryCardContent(
 
   Card(
       modifier = modifier.fillMaxWidth(),
-      shape = RoundedCornerShape(2.dp),
-      elevation = 1.dp
+      shape = SimpleTheme.shapes.small
   ) {
     Box(
         modifier = Modifier.animateContentSize(animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing))
@@ -237,14 +221,17 @@ fun PinEntryCardContent(
         if (showBruteForceLock) {
           BruteForceLock(lockTimeRemaining = lockTimeRemaining)
         } else {
-          PinField(
+          val pinFieldLabel = stringResource(R.string.pinentry_pin_number_hint)
+          PinEntryField(
               modifier = Modifier
-                  .padding(bottom = PIN_FIELD_BOTTOM_INSET)
-                  .focusRequester(focusRequester),
-              pin = pin,
+                  .focusRequester(focusRequester)
+                  .semantics { contentDescription = pinFieldLabel }
+                  .testTag(PIN_ENTRY_PIN_FIELD_TEST_TAG),
+              value = pin,
+              onValueChange = onPinChange,
+              length = PIN_LENGTH,
               enabled = !showProgress,
-              onPinChange = onPinChange,
-              onDoneClick = onDoneClick
+              keyboardActions = KeyboardActions(onDone = { onDoneClick() })
           )
         }
 
@@ -285,84 +272,6 @@ fun PinEntryCardContent(
 }
 
 @Composable
-private fun PinField(
-    pin: String,
-    enabled: Boolean,
-    onPinChange: (String) -> Unit,
-    onDoneClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isFocused by interactionSource.collectIsFocusedAsState()
-  val textStyle = SimpleTheme.typography.material.body1.copy(
-      fontSize = 18.sp,
-      fontWeight = FontWeight.Bold,
-      textAlign = TextAlign.Center
-  )
-
-  val pinFieldLabel = stringResource(R.string.pinentry_pin_number_hint)
-  BasicTextField(
-      modifier = modifier
-          .semantics { contentDescription = pinFieldLabel }
-          .testTag(PIN_ENTRY_PIN_FIELD_TEST_TAG),
-      value = pin,
-      onValueChange = { newValue ->
-        val newPin = newValue.filter { it.isDigit() }.take(PIN_LENGTH)
-        if (newPin != pin) {
-          onPinChange(newPin)
-        }
-      },
-      enabled = enabled,
-      singleLine = true,
-      textStyle = textStyle,
-      cursorBrush = SolidColor(Color.Transparent),
-      interactionSource = interactionSource,
-      keyboardOptions = KeyboardOptions(
-          keyboardType = KeyboardType.NumberPassword,
-          imeAction = ImeAction.Done,
-          autoCorrectEnabled = false
-      ),
-      keyboardActions = KeyboardActions(onDone = { onDoneClick() }),
-      decorationBox = { innerTextField ->
-        Box {
-          Box(
-              modifier = Modifier
-                  .matchParentSize()
-                  .alpha(0f)
-          ) {
-            innerTextField()
-          }
-            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_8))) {
-              repeat(PIN_LENGTH) { index ->
-                val lineColor = if (isFocused && index > pin.length) {
-                  SimpleTheme.colors.material.onSurface
-                } else {
-                  SimpleTheme.colors.material.primary
-                }
-
-                Column(
-                    modifier = Modifier.width(36.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                  Text(
-                      text = if (index < pin.length) PIN_MASK else "",
-                      style = textStyle,
-                      color = SimpleTheme.colors.material.onSurface
-                  )
-                  Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_8)))
-                  Divider(
-                      color = lineColor,
-                      thickness = dimensionResource(R.dimen.spacing_1)
-                  )
-                }
-              }
-            }
-        }
-      }
-  )
-}
-
-@Composable
 private fun BruteForceLock(
     lockTimeRemaining: LockTimeRemaining?,
     modifier: Modifier = Modifier
@@ -371,8 +280,8 @@ private fun BruteForceLock(
       modifier = modifier
           .fillMaxWidth()
           .border(
-              border = BorderStroke(width = 2.dp, color = SimpleTheme.colors.onSurface11),
-              shape = RoundedCornerShape(2.dp)
+              border = BorderStroke(width = dimensionResource(R.dimen.spacing_2), color = SimpleTheme.colors.onSurface11),
+              shape = SimpleTheme.shapes.small
           )
           .padding(dimensionResource(R.dimen.spacing_16))
           .testTag(PIN_ENTRY_BRUTE_FORCE_LOCK_TEST_TAG),

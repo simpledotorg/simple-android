@@ -18,8 +18,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
-import org.simple.clinic.registration.compose.RegistrationPinField
 import org.simple.clinic.registration.compose.RegistrationPinLayout
+import androidx.compose.foundation.text.KeyboardActions
+import org.simple.clinic.common.ui.components.PinEntryField
 
 const val PIN_TEST_TAG = "REGISTRATION_PIN"
 const val PIN_HINT_TEST_TAG = "REGISTRATION_PIN_HINT"
@@ -60,15 +61,15 @@ fun RegistrationPinScreenView(
           color = SimpleTheme.colors.material.onSurface
       )
 
-      RegistrationPinField(
+      PinEntryField(
           modifier = Modifier
               .padding(top = dimensionResource(R.dimen.spacing_24))
               .focusRequester(focusRequester)
               .testTag(PIN_TEST_TAG),
-          pin = pin,
-          pinLength = pinLength,
-          onPinChange = onPinChange,
-          onDone = onDoneClick
+          value = pin,
+          onValueChange = onPinChange,
+          length = pinLength,
+          keyboardActions = KeyboardActions(onDone = { onDoneClick() })
       )
 
       if (errorMessage == null) {

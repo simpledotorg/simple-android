@@ -19,6 +19,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import org.simple.clinic.common.ui.components.KeyboardRequestEffect
+import org.simple.clinic.common.ui.components.PinEntryField
 
 const val CREATE_PIN_TEST_TAG = "FORGOT_PIN_CREATE_PIN"
 const val CREATE_PIN_ERROR_TEST_TAG = "FORGOT_PIN_CREATE_PIN_ERROR"
@@ -76,15 +82,21 @@ fun ForgotPinCreateNewPinScreenView(
             style = SimpleTheme.typography.material.h6,
             color = SimpleTheme.colors.material.onSurface
         )
-        PinTextField(
+        val pinFocusRequester = remember { FocusRequester() }
+        KeyboardRequestEffect(
+            requestKeyboard = requestKeyboard,
+            focusRequester = pinFocusRequester,
+            onKeyboardRequested = onKeyboardRequested
+        )
+        PinEntryField(
             modifier = Modifier
                 .padding(top = dimensionResource(R.dimen.spacing_24))
+                .focusRequester(pinFocusRequester)
                 .testTag(CREATE_PIN_TEST_TAG),
-            pin = pin,
-            requestKeyboard = requestKeyboard,
-            onKeyboardRequested = onKeyboardRequested,
-            onPinChange = onPinChange,
-            onDone = onPinSubmit
+            value = pin,
+            onValueChange = onPinChange,
+            length = FORGOT_PIN_LENGTH,
+            keyboardActions = KeyboardActions(onDone = { onPinSubmit() })
         )
         AnimatedVisibility(visible = showInvalidPinError) {
           Text(

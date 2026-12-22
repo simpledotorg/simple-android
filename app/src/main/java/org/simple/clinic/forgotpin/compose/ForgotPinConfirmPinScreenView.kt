@@ -30,6 +30,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import org.simple.clinic.common.ui.components.KeyboardRequestEffect
+import org.simple.clinic.common.ui.components.PinEntryField
 
 const val CONFIRM_PIN_TEST_TAG = "FORGOT_PIN_CONFIRM_PIN"
 const val CONFIRM_PIN_BACK_TEST_TAG = "FORGOT_PIN_CONFIRM_PIN_BACK"
@@ -76,16 +82,22 @@ fun ForgotPinConfirmPinScreenView(
               style = SimpleTheme.typography.material.h6,
               color = SimpleTheme.colors.material.onSurface
           )
-          PinTextField(
+          val pinFocusRequester = remember { FocusRequester() }
+          KeyboardRequestEffect(
+              requestKeyboard = requestKeyboard,
+              focusRequester = pinFocusRequester,
+              onKeyboardRequested = onKeyboardRequested
+          )
+          PinEntryField(
               modifier = Modifier
                   .padding(top = dimensionResource(R.dimen.spacing_24))
+                  .focusRequester(pinFocusRequester)
                   .testTag(CONFIRM_PIN_TEST_TAG),
-              pin = pin,
+              value = pin,
+              onValueChange = onPinChange,
+              length = FORGOT_PIN_LENGTH,
               enabled = !showProgress,
-              requestKeyboard = requestKeyboard,
-              onKeyboardRequested = onKeyboardRequested,
-              onPinChange = onPinChange,
-              onDone = onPinSubmit
+              keyboardActions = KeyboardActions(onDone = { onPinSubmit() })
           )
           if (errorMessage != null) {
             Text(

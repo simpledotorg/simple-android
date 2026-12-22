@@ -33,6 +33,12 @@ import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import org.simple.clinic.common.ui.components.KeyboardRequestEffect
+import org.simple.clinic.common.ui.components.PinEntryField
 
 const val ENTER_OTP_BACK_TEST_TAG = "ENTER_OTP_BACK"
 const val ENTER_OTP_FIELD_TEST_TAG = "ENTER_OTP_FIELD"
@@ -42,7 +48,6 @@ const val ENTER_OTP_SMS_SENT_TEST_TAG = "ENTER_OTP_SMS_SENT"
 const val ENTER_OTP_PROGRESS_TEST_TAG = "ENTER_OTP_PROGRESS"
 const val ENTER_OTP_RESEND_SMS_TEST_TAG = "ENTER_OTP_RESEND_SMS"
 
-private val OTP_FIELD_BOTTOM_INSET = 11.dp
 
 @Composable
 fun EnterOtpScreenView(
@@ -196,16 +201,22 @@ private fun OtpEntryContainer(
           timeRemainingTillUnlock = timeRemainingTillUnlock
       )
     } else {
-      OtpEntryField(
-          modifier = Modifier
-              .padding(top = dimensionResource(R.dimen.spacing_24), bottom = OTP_FIELD_BOTTOM_INSET)
-              .testTag(ENTER_OTP_FIELD_TEST_TAG),
-          otp = otp,
-          otpLength = otpLength,
+      val otpFocusRequester = remember { FocusRequester() }
+      KeyboardRequestEffect(
           requestKeyboard = requestKeyboard,
-          onKeyboardRequested = onKeyboardRequested,
-          onOtpChange = onOtpChange,
-          onDone = onOtpDone
+          focusRequester = otpFocusRequester,
+          onKeyboardRequested = onKeyboardRequested
+      )
+      PinEntryField(
+          modifier = Modifier
+              .padding(top = dimensionResource(R.dimen.spacing_24))
+              .focusRequester(otpFocusRequester)
+              .testTag(ENTER_OTP_FIELD_TEST_TAG),
+          value = otp.text,
+          onValueChange = { newOtp -> onOtpChange(TextFieldValue(text = newOtp, selection = TextRange(newOtp.length))) },
+          length = otpLength,
+          masked = false,
+          keyboardActions = KeyboardActions(onDone = { onOtpDone() })
       )
     }
 
@@ -248,12 +259,12 @@ private fun OtpEntryLocked(
     timeRemainingTillUnlock: String,
     modifier: Modifier = Modifier,
 ) {
-  val shape = RoundedCornerShape(2.dp)
+  val shape = SimpleTheme.shapes.small
 
   Column(
       modifier = modifier
           .fillMaxWidth()
-          .border(width = 2.dp, color = SimpleTheme.colors.onSurface11, shape = shape)
+          .border(width = dimensionResource(R.dimen.spacing_2), color = SimpleTheme.colors.onSurface11, shape = shape)
           .padding(dimensionResource(R.dimen.spacing_16))
           .testTag(ENTER_OTP_LOCKED_TEST_TAG),
       horizontalAlignment = Alignment.CenterHorizontally

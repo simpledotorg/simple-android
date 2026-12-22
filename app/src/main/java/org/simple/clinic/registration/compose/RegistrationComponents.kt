@@ -1,15 +1,12 @@
 package org.simple.clinic.registration.compose
 
-import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,22 +21,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Card
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -48,6 +38,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.common.ui.components.PinEntryField
+import org.simple.clinic.common.ui.components.focusUnderline
+import androidx.compose.runtime.getValue
 
 private val CURSOR_WIDTH = 2.dp
 
@@ -99,8 +92,6 @@ fun RegistrationTextField(
   val interactionSource = remember { MutableInteractionSource() }
   val isFocused by interactionSource.collectIsFocusedAsState()
   val primaryColor = SimpleTheme.colors.material.primary
-  val indicatorColor = if (isFocused) primaryColor else SimpleTheme.colors.material.onSurface.copy(alpha = 0.42f)
-  val indicatorWidth = if (isFocused) 2.dp else 1.dp
   val textStyle = SimpleTheme.typography.material.h5.copy(
       color = SimpleTheme.colors.material.onSurface,
       textAlign = textAlign
@@ -131,16 +122,7 @@ fun RegistrationTextField(
       decorationBox = { innerTextField ->
         Box(
             modifier = Modifier
-                .drawBehind {
-                  val strokeWidth = indicatorWidth.toPx()
-                  val y = size.height - strokeWidth / 2
-                  drawLine(
-                      color = indicatorColor,
-                      start = Offset(0f, y),
-                      end = Offset(size.width, y),
-                      strokeWidth = strokeWidth
-                  )
-                }
+                .focusUnderline(isFocused)
                 .padding(
                     start = horizontalPadding,
                     end = horizontalPadding,
@@ -205,81 +187,6 @@ fun RegistrationPinLayout(
   }
 }
 
-@Composable
-fun RegistrationPinField(
-    pin: String,
-    pinLength: Int,
-    onPinChange: (String) -> Unit,
-    onDone: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-  val interactionSource = remember { MutableInteractionSource() }
-  val isFocused by interactionSource.collectIsFocusedAsState()
-  val lineColor = if (isFocused) SimpleTheme.colors.material.onSurface else SimpleTheme.colors.material.primary
-  val cellSpacing = dimensionResource(R.dimen.spacing_8)
-
-  BasicTextField(
-      modifier = modifier,
-      value = pin,
-      onValueChange = { newPin ->
-        val filteredPin = newPin
-            .filter { it in '0'..'9' }
-            .take(pinLength)
-
-        if (filteredPin != pin) {
-          onPinChange(filteredPin)
-        }
-      },
-      singleLine = true,
-      keyboardOptions = KeyboardOptions(
-          keyboardType = KeyboardType.NumberPassword,
-          imeAction = ImeAction.Done
-      ),
-      keyboardActions = KeyboardActions(onDone = { onDone() }),
-      interactionSource = interactionSource,
-      decorationBox = { innerTextField ->
-        Box {
-          Box(
-              modifier = Modifier
-                  .matchParentSize()
-                  .alpha(0f)
-          ) {
-            innerTextField()
-          }
-            Row(horizontalArrangement = Arrangement.spacedBy(cellSpacing)) {
-              repeat(pinLength) { index ->
-                Box(
-                    modifier = Modifier
-                        .width(PIN_CELL_WIDTH)
-                        .drawBehind {
-                          val strokeWidth = 1.dp.toPx()
-                          val y = size.height - strokeWidth / 2
-                          drawLine(
-                              color = lineColor,
-                              start = Offset(0f, y),
-                              end = Offset(size.width, y),
-                              strokeWidth = strokeWidth
-                          )
-                        }
-                        .padding(bottom = cellSpacing),
-                    contentAlignment = Alignment.Center
-                ) {
-                  Text(
-                      text = if (index < pin.length) PIN_MASK else "",
-                      style = SimpleTheme.typography.material.h6.copy(fontWeight = FontWeight.Bold),
-                      color = SimpleTheme.colors.material.onSurface
-                  )
-                }
-              }
-            }
-        }
-      }
-  )
-}
-
-private const val PIN_MASK = "\u25CF"
-private val PIN_CELL_WIDTH = 36.dp
-
 @Preview
 @Composable
 private fun RegistrationPinLayoutPreview() {
@@ -290,14 +197,13 @@ private fun RegistrationPinLayoutPreview() {
         logoTopPadding = dimensionResource(R.dimen.spacing_44),
         logoBottomPadding = dimensionResource(R.dimen.spacing_40)
     ) {
-      RegistrationPinField(
+      PinEntryField(
           modifier = Modifier
               .align(Alignment.CenterHorizontally)
               .padding(dimensionResource(R.dimen.spacing_24)),
-          pin = "12",
-          pinLength = 4,
-          onPinChange = {},
-          onDone = {}
+          value = "12",
+          onValueChange = {},
+          length = 4
       )
     }
   }

@@ -22,8 +22,9 @@ import androidx.compose.ui.unit.dp
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TextButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
-import org.simple.clinic.registration.compose.RegistrationPinField
 import org.simple.clinic.registration.compose.RegistrationPinLayout
+import androidx.compose.foundation.text.KeyboardActions
+import org.simple.clinic.common.ui.components.PinEntryField
 
 const val CONFIRM_PIN_TEST_TAG = "REGISTRATION_CONFIRM_PIN"
 const val CONFIRM_PIN_HINT_TEST_TAG = "REGISTRATION_CONFIRM_PIN_HINT"
@@ -74,15 +75,15 @@ fun RegistrationConfirmPinScreenView(
           color = SimpleTheme.colors.material.onSurface
       )
 
-      RegistrationPinField(
+      PinEntryField(
           modifier = Modifier
               .padding(top = dimensionResource(R.dimen.spacing_8))
               .focusRequester(focusRequester)
               .testTag(CONFIRM_PIN_TEST_TAG),
-          pin = confirmPin,
-          pinLength = pinLength,
-          onPinChange = onConfirmPinChange,
-          onDone = onDoneClick
+          value = confirmPin,
+          onValueChange = onConfirmPinChange,
+          length = pinLength,
+          keyboardActions = KeyboardActions(onDone = { onDoneClick() })
       )
 
       if (showPinMismatchError) {

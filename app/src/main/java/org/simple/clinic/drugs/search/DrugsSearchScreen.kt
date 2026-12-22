@@ -19,6 +19,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
 import io.reactivex.rxkotlin.cast
+import io.reactivex.schedulers.Schedulers
 import io.reactivex.subjects.PublishSubject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.parcelize.Parcelize
@@ -33,7 +34,6 @@ import org.simple.clinic.drugs.selection.custom.drugfrequency.country.DrugFreque
 import org.simple.clinic.navigation.v2.Router
 import org.simple.clinic.navigation.v2.ScreenKey
 import org.simple.clinic.navigation.v2.fragments.BaseScreen
-import org.simple.clinic.util.debounce
 import org.simple.clinic.util.lightStatusBar
 import org.simple.clinic.widgets.UiEvent
 import java.time.Duration
@@ -121,7 +121,7 @@ class DrugsSearchScreen : BaseScreen<
     if (savedInstanceState != null) {
       val savedQuery = savedInstanceState.getString(KEY_SEARCH_QUERY).orEmpty()
       searchQuery = TextFieldValue(text = savedQuery, selection = TextRange(savedQuery.length))
-      restoredSearchQuery = savedQuery.takeIf { it.isNotBlank() }
+      restoredSearchQuery = restorableSearchQuery(savedQuery)
     }
   }
 
@@ -195,13 +195,17 @@ class DrugsSearchScreen : BaseScreen<
   private fun searchQueryChanges(): Observable<UiEvent> {
     return Observable
         .defer {
-          val textChanges = searchQueryTextChanges.debounce(Duration.ofMillis(500))
           val restoredQuery = restoredSearchQuery
           restoredSearchQuery = null
 
-          if (restoredQuery != null) textChanges.startWith(restoredQuery) else textChanges
+          searchQueryChangedEvents(
+              searchQueryTextChanges = searchQueryTextChanges,
+              restoredSearchQuery = restoredQuery,
+              debounceDuration = Duration.ofMillis(500),
+              scheduler = Schedulers.computation()
+          )
         }
-        .map { searchQuery -> SearchQueryChanged(searchQuery.trim()) }
+        .cast<UiEvent>()
   }
 
   interface Injector {

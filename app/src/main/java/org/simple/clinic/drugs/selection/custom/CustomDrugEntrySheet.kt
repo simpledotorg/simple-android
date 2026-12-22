@@ -123,9 +123,10 @@ class CustomDrugEntrySheet : BaseBottomSheet<
     context.injector<Injector>().inject(this)
   }
 
-  private fun drugDosageChanges(): Observable<UiEvent> = dosageTextChanges
-      .startWith(dosage.text)
-      .map(::DosageEdited)
+  private fun drugDosageChanges(): Observable<UiEvent> = dosageEditedEvents(
+      dosageTextChanges = dosageTextChanges,
+      currentDosage = dosage.text
+  ).cast()
 
   private fun drugDosageFocusChanges(): Observable<UiEvent> = dosageFocusChanges
       .startWith(dosageHasFocus)
@@ -135,8 +136,7 @@ class CustomDrugEntrySheet : BaseBottomSheet<
     super.onCreate(savedInstanceState)
 
     if (savedInstanceState != null) {
-      val savedDosage = savedInstanceState.getString(KEY_DOSAGE_TEXT).orEmpty()
-      dosage = TextFieldValue(text = savedDosage, selection = TextRange(savedDosage.length))
+      dosage = restoredDosage(savedInstanceState.getString(KEY_DOSAGE_TEXT))
       frequencyLabel = savedInstanceState.getString(KEY_FREQUENCY_LABEL)
     }
 

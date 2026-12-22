@@ -86,8 +86,6 @@ data class BloodPressureEntryFocusRequest(
 )
 
 private const val SCREEN_CHANGE_ANIMATION_DURATION_MILLIS = 250
-private val READING_FIELD_MIN_WIDTH = MeasurementTextFieldDefaults.MinWidth
-private val DATE_FIELD_MIN_WIDTH = MeasurementTextFieldDefaults.DateMinWidth
 
 @Composable
 fun BloodPressureEntrySheetView(
@@ -283,7 +281,7 @@ private fun BloodPressureReadingEntry(
             onValueChange = onSystolicChange,
             label = stringResource(R.string.bloodpressureentry_systolic),
             labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = READING_FIELD_MIN_WIDTH,
+            minWidth = MeasurementTextFieldDefaults.MinWidth,
             imeAction = ImeAction.Done,
             onDone = onDoneClick,
             focusRequester = requesters.getValue(BloodPressureEntryField.SYSTOLIC),
@@ -309,7 +307,7 @@ private fun BloodPressureReadingEntry(
             },
             label = stringResource(R.string.bloodpressureentry_diastolic),
             labelTopPadding = 0.dp,
-            minWidth = READING_FIELD_MIN_WIDTH,
+            minWidth = MeasurementTextFieldDefaults.MinWidth,
             imeAction = ImeAction.Done,
             onDone = onDoneClick,
             focusRequester = requesters.getValue(BloodPressureEntryField.DIASTOLIC),
@@ -400,7 +398,7 @@ private fun BloodPressureDateEntry(
             onValueChange = onDayChange,
             label = stringResource(R.string.bloodpressureentry_day),
             labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = DATE_FIELD_MIN_WIDTH,
+            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
             imeAction = ImeAction.Next,
             onDone = null,
             focusRequester = requesters.getValue(BloodPressureEntryField.DAY),
@@ -415,7 +413,7 @@ private fun BloodPressureDateEntry(
             onValueChange = onMonthChange,
             label = stringResource(R.string.bloodpressureentry_month),
             labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = DATE_FIELD_MIN_WIDTH,
+            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
             imeAction = ImeAction.Next,
             onDone = null,
             focusRequester = requesters.getValue(BloodPressureEntryField.MONTH),
@@ -430,7 +428,7 @@ private fun BloodPressureDateEntry(
             onValueChange = onYearChange,
             label = stringResource(R.string.bloodpressureentry_year),
             labelTopPadding = dimensionResource(R.dimen.spacing_4),
-            minWidth = DATE_FIELD_MIN_WIDTH,
+            minWidth = MeasurementTextFieldDefaults.DateMinWidth,
             imeAction = ImeAction.Done,
             onDone = onDoneClick,
             focusRequester = requesters.getValue(BloodPressureEntryField.YEAR),

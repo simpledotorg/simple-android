@@ -78,8 +78,6 @@ private const val SCREEN_CHANGE_ANIMATION_DURATION_MILLIS = 250
 private const val DIGITS = "0123456789"
 private const val DECIMAL_SEPARATOR = '.'
 
-private val MEASUREMENT_INPUT_MIN_WIDTH = MeasurementTextFieldDefaults.MinWidth
-private val DATE_INPUT_MIN_WIDTH = MeasurementTextFieldDefaults.DateMinWidth
 
 @Composable
 fun BloodSugarEntrySheetView(
@@ -231,7 +229,7 @@ private fun BloodSugarReadingEntry(
             onValueChange = { newValue ->
               onBloodSugarReadingChange(filterReading(newValue, isDecimalInput))
             },
-            minWidth = MEASUREMENT_INPUT_MIN_WIDTH,
+            minWidth = MeasurementTextFieldDefaults.MinWidth,
             keyboardOptions = KeyboardOptions(
                 keyboardType = if (isDecimalInput) KeyboardType.Decimal else KeyboardType.Number,
                 imeAction = ImeAction.Done,
@@ -510,7 +508,7 @@ private fun DateField(
         modifier = modifier.semantics { contentDescription = label },
         value = value,
         onValueChange = { newValue -> onValueChange(filterReading(newValue, isDecimalInput = false)) },
-        minWidth = DATE_INPUT_MIN_WIDTH,
+        minWidth = MeasurementTextFieldDefaults.DateMinWidth,
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Number,
             imeAction = imeAction,

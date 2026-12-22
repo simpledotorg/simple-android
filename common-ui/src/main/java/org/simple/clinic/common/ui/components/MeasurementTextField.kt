@@ -12,12 +12,9 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.ImeAction
@@ -26,13 +23,18 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import org.simple.clinic.common.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import androidx.compose.runtime.getValue
 
 object MeasurementTextFieldDefaults {
-  val MinWidth: Dp = 84.dp
-  val DateMinWidth: Dp = 64.dp
+  val MinWidth: Dp
+    @Composable
+    get() = dimensionResource(R.dimen.measurement_field_min_width)
+
+  val DateMinWidth: Dp
+    @Composable
+    get() = dimensionResource(R.dimen.measurement_field_date_min_width)
 
   val KeyboardOptions: KeyboardOptions = KeyboardOptions(
       keyboardType = KeyboardType.Number,
@@ -53,8 +55,6 @@ fun MeasurementTextField(
   val interactionSource = remember { MutableInteractionSource() }
   val isFocused by interactionSource.collectIsFocusedAsState()
   val primaryColor = SimpleTheme.colors.material.primary
-  val indicatorColor = if (isFocused) primaryColor else SimpleTheme.colors.material.onSurface.copy(alpha = 0.42f)
-  val indicatorWidth = if (isFocused) 2.dp else 1.dp
 
   BasicTextField(
       modifier = modifier.width(IntrinsicSize.Max),
@@ -73,16 +73,7 @@ fun MeasurementTextField(
         Box(
             modifier = Modifier
                 .widthIn(min = minWidth)
-                .drawBehind {
-                  val strokeWidth = indicatorWidth.toPx()
-                  val y = size.height - strokeWidth / 2
-                  drawLine(
-                      color = indicatorColor,
-                      start = Offset(0f, y),
-                      end = Offset(size.width, y),
-                      strokeWidth = strokeWidth
-                  )
-                }
+                .focusUnderline(isFocused)
                 .padding(
                     horizontal = dimensionResource(R.dimen.spacing_4),
                     vertical = dimensionResource(R.dimen.spacing_8)

@@ -12,6 +12,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.simple.clinic.common.R
@@ -28,7 +30,7 @@ fun ProgressFilledButton(
     content: @Composable RowScope.() -> Unit,
 ) {
   FilledButton(
-      modifier = modifier,
+      modifier = modifier.then(if (isInProgress) Modifier.consumeTouches() else Modifier),
       enabled = enabled,
       contentPadding = contentPadding,
       onClick = {
@@ -42,6 +44,14 @@ fun ProgressFilledButton(
       )
     } else {
       content()
+    }
+  }
+}
+
+private fun Modifier.consumeTouches(): Modifier = pointerInput(Unit) {
+  awaitPointerEventScope {
+    while (true) {
+      awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
     }
   }
 }

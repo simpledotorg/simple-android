@@ -86,6 +86,14 @@ class PatientSummaryScreenViewTest {
     assertThat(logTeleconsultClicks).isEqualTo(1)
   }
 
+  @Test
+  fun theTeleconsultButtonShouldNotBeShownWhenItIsDisabled() {
+    setContent(isLoading = false, showTeleconsultButton = false)
+
+    composeRule.onNodeWithTag(PATIENT_SUMMARY_TELECONSULT_BUTTON_TEST_TAG).assertDoesNotExist()
+    composeRule.onNodeWithTag(PATIENT_SUMMARY_DONE_BUTTON_TEST_TAG).assertIsDisplayed()
+  }
+
   private fun setContent(
       isLoading: Boolean,
       registeredFacilityNameAndDate: String? = null,

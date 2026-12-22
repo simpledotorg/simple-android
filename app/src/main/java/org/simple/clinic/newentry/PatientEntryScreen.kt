@@ -467,8 +467,6 @@ class PatientEntryScreen : BaseScreen<
   }
 
   private fun currentFormEvents(): List<PatientEntryEvent> {
-    isDateOfBirthFocused = false
-
     val alternativeIdChanged = country.alternativeIdentifierType?.let { identifierType ->
       AlternativeIdChanged(Identifier(textFields.alternativeId.text, identifierType))
     }
@@ -477,7 +475,7 @@ class PatientEntryScreen : BaseScreen<
         FullNameChanged(textFields.fullName.text),
         PhoneNumberChanged(textFields.phoneNumber.text),
         DateOfBirthChanged(textFields.dateOfBirth.text),
-        DateOfBirthFocusChanged(false),
+        DateOfBirthFocusChanged(isDateOfBirthFocused),
         AgeChanged(textFields.age.text),
         ColonyOrVillageChanged(textFields.colonyOrVillage.text),
         DistrictChanged(textFields.district.text),

@@ -1,11 +1,20 @@
 package org.simple.clinic.drugs.selection
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -15,6 +24,7 @@ import org.simple.clinic.drugs.PrescribedDrug
 import org.simple.clinic.drugs.selection.compose.EDIT_MEDICINES_ADD_NEW_PRESCRIPTION_TEST_TAG
 import org.simple.clinic.drugs.selection.compose.EDIT_MEDICINES_BACK_TEST_TAG
 import org.simple.clinic.drugs.selection.compose.EDIT_MEDICINES_DONE_TEST_TAG
+import org.simple.clinic.drugs.selection.compose.EDIT_MEDICINES_LIST_TEST_TAG
 import org.simple.clinic.drugs.selection.compose.EDIT_MEDICINES_REFILL_TEST_TAG
 import org.simple.clinic.drugs.selection.compose.EditMedicinesScreenView
 import org.simple.clinic.drugs.selection.compose.customDrugItemTestTag
@@ -159,7 +169,56 @@ class EditMedicinesScreenViewTest {
     assertThat(backClicks).isEqualTo(1)
   }
 
+  @Test
+  fun eachDrugShouldExposeWhetherItIsPrescribed() {
+    setContent()
+
+    composeRule.onNode(isToggleable() and hasAnyAncestor(hasTestTag(protocolDrugItemTestTag("Amlodipine")))).assertIsOn()
+    composeRule.onNode(isToggleable() and hasAnyAncestor(hasTestTag(protocolDrugItemTestTag("Telmisartan")))).assertIsOff()
+    composeRule.onNode(isToggleable() and hasAnyAncestor(hasTestTag(customDrugItemTestTag(customAtenolol.uuid)))).assertIsOn()
+  }
+
+  @Test
+  fun aDrugAddedAtTheTopShouldBeScrolledIntoView() {
+    val customDrugs = (1..20).map { index ->
+      CustomPrescribedDrugListItem(
+          prescribedDrug = TestData.prescription(
+              uuid = UUID.fromString("00000000-0000-4000-8000-%012d".format(index)),
+              name = "Drug $index",
+              dosage = "5 mg",
+              isProtocolDrug = false,
+              frequency = MedicineFrequency.OD
+          ),
+          hasTopCorners = index == 1,
+          medicineFrequencyToLabelMap = medicineFrequencyToLabelMap
+      )
+    }
+    val newDrug = TestData.prescription(
+        uuid = UUID.fromString("00000000-0000-4000-8000-000000000100"),
+        name = "New drug",
+        dosage = "10 mg",
+        isProtocolDrug = false,
+        frequency = MedicineFrequency.BD
+    )
+    var drugList by mutableStateOf<List<DrugListItem>>(customDrugs + AddNewPrescriptionListItem)
+    setContent(drugs = { drugList })
+
+    composeRule.onNodeWithTag(EDIT_MEDICINES_LIST_TEST_TAG).performScrollToNode(hasTestTag(EDIT_MEDICINES_ADD_NEW_PRESCRIPTION_TEST_TAG))
+    composeRule.onNodeWithTag(customDrugItemTestTag(customDrugs.first().prescribedDrug.uuid)).assertDoesNotExist()
+
+    drugList = listOf(
+        CustomPrescribedDrugListItem(
+            prescribedDrug = newDrug,
+            hasTopCorners = true,
+            medicineFrequencyToLabelMap = medicineFrequencyToLabelMap
+        )
+    ) + drugList
+
+    composeRule.onNodeWithTag(customDrugItemTestTag(newDrug.uuid)).assertIsDisplayed()
+  }
+
   private fun setContent(
+      drugs: () -> List<DrugListItem> = { this.drugs },
       showDoneButton: Boolean = true,
       showRefillMedicineButton: Boolean = false,
       onBackClick: () -> Unit = {},
@@ -172,7 +231,7 @@ class EditMedicinesScreenViewTest {
     composeRule.setContent {
       SimpleTheme {
         EditMedicinesScreenView(
-            drugs = drugs,
+            drugs = drugs(),
             showDoneButton = showDoneButton,
             showRefillMedicineButton = showRefillMedicineButton,
             onBackClick = onBackClick,

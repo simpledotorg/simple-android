@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.paging.PagingData
@@ -120,6 +121,27 @@ class DrugsSearchScreenViewTest {
     assertThat(backClicks).isEqualTo(1)
   }
 
+  @Test
+  fun newResultsShouldScrollTheListBackToTheTop() {
+    val drugs = (1..30).map { index ->
+      TestData.drug(
+          id = UUID.fromString("00000000-0000-4000-8000-%012d".format(index)),
+          name = "Drug $index",
+          dosage = "5 mg",
+          frequency = DrugFrequency.OD
+      )
+    }
+    var scrollToTopRequests by mutableStateOf(0)
+    setContent(drugs = drugs, scrollToTopRequests = { scrollToTopRequests })
+
+    composeRule.onNodeWithTag(DRUG_SEARCH_RESULTS_TEST_TAG).performScrollToKey(drugs.last().id)
+    composeRule.onNodeWithTag(drugSearchResultTestTag(drugs.first().id)).assertDoesNotExist()
+
+    scrollToTopRequests = 1
+
+    composeRule.onNodeWithTag(drugSearchResultTestTag(drugs.first().id)).assertIsDisplayed()
+  }
+
   private fun setContent(
       searchQuery: () -> TextFieldValue = { TextFieldValue("") },
       searchQueryForResults: String = "Amlo",
@@ -130,6 +152,7 @@ class DrugsSearchScreenViewTest {
       onSearchQueryChange: (TextFieldValue) -> Unit = {},
       onDrugClick: (Drug) -> Unit = {},
       onNewCustomDrugClick: (String) -> Unit = {},
+      scrollToTopRequests: () -> Int = { 0 },
   ) {
     val results = flowOf(DrugSearchListItem.from(
         searchResults = PagingData.from(drugs),
@@ -144,7 +167,7 @@ class DrugsSearchScreenViewTest {
             showProgress = showProgress,
             showResults = showResults,
             searchResults = results.collectAsLazyPagingItems(),
-            scrollToTopRequests = 0,
+            scrollToTopRequests = scrollToTopRequests(),
             requestKeyboard = false,
             onKeyboardRequested = {},
             onBackClick = onBackClick,

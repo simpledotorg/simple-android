@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import com.spotify.mobius.functions.Consumer
 import io.reactivex.Observable
@@ -44,6 +45,7 @@ class EnterOtpScreen : BaseScreen<
     EnterOtpViewEffect>(), EnterOtpUi, EnterOtpUiActions {
 
   companion object {
+    private const val KEY_OTP = "enter_otp"
     private const val MILLIS_IN_SECOND = 1000L
     private const val SECONDS_IN_HOUR = 3600L
     private const val SECONDS_IN_MINUTE = 60L
@@ -119,6 +121,20 @@ class EnterOtpScreen : BaseScreen<
   override fun onAttach(context: Context) {
     super.onAttach(context)
     context.injector<Injector>().inject(this)
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      val savedText = savedInstanceState.getString(KEY_OTP).orEmpty()
+      otp = TextFieldValue(text = savedText, selection = TextRange(savedText.length))
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_OTP, otp.text)
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

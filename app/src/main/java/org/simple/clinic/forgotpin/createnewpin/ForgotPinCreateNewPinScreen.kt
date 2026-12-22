@@ -85,6 +85,23 @@ class ForgotPinCreateNewPinScreen : BaseScreen<
     context.injector<Injector>().inject(this)
   }
 
+  companion object {
+    private const val KEY_PIN = "forgot_pin_new_pin"
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      pin = savedInstanceState.getString(KEY_PIN).orEmpty()
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_PIN, pin)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
     requestKeyboard = true

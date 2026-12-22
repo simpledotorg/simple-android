@@ -85,6 +85,24 @@ class RegistrationFullNameScreen :
     context.injector<Injector>().inject(this)
   }
 
+  companion object {
+    private const val KEY_FULL_NAME = "registration_full_name"
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      val savedText = savedInstanceState.getString(KEY_FULL_NAME).orEmpty()
+      fullName = TextFieldValue(text = savedText, selection = TextRange(savedText.length))
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_FULL_NAME, fullName.text)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
 

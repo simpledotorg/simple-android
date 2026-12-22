@@ -101,6 +101,24 @@ class RegistrationPhoneScreen :
     context.injector<Injector>().inject(this)
   }
 
+  companion object {
+    private const val KEY_PHONE_NUMBER = "registration_phone_number"
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      val savedText = savedInstanceState.getString(KEY_PHONE_NUMBER).orEmpty()
+      phoneNumber = TextFieldValue(text = savedText, selection = TextRange(savedText.length))
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_PHONE_NUMBER, phoneNumber.text)
+  }
+
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
     val isdCode = getString(R.string.registrationphone_country_code, country.isdCode)

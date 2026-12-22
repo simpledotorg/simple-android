@@ -16,7 +16,7 @@ import org.junit.Test
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.RemoveAppointmentReason
-import org.simple.clinic.contactpatient.views.RemoveAppointmentReasonItem
+import org.simple.clinic.removeoverdueappointment.RemoveAppointmentReasonItem
 import org.simple.clinic.removeoverdueappointment.compose.REMOVE_OVERDUE_APPOINTMENT_BACK_TEST_TAG
 import org.simple.clinic.removeoverdueappointment.compose.REMOVE_OVERDUE_APPOINTMENT_DONE_TEST_TAG
 import org.simple.clinic.removeoverdueappointment.compose.RemoveOverdueAppointmentScreenView

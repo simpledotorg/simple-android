@@ -26,7 +26,7 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.FilledButton
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.RemoveAppointmentReason
-import org.simple.clinic.contactpatient.views.RemoveAppointmentReasonItem
+import org.simple.clinic.removeoverdueappointment.RemoveAppointmentReasonItem
 import org.simple.clinic.common.ui.components.RadioButtonRow
 import androidx.compose.foundation.layout.PaddingValues
 

@@ -1,4 +1,4 @@
-package org.simple.clinic.contactpatient.views
+package org.simple.clinic.removeoverdueappointment
 
 import org.simple.clinic.contactpatient.RemoveAppointmentReason
 

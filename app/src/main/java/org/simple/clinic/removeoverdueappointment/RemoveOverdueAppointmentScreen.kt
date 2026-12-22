@@ -19,7 +19,6 @@ import kotlinx.parcelize.Parcelize
 import org.simple.clinic.ReportAnalyticsEvents
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.contactpatient.RemoveAppointmentReason
-import org.simple.clinic.contactpatient.views.RemoveAppointmentReasonItem
 import org.simple.clinic.databinding.ScreenRemoveOverdueAppointmentBinding
 import org.simple.clinic.di.injector
 import org.simple.clinic.navigation.v2.Router

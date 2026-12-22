@@ -26,6 +26,7 @@ import androidx.compose.material.IconButton
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,10 +50,18 @@ import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TopAppBar
 import org.simple.clinic.common.ui.theme.SimpleGreenTheme
 import org.simple.clinic.common.ui.theme.SimpleTheme
+import org.simple.clinic.drugs.PrescribedDrug
+import org.simple.clinic.patient.SyncStatus
+import org.simple.clinic.storage.Timestamps
+import org.simple.clinic.teleconsultlog.compose.previewSignature
+import org.simple.clinic.teleconsultlog.medicinefrequency.MedicineFrequency
 import org.simple.clinic.teleconsultlog.shareprescription.TeleconsultSharePrescriptionItem
 import org.simple.clinic.common.ui.components.ProgressFilledButton
 import org.simple.clinic.common.ui.components.OutlinedButton
 import org.simple.clinic.common.ui.components.ButtonFrame
+import java.time.Duration
+import java.time.Instant
+import java.util.UUID
 
 const val TELECONSULT_SHARE_PRESCRIPTION_BACK_TEST_TAG = "TELECONSULT_SHARE_PRESCRIPTION_BACK"
 const val TELECONSULT_SHARE_PRESCRIPTION_CONTENT_TEST_TAG = "TELECONSULT_SHARE_PRESCRIPTION_CONTENT"
@@ -444,9 +453,9 @@ private fun TeleconsultSharePrescriptionScreenViewPreview() {
           patientNameGenderAge = "Anish Acharya, M, 56",
           patientAddress = "House No. 14, Street No. 10/11, Guru Gobind Singh Nagar",
           prescriptionDate = "15-Sep-2020",
-          medicines = emptyList(),
+          medicines = previewMedicines(),
           instructions = "Remind to come back in 30 days",
-          signature = null,
+          signature = remember { previewSignature() },
           medicalRegistrationId = "637835171",
           isDownloadInProgress = false,
           isShareInProgress = false,
@@ -468,7 +477,7 @@ private fun TeleconsultSharePrescriptionScreenViewLongTextPreview() {
           patientNameGenderAge = "Venkata Subrahmanya Lakshminarayana Chakravarthy Ramaswamy, M, 56",
           patientAddress = "House No. 14, Street No. 10/11, Guru Gobind Singh Nagar, Near the old water tank, Bathinda",
           prescriptionDate = "15-Sep-2020",
-          medicines = emptyList(),
+          medicines = previewMedicines(),
           instructions = "Take the medicines after food every day, and come back for a blood pressure check after 30 days",
           signature = null,
           medicalRegistrationId = "637835171",
@@ -482,3 +491,32 @@ private fun TeleconsultSharePrescriptionScreenViewLongTextPreview() {
     }
   }
 }
+
+private fun previewMedicines(): List<TeleconsultSharePrescriptionItem> = TeleconsultSharePrescriptionItem.from(
+    medicines = listOf(
+        previewDrug(uuid = "3f1b2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c01", name = "Amlodipine", dosage = "5 mg", durationInDays = 30),
+        previewDrug(uuid = "3f1b2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c02", name = "Telmisartan", dosage = "40 mg", durationInDays = null)
+    ),
+    defaultDuration = Duration.ofDays(30),
+    defaultFrequency = MedicineFrequency.OD
+)
+
+private fun previewDrug(uuid: String, name: String, dosage: String, durationInDays: Int?) = PrescribedDrug(
+    uuid = UUID.fromString(uuid),
+    name = name,
+    dosage = dosage,
+    rxNormCode = null,
+    isDeleted = false,
+    isProtocolDrug = true,
+    patientUuid = UUID.fromString("7b4a5f1f-3a4f-4b7e-9d2c-1f1d6c8f6a01"),
+    facilityUuid = UUID.fromString("0f2a1e5b-8c3d-4e6f-9a1b-2c3d4e5f6a02"),
+    syncStatus = SyncStatus.DONE,
+    timestamps = Timestamps(
+        createdAt = Instant.parse("2020-09-15T00:00:00Z"),
+        updatedAt = Instant.parse("2020-09-15T00:00:00Z"),
+        deletedAt = null
+    ),
+    frequency = MedicineFrequency.BD,
+    durationInDays = durationInDays,
+    teleconsultationId = null
+)

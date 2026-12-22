@@ -44,6 +44,7 @@ import org.simple.clinic.activity.ActivityLifecycle
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.mobius.compose.MobiusLoopEffect
 import org.simple.clinic.signature.SignatureActivity
+import org.simple.clinic.teleconsultlog.compose.previewSignature
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.ActivityResumed
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.AddSignatureClicked
 import org.simple.clinic.teleconsultlog.prescription.doctorinfo.MedicalInstructionsChanged
@@ -338,7 +339,7 @@ private fun TeleconsultDoctorInfoContentLongTextPreview() {
     TeleconsultDoctorInfoContent(
         instructions = TextFieldValue("Take the medicines after food every day, and come back for a blood pressure check after 30 days"),
         medicalRegistrationId = TextFieldValue("1111111111"),
-        signature = null,
+        signature = remember { previewSignature() },
         showSignatureError = false,
         doctorName = "Dr. Venkata Subrahmanya Lakshminarayana Chakravarthy Ramaswamy",
         onInstructionsChange = {},

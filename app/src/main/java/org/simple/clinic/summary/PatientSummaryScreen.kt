@@ -439,7 +439,8 @@ class PatientSummaryScreen :
         ScreenRequest.ScheduleAppointmentSheet,
         ScreenRequest.SelectFacility,
         ScreenRequest.ReassignPatientWarningSheet,
-        ScreenRequest.BMIEntrySheet
+        ScreenRequest.BMIEntrySheet,
+        ScreenRequest.CholesterolEntrySheet
     ) { requestKey, result ->
       if (result is Succeeded) {
         handleScreenResult(requestKey, result)

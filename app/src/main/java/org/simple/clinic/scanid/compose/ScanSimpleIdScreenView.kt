@@ -2,6 +2,8 @@ package org.simple.clinic.scanid.compose
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Card
@@ -20,13 +23,13 @@ import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
@@ -39,11 +42,13 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.zIndex
 import org.simple.clinic.R
 import org.simple.clinic.common.ui.components.TopAppBar
+import org.simple.clinic.common.ui.components.focusUnderline
 import org.simple.clinic.common.ui.theme.SimpleTheme
 import org.simple.clinic.common.ui.components.ErrorText
 
@@ -54,8 +59,6 @@ const val SCAN_ID_ENTERED_CODE_CONTAINER_TEST_TAG = "SCAN_ID_ENTERED_CODE_CONTAI
 const val SCAN_ID_ENTERED_CODE_TEST_TAG = "SCAN_ID_ENTERED_CODE"
 const val SCAN_ID_SCAN_ERROR_TEST_TAG = "SCAN_ID_SCAN_ERROR"
 const val SCAN_ID_ENTERED_CODE_ERROR_TEST_TAG = "SCAN_ID_ENTERED_CODE_ERROR"
-
-private const val ENTERED_CODE_EMS = 10
 
 @Composable
 fun ScanSimpleIdScreenView(
@@ -235,16 +238,21 @@ private fun EnteredCodeTextField(
     onEnteredCodeSearch: () -> Unit,
 ) {
   val hint = stringResource(R.string.scansimpleid_hint_short_code)
-  val focusColor = colorResource(R.color.simple_light_blue_500)
-  val textStyle = SimpleTheme.typography.material.h6.copy(textAlign = TextAlign.Center)
-  val textFieldHorizontalPadding = dimensionResource(R.dimen.spacing_16)
-  val fieldWidth = with(LocalDensity.current) {
-    (textStyle.fontSize * ENTERED_CODE_EMS).toDp() + textFieldHorizontalPadding * 2
+  val interactionSource = remember { MutableInteractionSource() }
+  val isFocused by interactionSource.collectIsFocusedAsState()
+  val textStyle = SimpleTheme.typography.material.h6.copy(
+      color = SimpleTheme.colors.material.onSurface,
+      textAlign = TextAlign.Center
+  )
+  val horizontalPadding = dimensionResource(R.dimen.spacing_16)
+  val textMeasurer = rememberTextMeasurer()
+  val hintWidth = with(LocalDensity.current) {
+    textMeasurer.measure(text = hint, style = textStyle, maxLines = 1).size.width.toDp()
   }
 
-  TextField(
+  BasicTextField(
       modifier = Modifier
-          .width(fieldWidth)
+          .width(hintWidth + horizontalPadding * 2)
           .semantics { contentDescription = hint }
           .testTag(SCAN_ID_ENTERED_CODE_TEST_TAG),
       value = enteredCode,
@@ -255,26 +263,38 @@ private fun EnteredCodeTextField(
             else TextFieldValue(text = filteredText, selection = TextRange(filteredText.length))
         )
       },
-      placeholder = {
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = hint,
-            style = textStyle
-        )
-      },
       singleLine = true,
       textStyle = textStyle,
-      colors = TextFieldDefaults.textFieldColors(
-          backgroundColor = Color.Transparent,
-          textColor = SimpleTheme.colors.material.onSurface,
-          cursorColor = focusColor,
-          focusedIndicatorColor = focusColor
-      ),
+      cursorBrush = SolidColor(SimpleTheme.colors.material.primary),
       keyboardOptions = KeyboardOptions(
           keyboardType = KeyboardType.Number,
           imeAction = ImeAction.Search
       ),
-      keyboardActions = KeyboardActions(onSearch = { onEnteredCodeSearch() })
+      keyboardActions = KeyboardActions(onSearch = { onEnteredCodeSearch() }),
+      interactionSource = interactionSource,
+      decorationBox = { innerTextField ->
+        Box(
+            modifier = Modifier
+                .focusUnderline(isFocused)
+                .padding(
+                    start = horizontalPadding,
+                    end = horizontalPadding,
+                    top = dimensionResource(R.dimen.spacing_16),
+                    bottom = dimensionResource(R.dimen.spacing_4)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+          if (enteredCode.text.isEmpty()) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = hint,
+                style = textStyle,
+                color = SimpleTheme.colors.onSurface67
+            )
+          }
+          innerTextField()
+        }
+      }
   )
 }
 

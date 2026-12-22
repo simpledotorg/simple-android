@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -76,6 +77,8 @@ class ScanSimpleIdScreen : BaseScreen<
     ScanSimpleIdViewEffect>(), ScanSimpleIdUi, ScanSimpleIdUiActions {
 
   companion object {
+    private const val KEY_ENTERED_CODE = "scan_simple_id_entered_code"
+
     fun readIdentifier(result: Succeeded): Identifier {
       return (result.result as ScannedIdentifier).identifier
     }
@@ -148,6 +151,20 @@ class ScanSimpleIdScreen : BaseScreen<
   override fun onAttach(context: Context) {
     super.onAttach(context)
     context.injector<Injector>().inject(this)
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+
+    if (savedInstanceState != null) {
+      val savedCode = savedInstanceState.getString(KEY_ENTERED_CODE).orEmpty()
+      enteredCode = TextFieldValue(text = savedCode, selection = TextRange(savedCode.length))
+    }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    super.onSaveInstanceState(outState)
+    outState.putString(KEY_ENTERED_CODE, enteredCode.text)
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

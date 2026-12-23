@@ -47,11 +47,11 @@ class NonLabBasedCVDRiskCalculator @Inject constructor(
   }
 
   private fun getBMIRange(bmi: Float): String {
-    return when (bmi) {
-      in 0.0..19.9 -> "< 20"
-      in 20.0..24.9 -> "20 - 24"
-      in 25.0..29.9 -> "25 - 29"
-      in 30.0..34.9 -> "30 - 35"
+    return when {
+      bmi < 20f -> "< 20"
+      bmi < 25f -> "20 - 24"
+      bmi < 30f -> "25 - 29"
+      bmi < 35f -> "30 - 35"
       else -> "> 35"
     }
   }

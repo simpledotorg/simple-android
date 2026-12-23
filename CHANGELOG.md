@@ -11,6 +11,7 @@
 ### Fixes
 
 - Fix the search screen sometimes not searching for an ID entered on the scan screen
+- Fix the non-lab CVD risk being read from the highest BMI column when the BMI is just below 20, 25, 30 or 35 (for example 24.98)
 
 ## 2026.12.01
 

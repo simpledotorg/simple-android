@@ -46,7 +46,7 @@ class InstantSearchUpdateTest {
   }
 
   @Test
-  fun `when current facility is loaded and search query is present, then update the model and prefill the search query`() {
+  fun `when current facility is loaded and search query is present, then update the model, prefill and validate the search query`() {
     val model = InstantSearchModel.create(
         additionalIdentifier = identifier,
         searchQuery = "Pat"
@@ -61,8 +61,21 @@ class InstantSearchUpdateTest {
         .whenEvent(CurrentFacilityLoaded(facility))
         .then(assertThatNext(
             hasModel(model.facilityLoaded(facility)),
-            hasEffects(PrefillSearchQuery("Pat"))
+            hasEffects(PrefillSearchQuery("Pat"), ValidateSearchQuery("Pat"))
         ))
+  }
+
+  @Test
+  fun `when search query is validated before the current facility is loaded, then do nothing`() {
+    val model = InstantSearchModel.create(
+        additionalIdentifier = null,
+        searchQuery = "98146050888"
+    )
+
+    updateSpec
+        .given(model)
+        .whenEvent(SearchQueryValidated(InstantSearchValidator.Result.Valid("98146050888")))
+        .then(assertThatNext(hasNothing()))
   }
 
   @Test

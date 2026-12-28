@@ -4,13 +4,19 @@
 
 ### Internal
 
-- Bump AndroidX Room to v2.8.5
-- Bump AndroidX Benchmark to v1.5.0
-- Bump Compose BOM to v2026.09.00
-- Bump necojackarc auto request review to v0.14.0
+- Add `CLAUDE.md`, a Compose migration guide and plan, and a `migrate-screen-to-compose` skill for AI agents
+- Pass the PR body to the Jira reference check through an environment variable, so text in it is never run as shell
+- Remove the lint config entry for the deleted `GoogleAppIndexingWarning` issue, which intermittently failed CI lint with `UnknownIssueId`
+
+### Fixes
+
+- Fix the search screen sometimes not searching for an ID entered on the scan screen
+
+## 2026.12.01
+
+### Internal
+
 - Bump Gradle to v9.9.3
-- Enabled R8 obfuscation for production builds to improve application code protection.
-- Preserved generated Room DAO class names to maintain SQL performance monitoring functionality.
 - Bump AGP to v9.5.3
 - Bump Lint to v32.5.3
 - Bump Kotlin to v2.4.21
@@ -36,6 +42,7 @@
 - Bump ThreeTen Extra to v1.11.0
 
 ### Changes
+
 - Add Bangladesh SHR identifier support to patient scanning
 - Pilot SHR features in selected facilities behind the `SharedHealthRecord` feature flag
 - Skip the new registration / add to existing patient sheet for unmatched scans in SHR enabled facilities
@@ -44,6 +51,22 @@
 - Add the Health ID alongside the BP Passport on the patient entry screen in Bangladesh
 - Add SHR translations for `bn-BD`
 - Show the BP Passport and Health ID on separate lines in the patient summary when they don't fit on one line
+
+## 2026.09.24
+
+### Internal
+
+- Bump Sentry to v8.57.0
+- Bump Sentry Android to v6.22.0
+- Bump AndroidX Room to v2.8.5
+- Bump KSP to v2.3.12
+- Bump Kotlin to v2.4.20
+- Bump AndroidX Benchmark to v1.5.0
+- Bump Compose BOM to v2026.09.00
+- Bump sqlCipher to v4.19.0
+- Bump necojackarc auto request review to v0.14.0
+- Enabled R8 obfuscation for production builds to improve application code protection.
+- Preserved generated Room DAO class names to maintain SQL performance monitoring functionality.
 
 ## 2026.09.18
 
